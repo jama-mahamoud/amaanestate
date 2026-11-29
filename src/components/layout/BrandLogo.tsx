@@ -40,8 +40,7 @@ export default function BrandLogo({ variant = 'header', className = '' }: BrandL
         width={1672}
         height={941}
         loading={isHeader ? 'eager' : 'lazy'}
-        decoding={isHeader ? 'sync' : 'async'}
-        fetchPriority={isHeader ? 'high' : undefined}
+        decoding="async"
         className={`block select-none aspect-[1672/941] ${VARIANT_CLASSES[variant]} ${className}`.trim()}
       />
     </picture>

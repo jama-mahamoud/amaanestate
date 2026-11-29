@@ -592,6 +592,10 @@ function injectSsrRootShell(
     </footer>
   </div></div>`;
 
+  const rootMarkerRegex = /<!--AMAAN_SSR_ROOT_START-->[\s\S]*?<!--AMAAN_SSR_ROOT_END-->/i;
+  if (rootMarkerRegex.test(html)) {
+    return html.replace(rootMarkerRegex, `<!--AMAAN_SSR_ROOT_START-->${shell}<!--AMAAN_SSR_ROOT_END-->`);
+  }
   return html.replace(/<div\s+id=["']root["']\s*>\s*<\/div>/i, shell);
 }
 
@@ -602,6 +606,7 @@ function stripSeoHeadTags(templateHtml: string): string {
     .replace(/<meta\s+[^>]*name=["']robots["'][^>]*>/gi, "")
     .replace(/<meta\s+[^>]*name=["']keywords["'][^>]*>/gi, "")
     .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>/gi, "")
+    .replace(/<link\s+[^>]*data-amaan-hero-preload=["']true["'][^>]*>/gi, "")
     .replace(/<link\s+[^>]*data-amaan-hreflang=["']true["'][^>]*>/gi, "")
     .replace(/<meta\s+[^>]*property=["']og:[^"']*["'][^>]*>/gi, "")
     .replace(/<meta\s+[^>]*property=["']article:[^"']*["'][^>]*>/gi, "")
@@ -855,7 +860,9 @@ function injectSpaRouteMetadata(
   ];
   if (options.preloadHeroImage) {
     tags.push(
-      `<link rel="preload" as="image" type="image/avif" data-amaan-hero-preload="true" href="/images/hero/hero-pavilion-480.avif" imagesrcset="/images/hero/hero-pavilion-480.avif 480w, /images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w, /images/hero/hero-pavilion-1376.avif 1376w" imagesizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px" fetchpriority="high" />`
+      `<link rel="preload" as="image" type="image/avif" media="(max-width: 639px)" data-amaan-hero-preload="true" imagesrcset="/images/hero/hero-pavilion-400.avif 400w, /images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-768.avif 768w" imagesizes="calc(100vw - 2rem)" fetchpriority="high" />`,
+      `<link rel="preload" as="image" type="image/avif" media="(min-width: 640px) and (max-width: 1023px)" data-amaan-hero-preload="true" imagesrcset="/images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w" imagesizes="calc(100vw - 3rem)" fetchpriority="high" />`,
+      `<link rel="preload" as="image" type="image/avif" media="(min-width: 1024px)" data-amaan-hero-preload="true" imagesrcset="/images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w, /images/hero/hero-pavilion-1200.avif 1200w" imagesizes="600px" fetchpriority="high" />`
     );
   }
   if (options.canonicalUrl && !isNoIndex) {
@@ -2152,9 +2159,13 @@ app.use(async (req, res, next) => {
           </div>
           <div style="aspect-ratio:16/11;width:100%;overflow:hidden;border-radius:0.375rem;background:#EBE6DF;border:1px solid #E5E0D8;">
             <picture style="display:block;width:100%;height:100%;">
-              <source type="image/avif" srcset="/images/hero/hero-pavilion-480.avif 480w, /images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w, /images/hero/hero-pavilion-1376.avif 1376w" sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px" />
-              <source type="image/webp" srcset="/images/hero/hero-pavilion-480.webp 480w, /images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-960.webp 960w, /images/hero/hero-pavilion-1376.webp 1376w" sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px" />
-              <img src="/images/hero/hero-pavilion-960.jpg" alt="Contemporary limestone and glass architectural residence overlooking landscaped grounds" width="1376" height="768" loading="eager" decoding="sync" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block;" />
+              <source media="(max-width: 639px)" type="image/avif" srcset="/images/hero/hero-pavilion-400.avif 400w, /images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-768.avif 768w" sizes="calc(100vw - 2rem)" />
+              <source media="(min-width: 640px) and (max-width: 1023px)" type="image/avif" srcset="/images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w" sizes="calc(100vw - 3rem)" />
+              <source media="(min-width: 1024px)" type="image/avif" srcset="/images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w, /images/hero/hero-pavilion-1200.avif 1200w" sizes="600px" />
+              <source media="(max-width: 639px)" type="image/webp" srcset="/images/hero/hero-pavilion-400.webp 400w, /images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-768.webp 768w" sizes="calc(100vw - 2rem)" />
+              <source media="(min-width: 640px) and (max-width: 1023px)" type="image/webp" srcset="/images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-960.webp 960w" sizes="calc(100vw - 3rem)" />
+              <source media="(min-width: 1024px)" type="image/webp" srcset="/images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-960.webp 960w, /images/hero/hero-pavilion-1200.webp 1200w" sizes="600px" />
+              <img src="/images/hero/hero-pavilion-768.jpg" alt="Contemporary limestone and glass architectural residence overlooking landscaped grounds" width="1200" height="670" loading="eager" decoding="sync" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block;" />
             </picture>
           </div>
         </div>

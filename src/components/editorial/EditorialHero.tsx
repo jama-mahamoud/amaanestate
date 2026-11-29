@@ -70,20 +70,46 @@ export default function EditorialHero() {
             <div className="relative aspect-[16/11] lg:aspect-[4/3] w-full overflow-hidden rounded-md bg-[#EBE6DF] border border-[#E5E0D8] group">
               <picture className="block w-full h-full">
                 <source
+                  media="(max-width: 639px)"
                   type="image/avif"
-                  srcSet="/images/hero/hero-pavilion-480.avif 480w, /images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w, /images/hero/hero-pavilion-1376.avif 1376w"
-                  sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px"
+                  srcSet="/images/hero/hero-pavilion-400.avif 400w, /images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-768.avif 768w"
+                  sizes="calc(100vw - 2rem)"
                 />
                 <source
+                  media="(min-width: 640px) and (max-width: 1023px)"
+                  type="image/avif"
+                  srcSet="/images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w"
+                  sizes="calc(100vw - 3rem)"
+                />
+                <source
+                  media="(min-width: 1024px)"
+                  type="image/avif"
+                  srcSet="/images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w, /images/hero/hero-pavilion-1200.avif 1200w"
+                  sizes="600px"
+                />
+                <source
+                  media="(max-width: 639px)"
                   type="image/webp"
-                  srcSet="/images/hero/hero-pavilion-480.webp 480w, /images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-960.webp 960w, /images/hero/hero-pavilion-1376.webp 1376w"
-                  sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px"
+                  srcSet="/images/hero/hero-pavilion-400.webp 400w, /images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-768.webp 768w"
+                  sizes="calc(100vw - 2rem)"
+                />
+                <source
+                  media="(min-width: 640px) and (max-width: 1023px)"
+                  type="image/webp"
+                  srcSet="/images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-960.webp 960w"
+                  sizes="calc(100vw - 3rem)"
+                />
+                <source
+                  media="(min-width: 1024px)"
+                  type="image/webp"
+                  srcSet="/images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-960.webp 960w, /images/hero/hero-pavilion-1200.webp 1200w"
+                  sizes="600px"
                 />
                 <img
-                  src="/images/hero/hero-pavilion-960.jpg"
+                  src="/images/hero/hero-pavilion-768.jpg"
                   alt="Contemporary limestone and glass architectural residence overlooking landscaped grounds"
-                  width={1376}
-                  height={768}
+                  width={1200}
+                  height={670}
                   loading="eager"
                   decoding="sync"
                   fetchPriority="high"
