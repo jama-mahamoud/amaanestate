@@ -282,7 +282,7 @@ export const STATIC_ROUTE_SEO_META: Record<string, StaticRouteSeoMeta> = {
   '/terms': {
     title: 'Terms of Use | AmaanEstate',
     description:
-      'Terms of Use for AmaanEstate covering editorial content, real estate research disclaimers, marketplace listings, intellectual property, and acceptable use.',
+      'Terms of Use for AmaanEstate covering editorial content, real estate research disclaimers, intellectual property, and acceptable use.',
     pageName: 'Terms of Use',
     schemaType: 'WebPage',
   },

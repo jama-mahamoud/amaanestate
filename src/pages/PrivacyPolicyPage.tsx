@@ -53,10 +53,9 @@ export default function PrivacyPolicyPage() {
             AmaanEstate (&ldquo;AmaanEstate,&rdquo; &ldquo;we,&rdquo; &ldquo;our,&rdquo; or
             &ldquo;us&rdquo;) operates the website{' '}
             <span className="font-medium text-[#141413]">www.amaanestate.com</span> as a Global Real
-            Estate Media, Research &amp; Marketplace platform covering global real estate news,
+            Estate Media, Research &amp; Market Intelligence platform covering global real estate news,
             housing market research, real estate investment insights, residential and commercial
-            markets, architecture, construction, urban development, and international property
-            discovery.
+            markets, architecture, construction, and urban development.
           </p>
           <p>
             This Privacy Policy describes the types of information collected when you browse
@@ -79,9 +78,9 @@ export default function PrivacyPolicyPage() {
             2. Information You Voluntarily Provide
           </h2>
           <p>
-            You can read articles, search market intelligence, and browse public property listings
-            on AmaanEstate without registering an account. When you choose to interact with specific
-            features, we collect only the information submitted through those forms:
+            You can read articles and search market intelligence on AmaanEstate without registering
+            an account. When you choose to interact with specific features, we collect only the
+            information submitted through those forms:
           </p>
           <ul className="list-disc pl-5 space-y-2.5 text-[#3F3D39]">
             <li>
@@ -112,12 +111,6 @@ export default function PrivacyPolicyPage() {
               </Link>
               , we collect your name, email address, selected subject, and message content.
             </li>
-            <li>
-              <strong className="text-[#141413]">Property Marketplace Enquiries:</strong> When you
-              submit an enquiry on an active property listing page, we collect the property
-              reference, your full name, email address, optional telephone number, and enquiry
-              message. Enquiry forms are disabled on illustrative showcase sample listings.
-            </li>
           </ul>
         </section>
 
@@ -134,9 +127,8 @@ export default function PrivacyPolicyPage() {
               <strong className="text-[#141413]">Server &amp; Network Request Metadata:</strong>{' '}
               Standard HTTP request information—including IP address, browser type, device or
               operating system metadata, referring URL, requested path, and timestamps—may be logged
-              transiently by hosting infrastructure and API endpoints. For example, our property
-              enquiry API temporarily inspects client IP addresses in server memory to prevent
-              automated spam and duplicate submissions within short time windows.
+              transiently by hosting infrastructure and API endpoints to protect service availability
+              and prevent automated abuse.
             </li>
             <li>
               <strong className="text-[#141413]">Aggregated Article View Metrics:</strong> When an
@@ -174,8 +166,8 @@ export default function PrivacyPolicyPage() {
               administrative workflows.
             </li>
             <li>
-              To receive, log, and respond to reader inquiries, correction requests, press
-              communications, and property marketplace enquiries.
+              To receive, log, and respond to reader inquiries, correction requests, and press
+              communications.
             </li>
             <li>
               To protect forms and API endpoints against abuse, spam, or excessive automated
@@ -203,21 +195,14 @@ export default function PrivacyPolicyPage() {
           <ul className="list-disc pl-5 space-y-2.5 text-[#3F3D39]">
             <li>
               <strong className="text-[#141413]">Authorized Platform Personnel:</strong> Contact
-              submissions, newsletter records, and property marketplace enquiries are accessible only
-              to authorized editors and administrators inside the AmaanEstate workspace for review
-              and response.
+              submissions and newsletter records are accessible only to authorized editors and
+              administrators inside the AmaanEstate workspace for review and response.
             </li>
             <li>
               <strong className="text-[#141413]">Infrastructure &amp; Service Providers:</strong>{' '}
               Platform data is hosted and processed using cloud application hosting and Supabase
               (PostgreSQL database, authentication, and media storage) infrastructure, subject to
               those providers&rsquo; operational terms.
-            </li>
-            <li>
-              <strong className="text-[#141413]">Property Enquiry Coordination:</strong> When you
-              submit an enquiry about a specific property listing, your contact details and message
-              may be reviewed internally or relayed to the relevant property owner, representative,
-              agent, or brokerage identified on that listing so your request can be addressed.
             </li>
             <li>
               <strong className="text-[#141413]">Advertising &amp; Measurement Services:</strong>{' '}
@@ -238,11 +223,11 @@ export default function PrivacyPolicyPage() {
             6. Data Storage, Security &amp; Retention
           </h2>
           <p>
-            User profiles, newsletter subscriptions, contact messages, and property enquiries are
-            stored in PostgreSQL database infrastructure managed through Supabase, where Row Level
-            Security (RLS) policies restrict administrative and personal submission tables to
-            authenticated authorized staff roles and permitted user-owned actions. Account
-            authentication is managed through Supabase Authentication.
+            User profiles, newsletter subscriptions, and contact messages are stored in PostgreSQL
+            database infrastructure managed through Supabase, where Row Level Security (RLS)
+            policies restrict administrative and personal submission tables to authenticated
+            authorized staff roles and permitted user-owned actions. Account authentication is
+            managed through Supabase Authentication.
           </p>
           <p>
             While we apply role-based access controls and standard web transport security (HTTPS in
@@ -250,10 +235,10 @@ export default function PrivacyPolicyPage() {
             be completely immune from unauthorized access or technical failure.
           </p>
           <p>
-            We retain submitted contact messages, property enquiries, and newsletter subscription
-            records for as long as needed to handle inquiries, maintain unsubscribe suppression lists,
-            support editorial administration, or comply with applicable legal obligations, unless a
-            verified deletion request is processed.
+            We retain submitted contact messages and newsletter subscription records for as long as
+            needed to handle inquiries, maintain unsubscribe suppression lists, support editorial
+            administration, or comply with applicable legal obligations, unless a verified deletion
+            request is processed.
           </p>
         </section>
 
@@ -288,7 +273,7 @@ export default function PrivacyPolicyPage() {
             Depending on your country or region of residence, you may have legal rights regarding
             personal information held about you—such as requesting access to your submitted data,
             requesting correction of inaccurate information, opting out of newsletter communications,
-            or requesting deletion of contact inquiries, property enquiries, or account records.
+            or requesting deletion of contact inquiries or account records.
           </p>
           <p>
             Because automated self-service account deletion is not currently available within user
@@ -307,11 +292,10 @@ export default function PrivacyPolicyPage() {
             9. Third-Party Websites &amp; External Links
           </h2>
           <p>
-            AmaanEstate articles, research references, and property listings frequently include links
-            to external websites—such as institutional research bodies, municipal planning registries,
-            property brokerages, listing sources, and social media channels. Once you leave
-            amaanestate.com, those external websites operate under their own privacy policies and
-            practices, for which AmaanEstate is not responsible.
+            AmaanEstate articles and research references frequently include links to external
+            websites—such as institutional research bodies, municipal planning registries, and social
+            media channels. Once you leave amaanestate.com, those external websites operate under
+            their own privacy policies and practices, for which AmaanEstate is not responsible.
           </p>
         </section>
 

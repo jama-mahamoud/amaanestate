@@ -29,7 +29,6 @@ import {
   Category,
   GscAnalyticsResponse,
   GscStatusResponse,
-  Property,
   SeoAuditRun,
   SeoRedirect,
 } from '../../types';
@@ -55,7 +54,6 @@ import { toast } from 'sonner';
 
 interface SeoDashboardSectionProps {
   articles: Article[];
-  properties: Property[];
   categories: Category[];
   onEditArticle: (article: Article) => void;
 }
@@ -86,7 +84,6 @@ interface ScoredArticleRow {
 
 export default function SeoDashboardSection({
   articles,
-  properties,
   categories,
   onEditArticle,
 }: SeoDashboardSectionProps) {
@@ -130,7 +127,7 @@ export default function SeoDashboardSection({
   const scoredArticles: ScoredArticleRow[] = useMemo(() => {
     const incomingMap = computeIncomingArticleLinks(articles);
     const staleThresholdMs = Date.now() - 180 * 24 * 60 * 60 * 1000;
-    const catalog = { articles, properties, categories };
+    const catalog = { articles, categories };
 
     return articles.map((art) => {
       const analysis = analyzeArticleSeo(
@@ -172,7 +169,7 @@ export default function SeoDashboardSection({
         isStale,
       };
     });
-  }, [articles, properties, categories]);
+  }, [articles, categories]);
 
   const overviewStats = useMemo(() => {
     const published = scoredArticles.filter((r) => r.article.status === 'published');
@@ -194,13 +191,6 @@ export default function SeoDashboardSection({
       (sum, r) => sum + r.analysis.metrics.brokenInternalLinksCount,
       0
     );
-    const activeProperties = properties.filter(
-      (p) =>
-        p.publication_status === 'published' &&
-        !p.is_sample &&
-        ['available', 'pending', 'under_contract'].includes(p.listing_status)
-    );
-
     return {
       publishedCount: published.length,
       indexableCount: indexablePublished.length,
@@ -209,9 +199,8 @@ export default function SeoDashboardSection({
       missingMetaCount: missingMeta.length,
       orphanCount,
       brokenLinksTotal,
-      activePropertiesCount: activeProperties.length,
     };
-  }, [scoredArticles, properties]);
+  }, [scoredArticles]);
 
   const loadRedirects = useCallback(async () => {
     try {
@@ -544,7 +533,6 @@ export default function SeoDashboardSection({
               <div className="text-xl sm:text-2xl font-mono font-bold tabular-nums text-[#141413]">
                 {(
                   overviewStats.indexableCount +
-                  overviewStats.activePropertiesCount +
                   categories.length +
                   11
                 ).toLocaleString()}
@@ -1137,7 +1125,6 @@ export default function SeoDashboardSection({
               <div className="text-xl font-mono font-bold tabular-nums text-[#141413]">
                 {(
                   overviewStats.indexableCount +
-                  overviewStats.activePropertiesCount +
                   categories.length +
                   11
                 ).toLocaleString()}{' '}
@@ -1293,7 +1280,7 @@ export default function SeoDashboardSection({
                 <p className="text-xs text-[#5C5A55]">
                   {auditRun
                     ? `Last run: ${new Date(auditRun.summary.auditedAt).toLocaleString()} · Checked ${auditRun.summary.totalUrlsChecked} live URLs`
-                    : 'Run a full technical crawl check across published articles, active properties, canonicals, internal links, and redirects.'}
+                    : 'Run a full technical crawl check across published articles, canonicals, internal links, and redirects.'}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">

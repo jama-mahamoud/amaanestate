@@ -35,10 +35,6 @@
       "destination": "/api/index"
     },
     {
-      "source": "/properties/(.*)",
-      "destination": "/api/index"
-    },
-    {
       "source": "/global-markets",
       "destination": "/api/index"
     },

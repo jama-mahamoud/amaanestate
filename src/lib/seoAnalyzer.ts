@@ -2,7 +2,6 @@ import {
   Article,
   ArticleSchemaType,
   Category,
-  Property,
   RobotsDirective,
   SearchIntent,
 } from '../types';
@@ -200,26 +199,26 @@ function analyzeIntentSatisfaction(
       missingSignals.push('Include ROI, yield, pricing benchmarks, or comparative evaluation');
     }
 
-    if (internalLinksCount >= 1) signalsFound.push('Connects readers to supporting property/market pages');
-    else missingSignals.push('Link to relevant marketplace listings (/buy or /rent) or category research');
+    if (internalLinksCount >= 1) signalsFound.push('Connects readers to supporting market intelligence pages');
+    else missingSignals.push('Link to relevant Global Markets reports or category research');
 
     if (h2Count >= 2) signalsFound.push('Scannable comparison/analysis headings');
     else missingSignals.push('Break commercial criteria into scannable H2 sections');
   } else if (intent === 'Transactional') {
-    if (/(price|pricing|rent|buy|lease|available|enquire|listing|bedroom|sqft|sqm|location)/i.test(lower)) {
-      signalsFound.push('Actionable property transaction & specification language');
+    if (/(price|pricing|rent|buy|lease|valuation|market|location|contact)/i.test(lower)) {
+      signalsFound.push('Actionable real estate market & decision language');
     } else {
-      missingSignals.push('Include clear pricing context, property specifications, or next steps');
+      missingSignals.push('Include clear pricing context, market benchmarks, or next steps');
     }
 
-    if (/(\/buy|\/rent|\/properties\/|\/contact)/i.test(lower) || internalLinksCount >= 1) {
-      signalsFound.push('Direct pathway to marketplace inventory or enquiry action');
+    if (/(\/global-markets|\/contact)/i.test(lower) || internalLinksCount >= 1) {
+      signalsFound.push('Direct pathway to market intelligence or editorial contact');
     } else {
-      missingSignals.push('Add an internal link to relevant /buy, /rent, or property listing pages');
+      missingSignals.push('Add an internal link to relevant Global Markets or research pages');
     }
   } else {
     // Navigational
-    if (/(amaanestate|amaan estate|platform|editorial|marketplace)/i.test(lower)) {
+    if (/(amaanestate|amaan estate|platform|editorial|research)/i.test(lower)) {
       signalsFound.push('Clear AmaanEstate brand & platform navigation references');
     } else {
       missingSignals.push('Reference AmaanEstate section/service destination clearly');
@@ -243,12 +242,10 @@ export function analyzeArticleSeo(
   input: ArticleSeoAnalysisInput,
   catalog: {
     articles?: Article[];
-    properties?: Property[];
     categories?: Category[];
   } = {}
 ): ArticleSeoAnalysisResult {
   const existingArticles = catalog.articles || [];
-  const existingProperties = catalog.properties || [];
   const existingCategories = catalog.categories || [];
 
   const title = (input.title || '').trim();
@@ -277,7 +274,6 @@ export function analyzeArticleSeo(
   const externalLinks = links.filter((l) => !l.isInternal && /^https?:\/\//i.test(l.href));
   const brokenInternalLinks = findBrokenInternalLinks(internalLinks, {
     articles: existingArticles,
-    properties: existingProperties,
     categories: existingCategories,
   });
 
@@ -629,7 +625,7 @@ export function analyzeArticleSeo(
         ? 2
         : 0,
     maxPoints: 4,
-    title: 'Internal linking to AmaanEstate articles & listings',
+    title: 'Internal linking to AmaanEstate articles & research',
     isCriticalForPublish: brokenInternalLinks.length > 0,
     detail:
       brokenInternalLinks.length > 0
@@ -639,9 +635,9 @@ export function analyzeArticleSeo(
         : `${internalLinks.length} verified internal link(s) in article body.`,
     recommendation:
       brokenInternalLinks.length > 0
-        ? 'Replace broken or legacy /news/ internal links with valid published /articles/ or /properties/ URLs.'
+        ? 'Replace broken or retired internal links with valid published /articles/ or /global-markets URLs.'
         : internalLinks.length < 2
-        ? 'Add at least 2 contextual internal links to related AmaanEstate research articles or property pages.'
+        ? 'Add at least 2 contextual internal links to related AmaanEstate research articles or market reports.'
         : undefined,
   });
 

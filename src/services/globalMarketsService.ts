@@ -17,7 +17,25 @@ import {
 } from '../lib/globalMarkets';
 import { getAuthorizedDataSourceById } from '../lib/marketDataSources';
 import { getPublishedArticles } from './editorialService';
-import { isPgrst205Error } from './propertyService';
+function isPgrst205Error(error: any): boolean {
+  if (!error) return false;
+  const code = String(error.code || '');
+  const message = String(error.message || '');
+  const details = String(error.details || '');
+  const status = Number(error.status || error.statusCode || 0);
+  return (
+    code === 'PGRST205' ||
+    code === 'PGRST204' ||
+    code === '42P01' ||
+    code === '42703' ||
+    status === 404 ||
+    message.includes('PGRST205') ||
+    message.includes('schema cache') ||
+    message.includes('does not exist') ||
+    details.includes('PGRST205') ||
+    details.includes('does not exist')
+  );
+}
 
 async function getDemoHelpers() {
   return import('./demoContent');

@@ -29,9 +29,6 @@ function lazyRetry<T extends React.ComponentType<any>>(
 }
 
 const Home = lazyRetry(() => import('./pages/Home'));
-const BuyPage = lazyRetry(() => import('./pages/BuyPage'));
-const RentPage = lazyRetry(() => import('./pages/RentPage'));
-const PropertyDetailsPage = lazyRetry(() => import('./pages/PropertyDetailsPage'));
 const GlobalMarketsIndexPage = lazyRetry(() => import('./pages/GlobalMarketsIndexPage'));
 const GlobalMarketPage = lazyRetry(() => import('./pages/GlobalMarketPage'));
 const GlobalMarketComparisonPage = lazyRetry(() => import('./pages/GlobalMarketComparisonPage'));
@@ -111,11 +108,8 @@ export default function App() {
           <Route path="/admin/login" element={<Layout><AuthPage initialMode="signin" /></Layout>} />
           <Route path="/admin" element={<AdminDashboardPage />} />
 
-          {/* Public Marketplace & Editorial Routes */}
+          {/* Public Research & Editorial Routes */}
           <Route path="/" element={<Layout><Home /></Layout>} />
-          <Route path="/buy" element={<Layout><BuyPage /></Layout>} />
-          <Route path="/rent" element={<Layout><RentPage /></Layout>} />
-          <Route path="/properties/:slug" element={<Layout><PropertyDetailsPage /></Layout>} />
           <Route path="/global-markets" element={<Layout><GlobalMarketsIndexPage /></Layout>} />
           <Route path="/global-markets/comparisons/:comparisonSlug" element={<Layout><GlobalMarketComparisonPage /></Layout>} />
           <Route path="/global-markets/:countrySlug" element={<Layout><GlobalMarketPage /></Layout>} />

@@ -8,8 +8,7 @@ import {
   DEFAULT_SEO_DESCRIPTION,
   DEFAULT_SEO_TITLE,
 } from '../lib/seoUtils';
-import PropertySearchHero from '../components/marketplace/PropertySearchHero';
-import FeaturedPropertiesSection from '../components/marketplace/FeaturedPropertiesSection';
+import EditorialHero from '../components/editorial/EditorialHero';
 import GlobalMarketsSection from '../components/marketplace/GlobalMarketsSection';
 import HeadToHeadComparisonsSection from '../components/marketplace/HeadToHeadComparisonsSection';
 import ArticleCard from '../components/editorial/ArticleCard';
@@ -27,7 +26,7 @@ export default function Home() {
     description: DEFAULT_SEO_DESCRIPTION,
     url: `${origin}/`,
     image: '/images/articles/sovereign-capital-logistics-corridors.jpg',
-    imageAlt: 'AmaanEstate — Global Real Estate Media, Research & Marketplace',
+    imageAlt: 'AmaanEstate — Global Real Estate Media, Research & Market Intelligence',
     structuredData: homeStructuredData,
   });
 
@@ -58,18 +57,15 @@ export default function Home() {
   return (
     <div className="pb-10 sm:pb-14 space-y-12 sm:space-y-16 lg:space-y-20">
       {/* Section 1 – Hero / Main Search */}
-      <PropertySearchHero />
+      <EditorialHero />
 
-      {/* Section 2 – Featured Properties */}
-      <FeaturedPropertiesSection />
-
-      {/* Section 3 – Explore Global Markets */}
+      {/* Section 2 – Explore Global Markets */}
       <GlobalMarketsSection maxCountries={4} />
 
-      {/* Section 4 – Head-to-Head Research */}
+      {/* Section 3 – Head-to-Head Research */}
       <HeadToHeadComparisonsSection maxComparisons={3} />
 
-      {/* Section 5 – Latest Real Estate Insights */}
+      {/* Section 4 – Latest Real Estate Insights */}
       <section
         aria-labelledby="latest-news-heading"
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6"
@@ -120,7 +116,7 @@ export default function Home() {
         )}
       </section>
 
-      {/* Section 6 – Newsletter */}
+      {/* Section 5 – Newsletter */}
       <NewsletterSection />
     </div>
   );

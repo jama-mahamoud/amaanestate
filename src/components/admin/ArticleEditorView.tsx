@@ -18,7 +18,6 @@ import {
   Author,
   Category,
   MediaItem,
-  Property,
   RobotsDirective,
   SearchIntent,
   Tag,
@@ -37,7 +36,6 @@ import { toast } from 'sonner';
 interface ArticleEditorViewProps {
   article: Article | null;
   allArticles?: Article[];
-  properties?: Property[];
   categories: Category[];
   authors: Author[];
   tags: Tag[];
@@ -69,7 +67,6 @@ function toDatetimeLocalValue(iso?: string | null): string {
 export default function ArticleEditorView({
   article,
   allArticles = [],
-  properties = [],
   categories,
   authors,
   tags,
@@ -195,7 +192,6 @@ export default function ArticleEditorView({
         },
         {
           articles: allArticles,
-          properties,
           categories,
         }
       ),
@@ -224,7 +220,6 @@ export default function ArticleEditorView({
       alternateArticleSlug,
       selectedTagObjects,
       allArticles,
-      properties,
       categories,
     ]
   );
@@ -246,7 +241,6 @@ export default function ArticleEditorView({
           tags: selectedTagObjects.map((t) => t.name),
         },
         allArticles,
-        properties,
         categories,
         8
       ),
@@ -263,7 +257,6 @@ export default function ArticleEditorView({
       targetCountry,
       selectedTagObjects,
       allArticles,
-      properties,
       categories,
     ]
   );
@@ -735,7 +728,6 @@ export default function ArticleEditorView({
             categoryId={categoryId}
             categories={categories}
             allArticles={allArticles}
-            properties={properties}
             media={media}
             seoTitle={seoTitle}
             seoDescription={seoDescription}

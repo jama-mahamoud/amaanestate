@@ -1,4 +1,4 @@
-import { Article, Category, Property } from '../types';
+import { Article, Category } from '../types';
 
 export interface ExtractedLink {
   href: string;
@@ -14,7 +14,7 @@ export interface ExtractedContentImage {
 }
 
 export interface InternalLinkRecommendation {
-  type: 'article' | 'property';
+  type: 'article';
   id: string;
   title: string;
   url: string;
@@ -27,8 +27,7 @@ export interface InternalLinkRecommendation {
 
 const KNOWN_STATIC_PATHS = new Set([
   '/',
-  '/buy',
-  '/rent',
+  '/global-markets',
   '/about',
   '/contact',
   '/editorial-policy',
@@ -148,7 +147,6 @@ export function findBrokenInternalLinks(
   links: ExtractedLink[],
   catalog: {
     articles: Array<{ slug: string; status?: string }>;
-    properties?: Array<{ slug: string; publication_status?: string; listing_status?: string }>;
     categories?: Array<{ slug: string }>;
   }
 ): ExtractedLink[] {
@@ -156,15 +154,6 @@ export function findBrokenInternalLinks(
     catalog.articles
       .filter((a) => !a.status || a.status === 'published')
       .map((a) => a.slug.toLowerCase())
-  );
-  const validPropertySlugs = new Set(
-    (catalog.properties || [])
-      .filter(
-        (p) =>
-          (!p.publication_status || p.publication_status === 'published') &&
-          (!p.listing_status || ['available', 'pending', 'under_contract'].includes(p.listing_status))
-      )
-      .map((p) => p.slug.toLowerCase())
   );
   const validCategoryPaths = new Set(
     (catalog.categories || []).flatMap((c) => [`/${c.slug.toLowerCase()}`, `/category/${c.slug.toLowerCase()}`])
@@ -179,9 +168,8 @@ export function findBrokenInternalLinks(
       const slug = decodeURIComponent(p.slice('/articles/'.length)).toLowerCase();
       return !validArticleSlugs.has(slug);
     }
-    if (p.startsWith('/properties/')) {
-      const slug = decodeURIComponent(p.slice('/properties/'.length)).toLowerCase();
-      return !validPropertySlugs.has(slug);
+    if (p.startsWith('/buy') || p.startsWith('/rent') || p.startsWith('/properties/')) {
+      return true;
     }
     if (p.startsWith('/category/')) {
       return !validCategoryPaths.has(p);
@@ -272,7 +260,6 @@ export function recommendInternalLinks(
     tags?: string[];
   },
   articles: Article[],
-  properties: Property[],
   categories: Category[] = [],
   limit = 8
 ): InternalLinkRecommendation[] {
@@ -354,59 +341,6 @@ export function recommendInternalLinks(
       relevanceScore: Math.min(99, score),
       reason: reasons.slice(0, 2).join(' · '),
       suggestedAnchorText: art.focus_keyword?.trim() || art.title,
-      alreadyLinked: linkedPaths.has(url.toLowerCase()),
-    });
-  }
-
-  for (const prop of properties) {
-    if (prop.publication_status !== 'published') continue;
-    if (!['available', 'pending', 'under_contract'].includes(prop.listing_status)) continue;
-    if (prop.is_sample || prop.source_name === 'showcase_sample') continue;
-
-    const propText = [
-      prop.title,
-      prop.city,
-      prop.state_region || '',
-      prop.country,
-      prop.property_type,
-      prop.transaction_type,
-      prop.description || '',
-    ]
-      .join(' ')
-      .toLowerCase();
-
-    const matchedTokens: string[] = [];
-    for (const tok of queryTokens) {
-      if (propText.includes(tok)) matchedTokens.push(tok);
-    }
-
-    let score = matchedTokens.length * 12;
-    const reasons: string[] = [];
-
-    if (countryLower && prop.country.toLowerCase().includes(countryLower)) {
-      score += 24;
-      reasons.push(`Active property in ${prop.country}`);
-    }
-    if (prop.city && queryText.toLowerCase().includes(prop.city.toLowerCase())) {
-      score += 28;
-      reasons.push(`Located in ${prop.city}`);
-    }
-    if (matchedTokens.length > 0 && reasons.length === 0) {
-      reasons.push(`Matches ${matchedTokens.slice(0, 2).join(', ')}`);
-    }
-
-    if (score < 12) continue;
-
-    const url = `/properties/${prop.slug}`;
-    recommendations.push({
-      type: 'property',
-      id: prop.id,
-      title: prop.title,
-      url,
-      subtitle: `${prop.city}, ${prop.country} · For ${prop.transaction_type === 'sale' ? 'Sale' : 'Rent'}`,
-      relevanceScore: Math.min(99, score),
-      reason: reasons.join(' · '),
-      suggestedAnchorText: `${prop.title} (${prop.city})`,
       alreadyLinked: linkedPaths.has(url.toLowerCase()),
     });
   }

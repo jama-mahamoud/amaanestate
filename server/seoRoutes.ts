@@ -17,7 +17,6 @@ import type {
   Article,
   Category,
   GscAnalyticsResponse,
-  Property,
   SeoAuditIssue,
   SeoAuditRun,
   SeoRedirect,
@@ -565,7 +564,6 @@ function formatGscDate(date: Date): string {
 
 async function loadRealCmsCatalog(bearerToken?: string | null): Promise<{
   articles: Article[];
-  properties: Property[];
   categories: Category[];
   redirects: SeoRedirect[];
   siteSettings: Record<string, any> | null;
@@ -615,7 +613,6 @@ async function loadRealCmsCatalog(bearerToken?: string | null): Promise<{
 
     return {
       articles: seedArticles,
-      properties: [],
       categories: [
         { id: "cat-investment", name: "Investment", slug: "investment", description: "", display_order: 1, created_at: "" },
         { id: "cat-architecture", name: "Architecture", slug: "architecture", description: "", display_order: 2, created_at: "" },
@@ -634,13 +631,9 @@ async function loadRealCmsCatalog(bearerToken?: string | null): Promise<{
     Authorization: `Bearer ${authToken}`,
   };
 
-  const [artRes, propRes, catRes, settingsRes] = await Promise.all([
+  const [artRes, catRes, settingsRes] = await Promise.all([
     fetch(
       `${sb.url}/rest/v1/articles?select=*,categories(*),authors(*),article_tags(tags(*))&order=updated_at.desc&limit=1000`,
-      { headers }
-    ),
-    fetch(
-      `${sb.url}/rest/v1/properties?select=*,property_images(*)&publication_status=eq.published&limit=1000`,
       { headers }
     ),
     fetch(`${sb.url}/rest/v1/categories?select=*&order=display_order.asc`, { headers }),
@@ -648,7 +641,6 @@ async function loadRealCmsCatalog(bearerToken?: string | null): Promise<{
   ]);
 
   const rawArticles = artRes.ok ? ((await artRes.json()) as any[]) : [];
-  const rawProperties = propRes.ok ? ((await propRes.json()) as any[]) : [];
   const rawCategories = catRes.ok ? ((await catRes.json()) as Category[]) : [];
   const rawSettings = settingsRes.ok ? ((await settingsRes.json()) as any[]) : [];
 
@@ -661,15 +653,8 @@ async function loadRealCmsCatalog(bearerToken?: string | null): Promise<{
     supporting_keywords: Array.isArray(row.supporting_keywords) ? row.supporting_keywords : [],
   }));
 
-  const properties: Property[] = (Array.isArray(rawProperties) ? rawProperties : []).map((row) => ({
-    ...row,
-    images: Array.isArray(row.property_images) ? row.property_images : [],
-    is_sample: row.source_name === "showcase_sample" || Boolean(row.raw_payload?.is_sample),
-  }));
-
   return {
     articles,
-    properties,
     categories: Array.isArray(rawCategories) ? rawCategories : [],
     redirects,
     siteSettings: rawSettings?.[0] || null,
@@ -726,15 +711,6 @@ export function registerSeoRoutes(app: express.Application) {
           category: a.category?.name || "Editorial",
           focusKeyword: a.focus_keyword || "",
         }));
-      const publishedProperties = catalog.properties
-        .filter((p) => !p.is_sample && ["available", "pending", "under_contract"].includes(p.listing_status))
-        .slice(0, 25)
-        .map((p) => ({
-          title: p.title,
-          url: `/properties/${p.slug}`,
-          location: `${p.city}, ${p.country}`,
-          transactionType: p.transaction_type,
-        }));
       const availableCategories = catalog.categories.map((c) => c.name);
       const existingSeoTitles = catalog.articles
         .filter((a) => a.slug !== slug)
@@ -752,9 +728,9 @@ export function registerSeoRoutes(app: express.Application) {
       });
 
       const systemInstruction = [
-        "You are an editorial SEO strategist for AmaanEstate (https://www.amaanestate.com), a Global Real Estate Media, Research & Marketplace platform.",
+        "You are an editorial SEO strategist for AmaanEstate (https://www.amaanestate.com), a Global Real Estate Media, Research & Market Intelligence platform.",
         "Follow modern Google Search helpful-content standards: prioritize clarity, accuracy, E-E-A-T, natural phrasing, and zero keyword stuffing.",
-        "CRITICAL: For internalLinkSuggestions, you MUST ONLY select exact URLs from the provided PUBLISHED_ARTICLES or PUBLISHED_PROPERTIES JSON lists. NEVER invent or guess URLs.",
+        "CRITICAL: For internalLinkSuggestions, you MUST ONLY select exact URLs from the provided PUBLISHED_ARTICLES JSON list. NEVER invent or guess URLs.",
         "CRITICAL: For recommendedCategory, choose ONLY from AVAILABLE_CATEGORIES.",
         "Keep suggestedSeoTitle <= 60 characters and suggestedSeoDescription between 130 and 158 characters.",
         "Avoid duplicating any title in EXISTING_SITE_SEO_TITLES.",
@@ -779,7 +755,6 @@ export function registerSeoRoutes(app: express.Application) {
         AVAILABLE_CATEGORIES: availableCategories,
         EXISTING_SITE_SEO_TITLES: existingSeoTitles,
         PUBLISHED_ARTICLES: publishedArticles,
-        PUBLISHED_PROPERTIES: publishedProperties,
       });
 
       const response = await ai.models.generateContent({
@@ -856,10 +831,7 @@ export function registerSeoRoutes(app: express.Application) {
       }
 
       // Strictly filter any AI internal link suggestions against verified catalog URLs
-      const validUrls = new Set([
-        ...publishedArticles.map((a) => a.url.toLowerCase()),
-        ...publishedProperties.map((p) => p.url.toLowerCase()),
-      ]);
+      const validUrls = new Set(publishedArticles.map((a) => a.url.toLowerCase()));
       const verifiedLinks = Array.isArray(parsed.internalLinkSuggestions)
         ? parsed.internalLinkSuggestions.filter(
             (l: any) => typeof l?.url === "string" && validUrls.has(l.url.toLowerCase())
@@ -878,7 +850,6 @@ export function registerSeoRoutes(app: express.Application) {
           targetCountry,
         },
         catalog.articles,
-        catalog.properties,
         catalog.categories,
         5
       );
@@ -1073,9 +1044,6 @@ export function registerSeoRoutes(app: express.Application) {
     try {
       const catalog = await loadRealCmsCatalog(auth.admin.bearerToken);
       const publishedArticles = catalog.articles.filter((a) => a.status === "published");
-      const activeProperties = catalog.properties.filter(
-        (p) => !p.is_sample && ["available", "pending", "under_contract"].includes(p.listing_status)
-      );
 
       const issues: SeoAuditIssue[] = [];
       const incomingMap = computeIncomingArticleLinks(catalog.articles);
@@ -1202,7 +1170,7 @@ export function registerSeoRoutes(app: express.Application) {
             url: artUrl,
             entityType: "article",
             entityId: art.id,
-            recommendation: "Update internal hrefs to valid published /articles/ or /properties/ URLs.",
+            recommendation: "Update internal hrefs to valid published /articles/ or /global-markets URLs.",
           });
         }
 
@@ -1286,36 +1254,6 @@ export function registerSeoRoutes(app: express.Application) {
         }
       }
 
-      // Property marketplace technical SEO checks
-      for (const prop of activeProperties) {
-        if (!prop.description || prop.description.trim().length < 80) {
-          issues.push({
-            id: `prop-thin-desc-${prop.id}`,
-            severity: "warning",
-            category: "content",
-            title: "Property listing has thin description (<80 chars)",
-            description: `${prop.title} (${prop.city}, ${prop.country}) has minimal indexable description copy.`,
-            url: `/properties/${prop.slug}`,
-            entityType: "property",
-            entityId: prop.id,
-          });
-        }
-        const primaryImg = prop.images?.[0];
-        if (!primaryImg || !primaryImg.alt_text) {
-          missingAltCount += 1;
-          issues.push({
-            id: `prop-img-alt-${prop.id}`,
-            severity: !primaryImg ? "warning" : "warning",
-            category: "media",
-            title: !primaryImg ? "Property listing missing primary image" : "Property image missing ALT text",
-            description: `${prop.title} (${prop.city}, ${prop.country}).`,
-            url: `/properties/${prop.slug}`,
-            entityType: "property",
-            entityId: prop.id,
-          });
-        }
-      }
-
       // Redirect chain / loop audit
       const redirectSources = new Set(
         catalog.redirects.filter((r) => r.is_active).map((r) => r.source_path.toLowerCase())
@@ -1386,9 +1324,8 @@ export function registerSeoRoutes(app: express.Application) {
         created_at: nowIso,
         summary: {
           auditedAt: nowIso,
-          totalUrlsChecked: publishedArticles.length + activeProperties.length + catalog.categories.length + 11,
+          totalUrlsChecked: publishedArticles.length + catalog.categories.length + 11,
           publishedArticlesCount: publishedArticles.length,
-          publishedPropertiesCount: activeProperties.length,
           criticalCount,
           warningCount,
           passedCount,

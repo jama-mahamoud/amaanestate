@@ -21,7 +21,6 @@ import {
   ArticleSchemaType,
   Category,
   MediaItem,
-  Property,
   RobotsDirective,
   SearchIntent,
 } from '../../types';
@@ -49,7 +48,6 @@ interface ArticleSeoPanelProps {
   categoryId: string;
   categories: Category[];
   allArticles: Article[];
-  properties: Property[];
   media: MediaItem[];
   seoTitle: string;
   seoDescription: string;
@@ -103,7 +101,6 @@ export default function ArticleSeoPanel({
   categoryId,
   categories,
   allArticles,
-  properties,
   seoTitle,
   seoDescription,
   seoKeywords,
@@ -178,10 +175,9 @@ export default function ArticleSeoPanel({
     const links = extractLinksFromContent(content || '');
     return findBrokenInternalLinks(links, {
       articles: allArticles,
-      properties,
       categories,
     });
-  }, [content, allArticles, properties, categories]);
+  }, [content, allArticles, categories]);
 
   const publishedOtherArticles = useMemo(
     () => allArticles.filter((a) => a.status === 'published' && a.id !== articleId && a.slug !== slug),
@@ -795,7 +791,7 @@ export default function ArticleSeoPanel({
                   <span>Editorial SEO Assistant (Review-Before-Apply)</span>
                 </div>
                 <p className="text-xs text-[#5C5A55]">
-                  Analyzes your real article draft against AmaanEstate published stories and marketplace listings.
+                  Analyzes your real article draft against AmaanEstate published stories and research archives.
                   Suggestions open in a review modal and never overwrite your content automatically.
                 </p>
               </div>
@@ -832,7 +828,7 @@ export default function ArticleSeoPanel({
                 {
                   action: 'internal_links' as AiSeoActionType,
                   title: 'Suggest Verified Internal Links',
-                  desc: 'Matches only real published AmaanEstate articles and property URLs.',
+                  desc: 'Matches only real published AmaanEstate articles and research URLs.',
                 },
                 {
                   action: 'faq_suggestions' as AiSeoActionType,
@@ -901,10 +897,10 @@ export default function ArticleSeoPanel({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
               <div className="min-w-0">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C5A55]">
-                  Recommended Published Articles &amp; Active Properties
+                  Recommended Published Articles
                 </h3>
                 <p className="text-xs text-[#7A7770]">
-                  Matched strictly from real AmaanEstate inventory by topic, country, and keyword overlap.
+                  Matched strictly from real AmaanEstate stories by topic, country, and keyword overlap.
                 </p>
               </div>
               <span className="text-xs font-mono tabular-nums text-[#5C5A55] shrink-0">
@@ -914,7 +910,7 @@ export default function ArticleSeoPanel({
 
             {internalRecommendations.length === 0 ? (
               <div className="p-6 text-center border border-dashed border-[#D6CEBE] rounded text-xs text-[#5C5A55]">
-                Add an article headline, focus keyword, or target country to discover matching published stories and properties.
+                Add an article headline, focus keyword, or target country to discover matching published stories.
               </div>
             ) : (
               <div className="divide-y divide-[#E5E0D8] border border-[#E5E0D8] rounded">

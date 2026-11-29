@@ -50,16 +50,16 @@ export default function AdvertisingDisclosurePage() {
             1. Commitment to Editorial Independence
           </h2>
           <p>
-            AmaanEstate operates as a Global Real Estate Media, Research &amp; Marketplace platform
-            serving investors, property professionals, architects, builders, homeowners, and
-            researchers worldwide. Reader trust depends on clear boundaries between independent
+            AmaanEstate operates as a Global Real Estate Media, Research &amp; Market Intelligence
+            platform serving investors, property professionals, architects, builders, homeowners,
+            and researchers worldwide. Reader trust depends on clear boundaries between independent
             journalism and commercial placements.
           </p>
           <p>
             Editorial decisions regarding news coverage, housing market research, investment
             insights, architectural reporting, and urban development commentary are made
-            independently by our editorial desk. Advertisers, commercial sponsors, developers, and
-            property listing providers do not control, edit, or dictate our editorial conclusions.
+            independently by our editorial desk. Advertisers, commercial sponsors, and developers
+            do not control, edit, or dictate our editorial conclusions.
           </p>
         </section>
 
@@ -69,7 +69,7 @@ export default function AdvertisingDisclosurePage() {
           </h2>
           <p>
             To avoid ambiguity, AmaanEstate separates editorial journalism from commercial or
-            promotional material across five distinct categories:
+            promotional material across four distinct categories:
           </p>
 
           <div className="space-y-5 pt-1">
@@ -124,28 +124,12 @@ export default function AdvertisingDisclosurePage() {
 
             <div className="space-y-1.5">
               <h3 className="text-base font-sans font-semibold text-[#141413]">
-                4. Featured &amp; Promoted Property Listings
-              </h3>
-              <p className="text-[#3F3D39]">
-                The AmaanEstate marketplace supports &ldquo;Featured&rdquo; property designations
-                that highlight selected listings in designated marketplace sections (such as the
-                Featured International Properties showcase or top search sorting). Featured or
-                promoted placement—whether curated by platform administrators or arranged
-                commercially with real estate companies, developers, or agents—indicates heightened
-                visibility only. It is not an appraisal, investment recommendation, or guarantee of
-                title, condition, or price fairness. Illustrative showcase properties are separately
-                and explicitly labeled as non-active demonstration examples.
-              </p>
-            </div>
-
-            <div className="space-y-1.5">
-              <h3 className="text-base font-sans font-semibold text-[#141413]">
-                5. Affiliate &amp; Referral Links
+                4. Affiliate &amp; Referral Links
               </h3>
               <p className="text-[#3F3D39]">
                 AmaanEstate does <strong className="text-[#141413]">not</strong> currently operate
                 an affiliate marketing program or embed affiliate commission tags across editorial
-                articles or marketplace references. Should AmaanEstate introduce affiliate or paid
+                articles or research references. Should AmaanEstate introduce affiliate or paid
                 referral relationships in the future, any qualifying links or pages will display a
                 clear, prominent disclosure prior to the link explaining the referral arrangement.
               </p>
@@ -158,11 +142,11 @@ export default function AdvertisingDisclosurePage() {
             3. Separation Between Editorial &amp; Commercial Interests
           </h2>
           <p>
-            Commercial inquiries—including programmatic display sponsorships, developer spotlights,
-            or marketplace partnership discussions—are handled separately from editorial reporting.
-            Entering into an advertising or partnership discussion with AmaanEstate does not grant
-            any advertiser pre-publication approval rights over independent articles, alter research
-            methodologies, or exempt any claim from factual verification.
+            Commercial inquiries—including programmatic display sponsorships or developer
+            spotlights—are handled separately from editorial reporting. Entering into an advertising
+            or partnership discussion with AmaanEstate does not grant any advertiser
+            pre-publication approval rights over independent articles, alter research methodologies,
+            or exempt any claim from factual verification.
           </p>
         </section>
 
@@ -197,10 +181,6 @@ export default function AdvertisingDisclosurePage() {
               Any paid partner or sponsored editorial briefing will carry an explicit top-of-page
               disclosure such as <strong className="text-[#141413]">&ldquo;Sponsored Briefing&rdquo;</strong>{' '}
               or <strong className="text-[#141413]">&ldquo;Partner Content&rdquo;</strong>.
-            </li>
-            <li>
-              Illustrative architectural listings carry explicit portfolio notices clarifying they
-              are demonstration examples rather than active inventory.
             </li>
           </ul>
         </section>

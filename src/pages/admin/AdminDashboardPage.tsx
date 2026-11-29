@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
-  Building2,
   ChevronDown,
   ExternalLink,
   EyeOff,
@@ -11,7 +10,6 @@ import {
   Globe,
   Globe2,
   Image as ImageIcon,
-  Inbox,
   LayoutDashboard,
   LineChart,
   LogOut,
@@ -39,8 +37,6 @@ import {
   MediaItem,
   NewsletterSubscriber,
   Profile,
-  Property,
-  PropertyEnquiry,
   Role,
   SiteSettings,
   Tag,
@@ -60,7 +56,6 @@ import {
   signOutAdmin,
 } from '../../services/adminService';
 import { getSiteSettings } from '../../services/editorialService';
-import { getAdminEnquiries, getAdminProperties } from '../../services/propertyService';
 import {
   getAdminGlobalMarketComparisons,
   getAdminGlobalMarkets,
@@ -79,8 +74,6 @@ import BrandLogo from '../../components/layout/BrandLogo';
 import AdminOverviewSection from '../../components/admin/AdminOverviewSection';
 import AdminArticlesSection from '../../components/admin/AdminArticlesSection';
 import ArticleEditorView from '../../components/admin/ArticleEditorView';
-import AdminPropertiesSection from '../../components/admin/AdminPropertiesSection';
-import AdminEnquiriesSection from '../../components/admin/AdminEnquiriesSection';
 import AdminGlobalMarketsSection from '../../components/admin/AdminGlobalMarketsSection';
 import {
   AuthorsSection,
@@ -105,8 +98,6 @@ type AdminTab =
   | 'overview'
   | 'articles'
   | 'create-article'
-  | 'properties'
-  | 'enquiries'
   | 'global-markets'
   | 'categories'
   | 'tags'
@@ -160,9 +151,6 @@ export default function AdminDashboardPage() {
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
   const [users, setUsers] = useState<Profile[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
-  const [properties, setProperties] = useState<Property[]>([]);
-  const [propertyEnquiries, setPropertyEnquiries] = useState<PropertyEnquiry[]>([]);
-  const [marketplaceSchemaPending, setMarketplaceSchemaPending] = useState(false);
   const [globalMarkets, setGlobalMarkets] = useState<GlobalMarketReport[]>([]);
   const [globalMarketsSchemaPending, setGlobalMarketsSchemaPending] = useState(false);
   const [globalMarketComparisons, setGlobalMarketComparisons] = useState<
@@ -176,7 +164,7 @@ export default function AdminDashboardPage() {
 
   useSEO({
     title: 'Editorial CMS Dashboard',
-    description: 'AMAAN ESTATE editorial content and property marketplace workspace.',
+    description: 'AMAAN ESTATE editorial content and research workspace.',
     noIndex: true,
   });
 
@@ -194,8 +182,6 @@ export default function AdminDashboardPage() {
         msgs,
         setts,
         usersData,
-        propsRes,
-        enqRes,
         marketsRes,
         comparisonsRes,
       ] = await Promise.all([
@@ -209,8 +195,6 @@ export default function AdminDashboardPage() {
         getContactMessages(),
         getSiteSettings(),
         getUsersAndRoles(),
-        getAdminProperties().catch(() => ({ properties: [], schemaPending: true })),
-        getAdminEnquiries().catch(() => ({ enquiries: [], schemaPending: true })),
         getAdminGlobalMarkets().catch(() => ({ reports: [], schemaPending: true })),
         getAdminGlobalMarketComparisons().catch(() => ({
           comparisons: [],
@@ -228,9 +212,6 @@ export default function AdminDashboardPage() {
       setSiteSettings(setts);
       setUsers(usersData.profiles);
       setRoles(usersData.roles);
-      setProperties(propsRes.properties);
-      setPropertyEnquiries(enqRes.enquiries);
-      setMarketplaceSchemaPending(propsRes.schemaPending || enqRes.schemaPending);
       setGlobalMarkets(marketsRes.reports);
       setGlobalMarketsSchemaPending(marketsRes.schemaPending);
       setGlobalMarketComparisons(comparisonsRes.comparisons);
@@ -326,17 +307,8 @@ export default function AdminDashboardPage() {
 
   const isAdmin = profile?.role?.name === 'admin';
 
-  const newEnquiriesCount = propertyEnquiries.filter((e) => e.status === 'new').length;
-
   const navItems: { id: AdminTab; label: string; icon: React.ReactNode; count?: number }[] = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={16} /> },
-    { id: 'properties', label: 'Properties', icon: <Building2 size={16} />, count: properties.length || undefined },
-    {
-      id: 'enquiries',
-      label: 'Property Enquiries',
-      icon: <Inbox size={16} />,
-      count: newEnquiriesCount > 0 ? newEnquiriesCount : undefined,
-    },
     {
       id: 'global-markets',
       label: 'Global Markets',
@@ -672,23 +644,6 @@ export default function AdminDashboardPage() {
                 />
               )}
 
-              {activeTab === 'properties' && (
-                <AdminPropertiesSection
-                  properties={properties}
-                  schemaPending={marketplaceSchemaPending}
-                  onRefresh={loadAllData}
-                />
-              )}
-
-              {activeTab === 'enquiries' && (
-                <AdminEnquiriesSection
-                  enquiries={propertyEnquiries}
-                  schemaPending={marketplaceSchemaPending}
-                  canDelete={isAdmin}
-                  onRefresh={loadAllData}
-                />
-              )}
-
               {activeTab === 'global-markets' && (
                 <AdminGlobalMarketsSection
                   reports={globalMarkets}
@@ -706,7 +661,6 @@ export default function AdminDashboardPage() {
                   key={editorInstanceKey}
                   article={editingArticle}
                   allArticles={articles}
-                  properties={properties}
                   categories={categories}
                   authors={authors}
                   tags={tags}
@@ -772,7 +726,6 @@ export default function AdminDashboardPage() {
               {activeTab === 'seo-dashboard' && (
                 <SeoDashboardSection
                   articles={articles}
-                  properties={properties}
                   categories={categories}
                   onEditArticle={openEditArticle}
                 />

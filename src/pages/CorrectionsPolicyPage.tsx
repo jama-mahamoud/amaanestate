@@ -52,10 +52,10 @@ export default function CorrectionsPolicyPage() {
           <p>
             AmaanEstate is committed to rigorous accuracy, precision, and intellectual honesty
             across all published content—including global real estate news, housing market research,
-            investment insights, architectural reporting, construction analysis, and marketplace
-            information. Because investors, industry professionals, and homebuyers rely on reliable
-            data, we treat verification as a core editorial obligation before publication and maintain
-            transparent procedures for correcting errors afterward.
+            investment insights, architectural reporting, and construction analysis. Because
+            investors, industry professionals, and homebuyers rely on reliable data, we treat
+            verification as a core editorial obligation before publication and maintain transparent
+            procedures for correcting errors afterward.
           </p>
         </section>
 
@@ -181,8 +181,8 @@ export default function CorrectionsPolicyPage() {
           </h2>
           <p>
             We welcome factual feedback from readers, economists, architects, engineers, property
-            owners, and public institutions. To report a potential inaccuracy, broken source
-            citation, or listing discrepancy, please submit a request through the{' '}
+            owners, and public institutions. To report a potential inaccuracy or broken source
+            citation, please submit a request through the{' '}
             <Link to="/contact" className="text-[#1E3A5F] underline font-medium">
               AmaanEstate Contact Page
             </Link>{' '}
@@ -190,8 +190,8 @@ export default function CorrectionsPolicyPage() {
             subject where applicable) and include:
           </p>
           <ul className="list-disc pl-5 space-y-1.5 text-[#3F3D39]">
-            <li>The full title and URL of the article or property listing page.</li>
-            <li>The specific statement, figure, image caption, or specification in question.</li>
+            <li>The full title and URL of the article or research report.</li>
+            <li>The specific statement, figure, image caption, or statistic in question.</li>
             <li>
               Supporting primary documentation, official filings, or verifiable evidence
               substantiating the requested change.
@@ -229,29 +229,7 @@ export default function CorrectionsPolicyPage() {
 
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-serif font-semibold text-[#141413]">
-            12. Property Listing Accuracy &amp; Third-Party Information
-          </h2>
-          <p>
-            Marketplace listings published on AmaanEstate rely on details supplied by property
-            owners, developers, agents, brokerages, or external feeds. While AmaanEstate is not a
-            brokerage and cannot independently inspect or guarantee every listing attribute (see our{' '}
-            <Link to="/terms" className="text-[#1E3A5F] underline">
-              Terms of Use
-            </Link>
-            ), we take listing integrity seriously. If a user or rights holder reports outdated
-            availability, mispriced terms, incorrect location metadata, or unauthorized listing
-            details via our{' '}
-            <Link to="/contact" className="text-[#1E3A5F] underline">
-              Contact Page
-            </Link>
-            , our administrative team will review the listing and update, archive, or remove
-            inaccurate records as warranted.
-          </p>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-xl sm:text-2xl font-serif font-semibold text-[#141413]">
-            13. Images, Charts, Captions &amp; Supporting Materials
+            12. Images, Charts, Captions &amp; Supporting Materials
           </h2>
           <p>
             Photographs, architectural visualizations, charts, and captions must accurately depict
@@ -264,7 +242,7 @@ export default function CorrectionsPolicyPage() {
 
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-serif font-semibold text-[#141413]">
-            14. Editorial Independence in Corrections
+            13. Editorial Independence in Corrections
           </h2>
           <p>
             Decisions to issue, decline, or phrase a correction are made strictly on journalistic
@@ -281,7 +259,7 @@ export default function CorrectionsPolicyPage() {
 
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-serif font-semibold text-[#141413]">
-            15. Requests to Remove Published Content
+            14. Requests to Remove Published Content
           </h2>
           <p>
             As a matter of journalistic integrity and historical accuracy, AmaanEstate generally does
@@ -289,15 +267,13 @@ export default function CorrectionsPolicyPage() {
             wishes coverage were unavailable, unless removal is warranted due to legal obligations,
             verified copyright infringement, severe privacy harms, or demonstrably irreparable
             factual defects. Where inaccuracies exist in otherwise valid reporting, our standard
-            remedy is transparent correction rather than silent deletion. Property listings that are
-            no longer active, sold, leased, or submitted without authorization may be archived or
-            removed upon verification.
+            remedy is transparent correction rather than silent deletion.
           </p>
         </section>
 
         <section className="space-y-3 border-t border-[#E5E0D8] pt-6">
           <h2 className="text-xl font-serif font-semibold text-[#141413]">
-            16. Contact &amp; Further Editorial Information
+            15. Contact &amp; Further Editorial Information
           </h2>
           <p>
             To submit a correction notice, flag inaccurate property data, or inquire about our

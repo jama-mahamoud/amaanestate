@@ -16,8 +16,10 @@ interface LayoutProps {
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
-  { to: '/buy', label: 'Buy' },
-  { to: '/rent', label: 'Rent' },
+  { to: '/global-markets', label: 'Global Markets' },
+  { to: '/investment', label: 'Investment' },
+  { to: '/architecture', label: 'Architecture' },
+  { to: '/news', label: 'Global News' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ];
@@ -161,7 +163,7 @@ export default function Layout({ children }: LayoutProps) {
           {/* Zone 1: Official AmaanEstate Logo */}
           <Link
             to="/"
-            aria-label="AmaanEstate — Global Real Estate Media, Research & Marketplace"
+            aria-label="AmaanEstate — Global Real Estate Media, Research & Market Intelligence"
             className="inline-flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] rounded"
           >
             <BrandLogo variant="header" className="lg:h-[60px]" />
@@ -170,7 +172,7 @@ export default function Layout({ children }: LayoutProps) {
           {/* Zone 2: Simplified Main Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-7 text-[13px] font-medium text-[#5C5A55]"
+            className="hidden lg:flex items-center gap-5 xl:gap-6 text-[13px] font-medium text-[#5C5A55]"
           >
             {NAV_LINKS.map((link) => (
               <NavLink
@@ -397,13 +399,13 @@ export default function Layout({ children }: LayoutProps) {
             <div className="lg:col-span-6 space-y-3.5">
               <Link
                 to="/"
-                aria-label="AmaanEstate — Global Real Estate Media, Research & Marketplace"
+                aria-label="AmaanEstate — Global Real Estate Media, Research & Market Intelligence"
                 className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] rounded"
               >
                 <BrandLogo variant="footer" />
               </Link>
               <p className="text-sm text-[#4A4843] leading-relaxed max-w-xl">
-                AMAAN ESTATE – Global Real Estate Media, Research &amp; Marketplace. Combining international property discovery, city-level market research, and independent real estate journalism.
+                AMAAN ESTATE – Global Real Estate Media, Research &amp; Market Intelligence. Combining city-level market analysis, architectural coverage, and independent real estate journalism.
               </p>
               <p className="text-xs font-serif italic text-[#8C4A27] font-medium">
                 Global Real Estate. Informed Decisions.
@@ -433,28 +435,9 @@ export default function Layout({ children }: LayoutProps) {
             </div>
           </div>
 
-          {/* 5 Explicit Footer Link Columns */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8">
-            {/* Column 1: Explore */}
-            <div className="space-y-3">
-              <h4 className="text-xs font-sans uppercase tracking-widest font-semibold text-[#141413] border-b border-[#E5E0D8] pb-2">
-                Explore
-              </h4>
-              <ul className="space-y-1 sm:space-y-2.5 text-sm text-[#5C5A55]">
-                <li>
-                  <Link to="/buy" className="inline-flex items-center min-h-[36px] sm:min-h-0 py-0.5 hover:text-[#141413] transition-colors">
-                    Buy
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/rent" className="inline-flex items-center min-h-[36px] sm:min-h-0 py-0.5 hover:text-[#141413] transition-colors">
-                    Rent
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Column 2: Global Markets */}
+          {/* 4 Footer Link Columns */}
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {/* Column 1: Global Markets */}
             <div className="space-y-3">
               <h4 className="text-xs font-sans uppercase tracking-widest font-semibold text-[#141413] border-b border-[#E5E0D8] pb-2">
                 Global Markets
