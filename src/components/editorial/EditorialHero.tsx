@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import GlobalSearchBar from './GlobalSearchBar';
+import { prefetchRoute } from '../../lib/routePrefetch';
 
 export default function EditorialHero() {
   return (
@@ -34,6 +35,9 @@ export default function EditorialHero() {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
               <Link
                 to="/global-markets"
+                onMouseEnter={() => prefetchRoute('/global-markets')}
+                onFocus={() => prefetchRoute('/global-markets')}
+                onTouchStart={() => prefetchRoute('/global-markets')}
                 className="inline-flex items-center gap-1.5 text-[#1E3A5F] hover:text-[#8C4A27] transition-colors"
               >
                 <span>Explore Global Markets</span>
@@ -42,12 +46,18 @@ export default function EditorialHero() {
               <span aria-hidden="true" className="text-[#D6CEBE]">|</span>
               <Link
                 to="/investment"
+                onMouseEnter={() => prefetchRoute('/investment')}
+                onFocus={() => prefetchRoute('/investment')}
+                onTouchStart={() => prefetchRoute('/investment')}
                 className="text-[#5C5A55] hover:text-[#141413] transition-colors"
               >
                 Investment Analysis
               </Link>
               <Link
                 to="/news"
+                onMouseEnter={() => prefetchRoute('/news')}
+                onFocus={() => prefetchRoute('/news')}
+                onTouchStart={() => prefetchRoute('/news')}
                 className="text-[#5C5A55] hover:text-[#141413] transition-colors"
               >
                 Global News
@@ -60,9 +70,14 @@ export default function EditorialHero() {
             <div className="relative aspect-[16/11] lg:aspect-[4/3] w-full overflow-hidden rounded-md bg-[#EBE6DF] border border-[#E5E0D8] group">
               <picture className="block w-full h-full">
                 <source
+                  type="image/avif"
+                  srcSet="/images/hero/hero-pavilion-480.avif 480w, /images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w, /images/hero/hero-pavilion-1376.avif 1376w"
+                  sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px"
+                />
+                <source
                   type="image/webp"
-                  srcSet="/images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-960.webp 960w, /images/hero/hero-pavilion-1376.webp 1376w"
-                  sizes="(max-width: 1023px) calc(100vw - 2rem), 600px"
+                  srcSet="/images/hero/hero-pavilion-480.webp 480w, /images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-960.webp 960w, /images/hero/hero-pavilion-1376.webp 1376w"
+                  sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px"
                 />
                 <img
                   src="/images/hero/hero-pavilion-960.jpg"

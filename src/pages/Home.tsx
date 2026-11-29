@@ -1,13 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Article } from '../types';
-import { getPublishedArticles } from '../services/editorialService';
+import {
+  getCachedPublishedArticlesSnapshot,
+  getPublishedArticles,
+} from '../services/editorialService';
 import { getCanonicalOrigin, useSEO } from '../hooks/useSEO';
 import {
   buildHomeStructuredData,
   DEFAULT_SEO_DESCRIPTION,
   DEFAULT_SEO_TITLE,
 } from '../lib/seoUtils';
+import { prefetchRoute } from '../lib/routePrefetch';
 import EditorialHero from '../components/editorial/EditorialHero';
 import GlobalMarketsSection from '../components/marketplace/GlobalMarketsSection';
 import HeadToHeadComparisonsSection from '../components/marketplace/HeadToHeadComparisonsSection';
@@ -15,8 +19,9 @@ import ArticleCard from '../components/editorial/ArticleCard';
 import NewsletterSection from '../components/editorial/NewsletterSection';
 
 export default function Home() {
-  const [latestNews, setLatestNews] = useState<Article[]>([]);
-  const [loadingNews, setLoadingNews] = useState(true);
+  const initialSnapshot = getCachedPublishedArticlesSnapshot({ sortBy: 'latest', limit: 3 });
+  const [latestNews, setLatestNews] = useState<Article[]>(initialSnapshot || []);
+  const [loadingNews, setLoadingNews] = useState(!initialSnapshot);
 
   const origin = getCanonicalOrigin();
   const homeStructuredData = useMemo(() => buildHomeStructuredData(origin), [origin]);
@@ -34,7 +39,9 @@ export default function Home() {
     let active = true;
 
     async function loadEditorial() {
-      setLoadingNews(true);
+      if (!getCachedPublishedArticlesSnapshot({ sortBy: 'latest', limit: 3 })) {
+        setLoadingNews(true);
+      }
       try {
         const latestRes = await getPublishedArticles({ sortBy: 'latest', limit: 3 });
         if (!active) return;
@@ -85,6 +92,9 @@ export default function Home() {
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-semibold text-[#1E3A5F]">
             <Link
               to="/news"
+              onMouseEnter={() => prefetchRoute('/news')}
+              onFocus={() => prefetchRoute('/news')}
+              onTouchStart={() => prefetchRoute('/news')}
               className="inline-flex items-center min-h-[36px] hover:underline whitespace-nowrap"
             >
               Global News &rarr;
@@ -92,6 +102,9 @@ export default function Home() {
             <span aria-hidden="true" className="text-[#D6CEBE]">|</span>
             <Link
               to="/search"
+              onMouseEnter={() => prefetchRoute('/search')}
+              onFocus={() => prefetchRoute('/search')}
+              onTouchStart={() => prefetchRoute('/search')}
               className="inline-flex items-center min-h-[36px] hover:underline whitespace-nowrap"
             >
               Research Archive &rarr;

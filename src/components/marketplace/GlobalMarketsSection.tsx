@@ -1,12 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GlobalMarketCountrySummary } from '../../types';
 import {
   GLOBAL_MARKETS_CHANNEL,
   GLOBAL_MARKETS_UPDATED_EVENT,
+  getCachedPublishedMarketCountriesSnapshot,
   getPublishedMarketCountries,
 } from '../../services/globalMarketsService';
 import { getHomepageCountryTargetHref } from '../../lib/globalMarkets';
+import { prefetchRoute } from '../../lib/routePrefetch';
 import CountryFlag from '../ui/CountryFlag';
 import CountryMapCover from './CountryMapCover';
 import MarketTrendIndicator from './MarketTrendIndicator';
@@ -18,17 +20,22 @@ interface GlobalMarketsSectionProps {
 export default function GlobalMarketsSection({
   maxCountries = 4,
 }: GlobalMarketsSectionProps) {
-  const [countries, setCountries] = useState<GlobalMarketCountrySummary[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialSnapshot = getCachedPublishedMarketCountriesSnapshot();
+  const [countries, setCountries] = useState<GlobalMarketCountrySummary[]>(
+    initialSnapshot?.countries || []
+  );
+  const [loading, setLoading] = useState(!initialSnapshot);
+  const lastFetchedAtRef = useRef<number>(initialSnapshot ? Date.now() : 0);
 
-  const fetchCountries = useCallback(async (isInitial = false) => {
-    if (isInitial) {
+  const fetchCountries = useCallback(async (isInitial = false, forceRefresh = false) => {
+    if (isInitial && !getCachedPublishedMarketCountriesSnapshot()) {
       setLoading(true);
     }
     try {
-      const countriesRes = await getPublishedMarketCountries();
+      const countriesRes = await getPublishedMarketCountries({ forceRefresh });
       const nextList = Array.isArray(countriesRes.countries) ? countriesRes.countries : [];
       setCountries(nextList);
+      lastFetchedAtRef.current = Date.now();
     } catch {
       if (isInitial) {
         setCountries([]);
@@ -41,22 +48,24 @@ export default function GlobalMarketsSection({
   }, []);
 
   useEffect(() => {
-    fetchCountries(true);
+    fetchCountries(true, false);
   }, [fetchCountries]);
 
   useEffect(() => {
-    const handleFocusOrVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        fetchCountries(false);
+    const handleVisibility = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastFetchedAtRef.current > 45_000
+      ) {
+        fetchCountries(false, true);
       }
     };
 
     const handleMarketsUpdate = () => {
-      fetchCountries(false);
+      fetchCountries(false, true);
     };
 
-    window.addEventListener('focus', handleFocusOrVisibility);
-    document.addEventListener('visibilitychange', handleFocusOrVisibility);
+    document.addEventListener('visibilitychange', handleVisibility);
     window.addEventListener(GLOBAL_MARKETS_UPDATED_EVENT, handleMarketsUpdate);
 
     let broadcastChannel: BroadcastChannel | null = null;
@@ -70,8 +79,7 @@ export default function GlobalMarketsSection({
     }
 
     return () => {
-      window.removeEventListener('focus', handleFocusOrVisibility);
-      document.removeEventListener('visibilitychange', handleFocusOrVisibility);
+      document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener(GLOBAL_MARKETS_UPDATED_EVENT, handleMarketsUpdate);
       if (broadcastChannel) {
         broadcastChannel.close();
@@ -105,6 +113,9 @@ export default function GlobalMarketsSection({
 
         <Link
           to="/global-markets"
+          onMouseEnter={() => prefetchRoute('/global-markets')}
+          onFocus={() => prefetchRoute('/global-markets')}
+          onTouchStart={() => prefetchRoute('/global-markets')}
           className="inline-flex items-center min-h-[36px] text-xs font-semibold text-[#1E3A5F] hover:underline whitespace-nowrap shrink-0"
         >
           All Market Intelligence &rarr;
@@ -143,6 +154,9 @@ export default function GlobalMarketsSection({
               <Link
                 key={item.countrySlug}
                 to={targetHref}
+                onMouseEnter={() => prefetchRoute(targetHref)}
+                onFocus={() => prefetchRoute(targetHref)}
+                onTouchStart={() => prefetchRoute(targetHref)}
                 className="group flex flex-col justify-between w-full h-full min-w-0 bg-white border border-[#E5E0D8] hover:border-[#1E3A5F] hover:bg-[#FCFBF8] rounded-md overflow-hidden transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F5]"
               >
                 <CountryMapCover

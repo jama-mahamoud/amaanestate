@@ -57,7 +57,72 @@ import {
 export const GLOBAL_MARKETS_UPDATED_EVENT = 'amaan:global-markets-updated';
 export const GLOBAL_MARKETS_CHANNEL = 'amaan_global_markets_updates';
 
+const GLOBAL_MARKETS_CACHE_TTL_MS = 45_000;
+let cachedCountriesRes: {
+  value: { countries: GlobalMarketCountrySummary[]; schemaPending: boolean };
+  expiresAt: number;
+} | null = null;
+let inFlightCountriesRes: Promise<{
+  countries: GlobalMarketCountrySummary[];
+  schemaPending: boolean;
+}> | null = null;
+
+const countryPageCache = new Map<
+  string,
+  { value: GlobalMarketCountryPageData | null; expiresAt: number }
+>();
+const countryPageInFlight = new Map<string, Promise<GlobalMarketCountryPageData | null>>();
+
+const comparisonsListCache = new Map<
+  string,
+  {
+    value: { comparisons: GlobalMarketComparisonReport[]; schemaPending: boolean };
+    expiresAt: number;
+  }
+>();
+const comparisonsListInFlight = new Map<
+  string,
+  Promise<{ comparisons: GlobalMarketComparisonReport[]; schemaPending: boolean }>
+>();
+
+const comparisonSlugCache = new Map<
+  string,
+  { value: GlobalMarketComparisonReport | null; expiresAt: number }
+>();
+const comparisonSlugInFlight = new Map<string, Promise<GlobalMarketComparisonReport | null>>();
+
+export function invalidateGlobalMarketsCache(): void {
+  cachedCountriesRes = null;
+  inFlightCountriesRes = null;
+  countryPageCache.clear();
+  countryPageInFlight.clear();
+  comparisonsListCache.clear();
+  comparisonsListInFlight.clear();
+  comparisonSlugCache.clear();
+  comparisonSlugInFlight.clear();
+}
+
+export function getCachedPublishedMarketCountriesSnapshot():
+  | { countries: GlobalMarketCountrySummary[]; schemaPending: boolean }
+  | null {
+  if (cachedCountriesRes && cachedCountriesRes.expiresAt > Date.now()) {
+    return cachedCountriesRes.value;
+  }
+  return null;
+}
+
+export function getCachedPublishedMarketComparisonsSnapshot():
+  | { comparisons: GlobalMarketComparisonReport[]; schemaPending: boolean }
+  | null {
+  const hit = comparisonsListCache.get('all');
+  if (hit && hit.expiresAt > Date.now()) {
+    return hit.value;
+  }
+  return null;
+}
+
 export function notifyGlobalMarketsUpdated() {
+  invalidateGlobalMarketsCache();
   if (typeof window === 'undefined') return;
   try {
     window.dispatchEvent(new CustomEvent(GLOBAL_MARKETS_UPDATED_EVENT));
@@ -169,54 +234,88 @@ export function normalizeGlobalMarketRow(row: any): GlobalMarketReport {
 // Public Market Intelligence Queries (Published & Non-Thin Only)
 // ============================================================================
 
-export async function getPublishedMarketCountries(): Promise<{
+export async function getPublishedMarketCountries(options?: {
+  forceRefresh?: boolean;
+}): Promise<{
   countries: GlobalMarketCountrySummary[];
   schemaPending: boolean;
 }> {
-  if (isSupabaseConfigured) {
-    try {
-      const response = await fetch('/api/global-markets/countries', { cache: 'no-store' });
-      const payload = await response.json().catch(() => ({}));
-      if (response.ok) {
-        return {
-          countries: Array.isArray(payload.countries) ? payload.countries : [],
-          schemaPending: Boolean(payload.schemaPending),
-        };
-      }
-    } catch {
-      // Fallback below if direct Supabase client is available
-    }
-
-    if (supabase) {
-      const { data, error } = await supabase
-        .from('global_markets')
-        .select('*')
-        .eq('status', 'published')
-        .order('is_featured', { ascending: false })
-        .order('last_verified_at', { ascending: false, nullsFirst: false });
-
-      if (error) {
-        if (isPgrst205Error(error)) {
-          return { countries: [], schemaPending: true };
-        }
-        return { countries: [], schemaPending: false };
-      }
-
-      const reports = (data || []).map(normalizeGlobalMarketRow);
-      return {
-        countries: aggregateCountrySummaries(reports),
-        schemaPending: false,
-      };
-    }
+  const forceRefresh = Boolean(options?.forceRefresh);
+  if (!forceRefresh && cachedCountriesRes && cachedCountriesRes.expiresAt > Date.now()) {
+    return cachedCountriesRes.value;
+  }
+  if (!forceRefresh && inFlightCountriesRes) {
+    return inFlightCountriesRes;
   }
 
-  const { loadDemoDb } = await getDemoHelpers();
-  const db = loadDemoDb();
-  const reports = (db.globalMarkets || []).map(normalizeGlobalMarketRow);
-  return {
-    countries: aggregateCountrySummaries(reports),
-    schemaPending: false,
-  };
+  inFlightCountriesRes = (async () => {
+    let result: { countries: GlobalMarketCountrySummary[]; schemaPending: boolean };
+    if (isSupabaseConfigured) {
+      try {
+        const response = await fetch('/api/global-markets/countries', {
+          cache: forceRefresh ? 'no-store' : 'default',
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (response.ok) {
+          result = {
+            countries: Array.isArray(payload.countries) ? payload.countries : [],
+            schemaPending: Boolean(payload.schemaPending),
+          };
+          cachedCountriesRes = {
+            value: result,
+            expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+          };
+          return result;
+        }
+      } catch {
+        // Fallback below if direct Supabase client is available
+      }
+
+      if (supabase) {
+        const { data, error } = await supabase
+          .from('global_markets')
+          .select('*')
+          .eq('status', 'published')
+          .order('is_featured', { ascending: false })
+          .order('last_verified_at', { ascending: false, nullsFirst: false });
+
+        if (error) {
+          if (isPgrst205Error(error)) {
+            return { countries: [], schemaPending: true };
+          }
+          return { countries: [], schemaPending: false };
+        }
+
+        const reports = (data || []).map(normalizeGlobalMarketRow);
+        result = {
+          countries: aggregateCountrySummaries(reports),
+          schemaPending: false,
+        };
+        cachedCountriesRes = {
+          value: result,
+          expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+        };
+        return result;
+      }
+    }
+
+    const { loadDemoDb } = await getDemoHelpers();
+    const db = loadDemoDb();
+    const reports = (db.globalMarkets || []).map(normalizeGlobalMarketRow);
+    result = {
+      countries: aggregateCountrySummaries(reports),
+      schemaPending: false,
+    };
+    cachedCountriesRes = {
+      value: result,
+      expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+    };
+    return result;
+  })().finally(() => {
+    inFlightCountriesRes = null;
+  });
+
+  return inFlightCountriesRes;
 }
 
 export interface GlobalMarketCountryPageData {
@@ -233,34 +332,49 @@ export async function getGlobalMarketCountryPageData(
   const cleanCountrySlug = slugifyMarketSegment(countrySlug);
   if (!cleanCountrySlug) return null;
 
-  if (isSupabaseConfigured) {
-    try {
-      const response = await fetch(
-        `/api/global-markets/country/${encodeURIComponent(cleanCountrySlug)}`,
-        { cache: 'no-store' }
-      );
-      if (response.status === 404) {
-        return null;
-      }
-      if (response.ok) {
-        const payload = await response.json().catch(() => null);
-        if (payload?.countrySummary && payload?.primaryReport) {
-          return {
-            countrySummary: payload.countrySummary,
-            primaryReport: normalizeGlobalMarketRow(payload.primaryReport),
-            cityReports: Array.isArray(payload.cityReports)
-              ? payload.cityReports.map(normalizeGlobalMarketRow)
-              : [],
-            allReports: Array.isArray(payload.allReports)
-              ? payload.allReports.map(normalizeGlobalMarketRow)
-              : [],
-            schemaPending: Boolean(payload.schemaPending),
-          };
+  const cached = countryPageCache.get(cleanCountrySlug);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value;
+  }
+  const existing = countryPageInFlight.get(cleanCountrySlug);
+  if (existing) {
+    return existing;
+  }
+
+  const promise = (async (): Promise<GlobalMarketCountryPageData | null> => {
+    if (isSupabaseConfigured) {
+      try {
+        const response = await fetch(
+          `/api/global-markets/country/${encodeURIComponent(cleanCountrySlug)}`
+        );
+        if (response.status === 404) {
+          countryPageCache.set(cleanCountrySlug, { value: null, expiresAt: Date.now() + 15_000 });
+          return null;
         }
+        if (response.ok) {
+          const payload = await response.json().catch(() => null);
+          if (payload?.countrySummary && payload?.primaryReport) {
+            const pageData: GlobalMarketCountryPageData = {
+              countrySummary: payload.countrySummary,
+              primaryReport: normalizeGlobalMarketRow(payload.primaryReport),
+              cityReports: Array.isArray(payload.cityReports)
+                ? payload.cityReports.map(normalizeGlobalMarketRow)
+                : [],
+              allReports: Array.isArray(payload.allReports)
+                ? payload.allReports.map(normalizeGlobalMarketRow)
+                : [],
+              schemaPending: Boolean(payload.schemaPending),
+            };
+            countryPageCache.set(cleanCountrySlug, {
+              value: pageData,
+              expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+            });
+            return pageData;
+          }
+        }
+      } catch {
+        // Fallback to direct Supabase client
       }
-    } catch {
-      // Fallback to direct Supabase client
-    }
 
     if (supabase) {
       const { data, error } = await supabase
@@ -283,13 +397,18 @@ export async function getGlobalMarketCountryPageData(
         (r) => r.id !== primaryReport.id && (r.market_level === 'city' || Boolean(r.city_name))
       );
 
-      return {
+      const pageData: GlobalMarketCountryPageData = {
         countrySummary: summaries[0],
         primaryReport,
         cityReports,
         allReports: eligible,
         schemaPending: false,
       };
+      countryPageCache.set(cleanCountrySlug, {
+        value: pageData,
+        expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+      });
+      return pageData;
     }
   }
 
@@ -313,13 +432,24 @@ export async function getGlobalMarketCountryPageData(
     (r) => r.id !== primaryReport.id && (r.market_level === 'city' || Boolean(r.city_name))
   );
 
-  return {
+  const pageData: GlobalMarketCountryPageData = {
     countrySummary: summaries[0],
     primaryReport,
     cityReports,
     allReports: eligible,
     schemaPending: false,
   };
+  countryPageCache.set(cleanCountrySlug, {
+    value: pageData,
+    expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+  });
+  return pageData;
+  })().finally(() => {
+    countryPageInFlight.delete(cleanCountrySlug);
+  });
+
+  countryPageInFlight.set(cleanCountrySlug, promise);
+  return promise;
 }
 
 export interface GlobalMarketReportPageData {
@@ -1024,69 +1154,106 @@ export function normalizeGlobalMarketComparisonRow(row: any): GlobalMarketCompar
 
 export async function getPublishedMarketComparisons(options?: {
   featuredOnly?: boolean;
+  forceRefresh?: boolean;
 }): Promise<{
   comparisons: GlobalMarketComparisonReport[];
   schemaPending: boolean;
 }> {
   const featuredOnly = Boolean(options?.featuredOnly);
+  const forceRefresh = Boolean(options?.forceRefresh);
+  const cacheKey = featuredOnly ? 'featured' : 'all';
 
-  if (isSupabaseConfigured) {
-    try {
-      const qs = featuredOnly ? '?featured=true' : '';
-      const response = await fetch(`/api/global-markets/comparisons${qs}`, {
-        cache: 'no-store',
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (response.ok) {
-        return {
-          comparisons: Array.isArray(payload.comparisons)
-            ? payload.comparisons.map(normalizeGlobalMarketComparisonRow)
-            : [],
-          schemaPending: Boolean(payload.schemaPending),
-        };
-      }
-    } catch {
-      // Fallback below
+  if (!forceRefresh) {
+    const hit = comparisonsListCache.get(cacheKey);
+    if (hit && hit.expiresAt > Date.now()) {
+      return hit.value;
     }
-
-    if (supabase) {
-      let query = supabase
-        .from('global_market_comparisons')
-        .select('*, global_market_comparison_cities(*)')
-        .eq('status', 'published')
-        .order('is_featured', { ascending: false })
-        .order('last_verified_at', { ascending: false, nullsFirst: false });
-
-      if (featuredOnly) {
-        query = query.eq('is_featured', true);
-      }
-
-      const { data, error } = await query;
-      if (error) {
-        if (isPgrst205Error(error)) {
-          return { comparisons: [], schemaPending: true };
-        }
-        return { comparisons: [], schemaPending: false };
-      }
-
-      const list = (data || [])
-        .map(normalizeGlobalMarketComparisonRow)
-        .filter(isMeaningfulComparison);
-      return { comparisons: list, schemaPending: false };
+    const inFlight = comparisonsListInFlight.get(cacheKey);
+    if (inFlight) {
+      return inFlight;
     }
   }
 
-  const { loadDemoDb } = await getDemoHelpers();
-  const db = loadDemoDb();
-  const list = (db.globalMarketComparisons || [])
-    .map(normalizeGlobalMarketComparisonRow)
-    .filter(
-      (c) =>
-        c.status === 'published' &&
-        isMeaningfulComparison(c) &&
-        (!featuredOnly || c.is_featured)
-    );
-  return { comparisons: list, schemaPending: false };
+  const promise = (async () => {
+    let result: { comparisons: GlobalMarketComparisonReport[]; schemaPending: boolean };
+    if (isSupabaseConfigured) {
+      try {
+        const qs = featuredOnly ? '?featured=true' : '';
+        const response = await fetch(`/api/global-markets/comparisons${qs}`, {
+          cache: forceRefresh ? 'no-store' : 'default',
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (response.ok) {
+          result = {
+            comparisons: Array.isArray(payload.comparisons)
+              ? payload.comparisons.map(normalizeGlobalMarketComparisonRow)
+              : [],
+            schemaPending: Boolean(payload.schemaPending),
+          };
+          comparisonsListCache.set(cacheKey, {
+            value: result,
+            expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+          });
+          return result;
+        }
+      } catch {
+        // Fallback below
+      }
+
+      if (supabase) {
+        let query = supabase
+          .from('global_market_comparisons')
+          .select('*, global_market_comparison_cities(*)')
+          .eq('status', 'published')
+          .order('is_featured', { ascending: false })
+          .order('last_verified_at', { ascending: false, nullsFirst: false });
+
+        if (featuredOnly) {
+          query = query.eq('is_featured', true);
+        }
+
+        const { data, error } = await query;
+        if (error) {
+          if (isPgrst205Error(error)) {
+            return { comparisons: [], schemaPending: true };
+          }
+          return { comparisons: [], schemaPending: false };
+        }
+
+        const list = (data || [])
+          .map(normalizeGlobalMarketComparisonRow)
+          .filter(isMeaningfulComparison);
+        result = { comparisons: list, schemaPending: false };
+        comparisonsListCache.set(cacheKey, {
+          value: result,
+          expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+        });
+        return result;
+      }
+    }
+
+    const { loadDemoDb } = await getDemoHelpers();
+    const db = loadDemoDb();
+    const list = (db.globalMarketComparisons || [])
+      .map(normalizeGlobalMarketComparisonRow)
+      .filter(
+        (c) =>
+          c.status === 'published' &&
+          isMeaningfulComparison(c) &&
+          (!featuredOnly || c.is_featured)
+      );
+    result = { comparisons: list, schemaPending: false };
+    comparisonsListCache.set(cacheKey, {
+      value: result,
+      expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+    });
+    return result;
+  })().finally(() => {
+    comparisonsListInFlight.delete(cacheKey);
+  });
+
+  comparisonsListInFlight.set(cacheKey, promise);
+  return promise;
 }
 
 export async function getGlobalMarketComparisonBySlug(
@@ -1095,49 +1262,82 @@ export async function getGlobalMarketComparisonBySlug(
   const cleanSlug = slugifyMarketSegment(slug);
   if (!cleanSlug || cleanSlug === 'comparisons') return null;
 
-  if (isSupabaseConfigured) {
-    try {
-      const response = await fetch(
-        `/api/global-markets/comparisons/${encodeURIComponent(cleanSlug)}`,
-        { cache: 'no-store' }
-      );
-      if (response.status === 404) return null;
-      if (response.ok) {
-        const payload = await response.json().catch(() => null);
-        if (payload?.comparison) {
-          const normalized = normalizeGlobalMarketComparisonRow(payload.comparison);
-          return isMeaningfulComparison(normalized) ? normalized : null;
-        }
-      }
-    } catch {
-      // Fallback below
-    }
-
-    if (supabase) {
-      const { data, error } = await supabase
-        .from('global_market_comparisons')
-        .select('*, global_market_comparison_cities(*)')
-        .eq('slug', cleanSlug)
-        .eq('status', 'published')
-        .maybeSingle();
-
-      if (error || !data) return null;
-      const normalized = normalizeGlobalMarketComparisonRow(data);
-      return isMeaningfulComparison(normalized) ? normalized : null;
-    }
+  const cached = comparisonSlugCache.get(cleanSlug);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value;
+  }
+  const existing = comparisonSlugInFlight.get(cleanSlug);
+  if (existing) {
+    return existing;
   }
 
-  const { loadDemoDb } = await getDemoHelpers();
-  const db = loadDemoDb();
-  const match = (db.globalMarketComparisons || [])
-    .map(normalizeGlobalMarketComparisonRow)
-    .find(
-      (c) =>
-        slugifyMarketSegment(c.slug) === cleanSlug &&
-        c.status === 'published' &&
-        isMeaningfulComparison(c)
-    );
-  return match || null;
+  const promise = (async () => {
+    if (isSupabaseConfigured) {
+      try {
+        const response = await fetch(
+          `/api/global-markets/comparisons/${encodeURIComponent(cleanSlug)}`
+        );
+        if (response.status === 404) {
+          comparisonSlugCache.set(cleanSlug, { value: null, expiresAt: Date.now() + 15_000 });
+          return null;
+        }
+        if (response.ok) {
+          const payload = await response.json().catch(() => null);
+          if (payload?.comparison) {
+            const normalized = normalizeGlobalMarketComparisonRow(payload.comparison);
+            const val = isMeaningfulComparison(normalized) ? normalized : null;
+            comparisonSlugCache.set(cleanSlug, {
+              value: val,
+              expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+            });
+            return val;
+          }
+        }
+      } catch {
+        // Fallback below
+      }
+
+      if (supabase) {
+        const { data, error } = await supabase
+          .from('global_market_comparisons')
+          .select('*, global_market_comparison_cities(*)')
+          .eq('slug', cleanSlug)
+          .eq('status', 'published')
+          .maybeSingle();
+
+        if (error || !data) return null;
+        const normalized = normalizeGlobalMarketComparisonRow(data);
+        const val = isMeaningfulComparison(normalized) ? normalized : null;
+        comparisonSlugCache.set(cleanSlug, {
+          value: val,
+          expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+        });
+        return val;
+      }
+    }
+
+    const { loadDemoDb } = await getDemoHelpers();
+    const db = loadDemoDb();
+    const match = (db.globalMarketComparisons || [])
+      .map(normalizeGlobalMarketComparisonRow)
+      .find(
+        (c) =>
+          slugifyMarketSegment(c.slug) === cleanSlug &&
+          c.status === 'published' &&
+          isMeaningfulComparison(c)
+      );
+    const val = match || null;
+    comparisonSlugCache.set(cleanSlug, {
+      value: val,
+      expiresAt: Date.now() + GLOBAL_MARKETS_CACHE_TTL_MS,
+    });
+    return val;
+  })().finally(() => {
+    comparisonSlugInFlight.delete(cleanSlug);
+  });
+
+  comparisonSlugInFlight.set(cleanSlug, promise);
+  return promise;
 }
 
 export async function getAdminGlobalMarketComparisons(): Promise<{

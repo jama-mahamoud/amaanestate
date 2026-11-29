@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import { resolveEditorialImage } from '../../lib/editorialImages';
 import { isHtmlContent } from '../editorial/EditorialContent';
+import './tiptap-editor.css';
 
 interface EditorialWysiwygEditorProps {
   content: string;

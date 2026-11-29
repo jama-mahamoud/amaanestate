@@ -11,6 +11,7 @@ import {
 } from '../../lib/globalMarkets';
 import CountryFlag from '../ui/CountryFlag';
 import { CurvedTrendSparkline } from './MarketTrendIndicator';
+import { prefetchRoute } from '../../lib/routePrefetch';
 
 interface ComparisonMarketCardProps {
   comparison: GlobalMarketComparisonReport;
@@ -168,10 +169,14 @@ function CityCompactMetricCell({ city }: { city: GlobalMarketComparisonCity }) {
 export default function ComparisonMarketCard({ comparison }: ComparisonMarketCardProps) {
   const { city_a, city_b } = comparison;
   const href = `/global-markets/comparisons/${encodeURIComponent(comparison.slug)}`;
+  const warmComparison = () => prefetchRoute(href);
 
   return (
     <Link
       to={href}
+      onMouseEnter={warmComparison}
+      onFocus={warmComparison}
+      onTouchStart={warmComparison}
       aria-label={`${comparison.title} — Compare Markets`}
       className="group flex flex-col justify-between bg-white border border-[#E5E0D8] hover:border-[#1E3A5F] hover:bg-[#FCFBF8] rounded-md overflow-hidden transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F5] min-w-0"
     >

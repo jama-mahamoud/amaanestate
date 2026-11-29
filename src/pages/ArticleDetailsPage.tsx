@@ -336,6 +336,8 @@ export default function ArticleDetailsPage() {
                 <img
                   src={authorAvatar}
                   alt={article.author.name}
+                  width={40}
+                  height={40}
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
@@ -400,6 +402,9 @@ export default function ArticleDetailsPage() {
             <img
               src={featuredImageSrc}
               alt={article.featured_image_alt || article.title}
+              width={960}
+              height={540}
+              loading="eager"
               fetchPriority="high"
               decoding="async"
               referrerPolicy="no-referrer"
@@ -427,6 +432,8 @@ export default function ArticleDetailsPage() {
                     <img
                       src={resolveEditorialImage(img)}
                       alt={`${article.title} plate ${i + 1}`}
+                      width={800}
+                      height={600}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
@@ -464,6 +471,8 @@ export default function ArticleDetailsPage() {
               <img
                 src={authorAvatar}
                 alt={article.author.name}
+                width={64}
+                height={64}
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"

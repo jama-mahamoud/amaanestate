@@ -71,6 +71,8 @@ export default function AboutPage() {
             <img
               src={resolveEditorialImage('architecture-pavilion')}
               alt="Minimalist contemporary architectural residence"
+              width={960}
+              height={720}
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"

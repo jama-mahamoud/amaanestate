@@ -86,11 +86,13 @@ export const app = express();
 app.use((req, res, next) => {
   if (req.method === "HEAD") return next();
   const acceptEncoding = String(req.headers["accept-encoding"] || "");
-  if (!/\bgzip\b/i.test(acceptEncoding)) return next();
+  const supportsBr = /\bbr\b/i.test(acceptEncoding);
+  const supportsGzip = /\bgzip\b/i.test(acceptEncoding);
+  if (!supportsBr && !supportsGzip) return next();
 
   const origWrite = res.write.bind(res);
   const origEnd = res.end.bind(res);
-  let gzipStream: zlib.Gzip | null = null;
+  let compressStream: zlib.BrotliCompress | zlib.Gzip | null = null;
   let compressionDecided = false;
 
   const shouldCompress = () => {
@@ -103,7 +105,7 @@ app.use((req, res, next) => {
     );
   };
 
-  const ensureGzip = (firstChunk?: any) => {
+  const ensureCompressed = (firstChunk?: any) => {
     if (compressionDecided) return;
     compressionDecided = true;
     const byteLen =
@@ -120,10 +122,17 @@ app.use((req, res, next) => {
     if (declaredLen === 0 && byteLen === 0) return;
 
     res.removeHeader("Content-Length");
-    res.setHeader("Content-Encoding", "gzip");
     res.setHeader("Vary", "Accept-Encoding");
 
-    const stream = zlib.createGzip({ level: 6 });
+    const stream = supportsBr
+      ? zlib.createBrotliCompress({
+          params: {
+            [zlib.constants.BROTLI_PARAM_QUALITY]: 5,
+          },
+        })
+      : zlib.createGzip({ level: 6 });
+
+    res.setHeader("Content-Encoding", supportsBr ? "br" : "gzip");
     stream.on("data", (compressedChunk) => {
       origWrite(compressedChunk);
     });
@@ -133,26 +142,26 @@ app.use((req, res, next) => {
     stream.on("end", () => {
       origEnd();
     });
-    gzipStream = stream;
+    compressStream = stream;
   };
 
   res.write = ((chunk: any, encoding?: any, cb?: any): boolean => {
-    ensureGzip(chunk);
-    if (gzipStream) {
-      return gzipStream.write(chunk, encoding, cb);
+    ensureCompressed(chunk);
+    if (compressStream) {
+      return compressStream.write(chunk, encoding, cb);
     }
     return origWrite(chunk, encoding, cb);
   }) as typeof res.write;
 
   res.end = ((chunk?: any, encoding?: any, cb?: any): any => {
-    ensureGzip(chunk);
-    if (gzipStream) {
+    ensureCompressed(chunk);
+    if (compressStream) {
       if (typeof chunk === "function") {
-        gzipStream.end(chunk);
+        compressStream.end(chunk);
       } else if (chunk !== undefined && chunk !== null) {
-        gzipStream.end(chunk, encoding, cb);
+        compressStream.end(chunk, encoding, cb);
       } else {
-        gzipStream.end(cb);
+        compressStream.end(cb);
       }
       return res;
     }
@@ -842,7 +851,7 @@ function injectSpaRouteMetadata(
   ];
   if (options.preloadHeroImage) {
     tags.push(
-      `<link rel="preload" as="image" href="/images/hero/hero-pavilion-640.webp" imagesrcset="/images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-960.webp 960w, /images/hero/hero-pavilion-1376.webp 1376w" imagesizes="(max-width: 1023px) calc(100vw - 2rem), 600px" fetchpriority="high" />`
+      `<link rel="preload" as="image" type="image/avif" href="/images/hero/hero-pavilion-480.avif" imagesrcset="/images/hero/hero-pavilion-480.avif 480w, /images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w, /images/hero/hero-pavilion-1376.avif 1376w" imagesizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px" fetchpriority="high" />`
     );
   }
   if (options.canonicalUrl && !isNoIndex) {
@@ -1946,9 +1955,21 @@ app.use(async (req, res, next) => {
       const countrySummaries = aggregateCountrySummaries(globalMarkets);
 
       const ssrMainHtml = `<section>
-        <h1>Global Real Estate. Informed Decisions.</h1>
-        <p>Explore international housing markets, macro investment analysis, architectural critique, and urban real estate research from around the world.</p>
-        <p><a href="/global-markets">Explore Global Markets</a> · <a href="/investment">Investment Research</a> · <a href="/news">Global News</a></p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;align-items:center;padding-bottom:2rem;border-bottom:1px solid #E5E0D8;">
+          <div>
+            <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.18em;font-weight:600;color:#8C4A27;margin:0 0 0.75rem;">AMAAN ESTATE · Global Real Estate Media &amp; Research</p>
+            <h1 style="font-size:clamp(1.875rem,4vw,3.25rem);line-height:1.08;margin:0 0 1rem;color:#141413;">Global Real Estate. Informed Decisions.</h1>
+            <p style="font-size:1rem;line-height:1.65;color:#4A4843;margin:0 0 1.25rem;">Explore international housing markets, macro investment analysis, architectural critique, and urban real estate research from around the world.</p>
+            <p style="font-size:0.75rem;font-weight:600;"><a href="/global-markets">Explore Global Markets</a> · <a href="/investment">Investment Research</a> · <a href="/news">Global News</a></p>
+          </div>
+          <div style="aspect-ratio:16/11;width:100%;overflow:hidden;border-radius:0.375rem;background:#EBE6DF;border:1px solid #E5E0D8;">
+            <picture style="display:block;width:100%;height:100%;">
+              <source type="image/avif" srcset="/images/hero/hero-pavilion-480.avif 480w, /images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w, /images/hero/hero-pavilion-1376.avif 1376w" sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px" />
+              <source type="image/webp" srcset="/images/hero/hero-pavilion-480.webp 480w, /images/hero/hero-pavilion-640.webp 640w, /images/hero/hero-pavilion-960.webp 960w, /images/hero/hero-pavilion-1376.webp 1376w" sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px" />
+              <img src="/images/hero/hero-pavilion-960.jpg" alt="Contemporary limestone and glass architectural residence overlooking landscaped grounds" width="1376" height="768" loading="eager" decoding="sync" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            </picture>
+          </div>
+        </div>
         ${
           countrySummaries.length > 0
             ? `<h2>Explore Global Markets</h2><ul>${countrySummaries
@@ -2123,7 +2144,14 @@ async function startServer() {
   app.use(
     express.static(path.join(process.cwd(), "public"), {
       setHeaders: (res, filePath) => {
-        if (/[/\\](images|flags)[/\\]|favicon|apple-touch-icon|android-chrome/i.test(filePath)) {
+        if (/\.avif$/i.test(filePath)) {
+          res.setHeader("Content-Type", "image/avif");
+        } else if (/\.webp$/i.test(filePath)) {
+          res.setHeader("Content-Type", "image/webp");
+        }
+        if (/[/\\]images[/\\]hero[/\\]/i.test(filePath)) {
+          res.setHeader("Cache-Control", "public, max-age=2592000, stale-while-revalidate=86400");
+        } else if (/[/\\](images|flags)[/\\]|favicon|apple-touch-icon|android-chrome/i.test(filePath)) {
           res.setHeader("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
         }
       },
@@ -2147,6 +2175,11 @@ async function startServer() {
     app.use(
       express.static(distPath, {
         setHeaders: (res, filePath) => {
+          if (/\.avif$/i.test(filePath)) {
+            res.setHeader("Content-Type", "image/avif");
+          } else if (/\.webp$/i.test(filePath)) {
+            res.setHeader("Content-Type", "image/webp");
+          }
           if (/[/\\]assets[/\\]/i.test(filePath)) {
             res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
           } else if (filePath.endsWith(".html")) {

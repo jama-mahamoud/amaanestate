@@ -4,8 +4,10 @@ import { GlobalMarketComparisonReport } from '../../types';
 import {
   GLOBAL_MARKETS_CHANNEL,
   GLOBAL_MARKETS_UPDATED_EVENT,
+  getCachedPublishedMarketComparisonsSnapshot,
   getPublishedMarketComparisons,
 } from '../../services/globalMarketsService';
+import { prefetchRoute } from '../../lib/routePrefetch';
 import ComparisonMarketCard from './ComparisonMarketCard';
 
 interface HeadToHeadComparisonsSectionProps {
@@ -15,32 +17,24 @@ interface HeadToHeadComparisonsSectionProps {
 export default function HeadToHeadComparisonsSection({
   maxComparisons = 3,
 }: HeadToHeadComparisonsSectionProps) {
-  const [comparisons, setComparisons] = useState<GlobalMarketComparisonReport[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialSnapshot = getCachedPublishedMarketComparisonsSnapshot();
+  const initialSorted = initialSnapshot
+    ? [...initialSnapshot.comparisons]
+        .sort((a, b) => Number(Boolean(b.is_featured)) - Number(Boolean(a.is_featured)))
+        .slice(0, maxComparisons)
+    : [];
+  const [comparisons, setComparisons] = useState<GlobalMarketComparisonReport[]>(initialSorted);
+  const [loading, setLoading] = useState(!initialSnapshot);
 
-  const loadComparisons = useCallback(async (isInitial = false) => {
-    if (isInitial) {
+  const loadComparisons = useCallback(async (isInitial = false, forceRefresh = false) => {
+    if (isInitial && !getCachedPublishedMarketComparisonsSnapshot()) {
       setLoading(true);
     }
     try {
-      const featuredRes = await getPublishedMarketComparisons({ featuredOnly: true });
-      let list = Array.isArray(featuredRes.comparisons) ? featuredRes.comparisons : [];
-
-      if (list.length < 2) {
-        const allRes = await getPublishedMarketComparisons().catch(() => ({
-          comparisons: [] as GlobalMarketComparisonReport[],
-        }));
-        const allList = Array.isArray(allRes.comparisons) ? allRes.comparisons : [];
-        const seenIds = new Set(list.map((c) => c.id));
-        for (const item of allList) {
-          if (!seenIds.has(item.id)) {
-            seenIds.add(item.id);
-            list.push(item);
-          }
-        }
-      }
-
-      setComparisons(list.slice(0, maxComparisons));
+      const allRes = await getPublishedMarketComparisons({ forceRefresh });
+      const allList = Array.isArray(allRes.comparisons) ? allRes.comparisons : [];
+      const sorted = [...allList].sort((a, b) => Number(Boolean(b.is_featured)) - Number(Boolean(a.is_featured)));
+      setComparisons(sorted.slice(0, maxComparisons));
     } catch {
       if (isInitial) {
         setComparisons([]);
@@ -53,12 +47,12 @@ export default function HeadToHeadComparisonsSection({
   }, [maxComparisons]);
 
   useEffect(() => {
-    loadComparisons(true);
+    loadComparisons(true, false);
   }, [loadComparisons]);
 
   useEffect(() => {
     const handleUpdate = () => {
-      loadComparisons(false);
+      loadComparisons(false, true);
     };
 
     window.addEventListener(GLOBAL_MARKETS_UPDATED_EVENT, handleUpdate);
@@ -105,6 +99,9 @@ export default function HeadToHeadComparisonsSection({
 
         <Link
           to="/global-markets#city-comparisons"
+          onMouseEnter={() => prefetchRoute('/global-markets')}
+          onFocus={() => prefetchRoute('/global-markets')}
+          onTouchStart={() => prefetchRoute('/global-markets')}
           className="inline-flex items-center min-h-[36px] text-xs font-semibold text-[#1E3A5F] hover:underline whitespace-nowrap shrink-0"
         >
           Explore All Comparisons &rarr;

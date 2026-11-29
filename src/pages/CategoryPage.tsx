@@ -125,6 +125,9 @@ export default function CategoryPage({ forcedSlug }: CategoryPageProps) {
             <img
               src={resolveEditorialImage(category?.image_url, 'hero-pavilion')}
               alt={category?.name || 'Category cover'}
+              width={960}
+              height={600}
+              loading="eager"
               fetchPriority="high"
               decoding="async"
               referrerPolicy="no-referrer"

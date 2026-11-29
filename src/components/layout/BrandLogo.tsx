@@ -25,8 +25,13 @@ export default function BrandLogo({ variant = 'header', className = '' }: BrandL
   return (
     <picture className="inline-block shrink-0">
       <source
+        type="image/avif"
+        srcSet="/images/amaanestate-logo-240.avif 240w, /images/amaanestate-logo-360.avif 360w, /images/amaanestate-logo-720.avif 720w"
+        sizes={isHeader ? '(max-width: 639px) 120px, 175px' : '230px'}
+      />
+      <source
         type="image/webp"
-        srcSet="/images/amaanestate-logo-360.webp 360w, /images/amaanestate-logo-720.webp 720w"
+        srcSet="/images/amaanestate-logo-240.webp 240w, /images/amaanestate-logo-360.webp 360w, /images/amaanestate-logo-720.webp 720w"
         sizes={isHeader ? '(max-width: 639px) 120px, 175px' : '230px'}
       />
       <img

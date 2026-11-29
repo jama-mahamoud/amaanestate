@@ -1,12 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, User, X } from 'lucide-react';
-import { getCurrentUserProfile, signOutUser } from '../../services/adminService';
+import { supabase } from '../../lib/supabase';
+import {
+  clearCachedUserProfile,
+  getSharedUserProfile,
+  hasStoredAuthSession,
+} from '../../lib/authSession';
 import { SocialLink, DEFAULT_SEED_LINKS, getActiveSocialLinks } from '../../services/socialService';
 import { subscribeNewsletter } from '../../services/editorialService';
 import { SocialIcon } from './SocialIcons';
 import BrandLogo from './BrandLogo';
-import { supabase } from '../../lib/supabase';
+import { prefetchRoute } from '../../lib/routePrefetch';
 import { Profile } from '../../types';
 import { toast } from 'sonner';
 
@@ -72,9 +77,11 @@ export default function Layout({ children }: LayoutProps) {
   useEffect(() => {
     let active = true;
 
-    getCurrentUserProfile().then((prof) => {
-      if (active) setCurrentUser(prof);
-    });
+    if (hasStoredAuthSession()) {
+      getSharedUserProfile().then((prof) => {
+        if (active) setCurrentUser(prof);
+      });
+    }
 
     let idleId: number | null = null;
     let timerId: ReturnType<typeof setTimeout> | null = null;
@@ -100,9 +107,10 @@ export default function Layout({ children }: LayoutProps) {
     const sub = supabase?.auth.onAuthStateChange(async (event) => {
       if (!active) return;
       if (event === 'SIGNED_OUT') {
+        clearCachedUserProfile();
         setCurrentUser(null);
-      } else {
-        const prof = await getCurrentUserProfile();
+      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        const prof = await getSharedUserProfile(true);
         if (active) setCurrentUser(prof);
       }
     });
@@ -121,7 +129,9 @@ export default function Layout({ children }: LayoutProps) {
   const handleSignOut = async () => {
     setUserMenuOpen(false);
     setMobileMenuOpen(false);
+    const { signOutUser } = await import('../../services/adminService');
     await signOutUser();
+    clearCachedUserProfile();
     setCurrentUser(null);
     navigate('/', { replace: true });
   };
@@ -179,6 +189,9 @@ export default function Layout({ children }: LayoutProps) {
                 key={link.to}
                 to={link.to}
                 end={link.to === '/'}
+                onMouseEnter={() => prefetchRoute(link.to)}
+                onFocus={() => prefetchRoute(link.to)}
+                onTouchStart={() => prefetchRoute(link.to)}
                 className={({ isActive }) =>
                   `whitespace-nowrap shrink-0 py-1 transition-colors border-b-2 ${
                     isActive
@@ -196,6 +209,9 @@ export default function Layout({ children }: LayoutProps) {
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <Link
               to="/search"
+              onMouseEnter={() => prefetchRoute('/search')}
+              onFocus={() => prefetchRoute('/search')}
+              onTouchStart={() => prefetchRoute('/search')}
               aria-label="Search articles"
               title="Search editorial archive"
               className="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 text-xs font-semibold text-[#141413] bg-white border border-[#E5E0D8] hover:border-[#1E3A5F] rounded transition-colors whitespace-nowrap shrink-0"
@@ -290,6 +306,8 @@ export default function Layout({ children }: LayoutProps) {
                   to={link.to}
                   end={link.to === '/'}
                   onClick={() => setMobileMenuOpen(false)}
+                  onMouseEnter={() => prefetchRoute(link.to)}
+                  onTouchStart={() => prefetchRoute(link.to)}
                   className={({ isActive }) =>
                     `min-h-[44px] px-3.5 py-2.5 rounded text-sm font-medium transition-colors flex items-center justify-between ${
                       isActive

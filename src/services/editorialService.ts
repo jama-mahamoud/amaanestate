@@ -5,6 +5,31 @@ async function getDemoHelpers() {
   return import('./demoContent');
 }
 
+const EDITORIAL_CACHE_TTL_MS = 60_000;
+const ARTICLE_CARD_SELECT_FIELDS =
+  'id,title,slug,excerpt,featured_image,featured_image_alt,featured_image_caption,category_id,author_id,status,is_featured,reading_time,view_count,seo_title,seo_description,og_image,focus_keyword,supporting_keywords,search_intent,target_country,target_audience,canonical_url,robots_directive,schema_type,alternate_language,alternate_article_slug,published_at,scheduled_for,created_by,created_at,updated_at';
+
+interface CacheEntry<T> {
+  value: T;
+  expiresAt: number;
+}
+
+let cachedCategories: CacheEntry<Category[]> | null = null;
+let inFlightCategories: Promise<Category[]> | null = null;
+const articleListCache = new Map<string, CacheEntry<Article[]>>();
+const articleListInFlight = new Map<string, Promise<Article[]>>();
+const articleSlugCache = new Map<string, CacheEntry<Article | null>>();
+const articleSlugInFlight = new Map<string, Promise<Article | null>>();
+
+export function invalidateEditorialCache(): void {
+  cachedCategories = null;
+  inFlightCategories = null;
+  articleListCache.clear();
+  articleListInFlight.clear();
+  articleSlugCache.clear();
+  articleSlugInFlight.clear();
+}
+
 export interface ArticleQueryOptions {
   categorySlug?: string;
   search?: string;
@@ -12,6 +37,24 @@ export interface ArticleQueryOptions {
   featured?: boolean;
   sortBy?: 'latest' | 'popular';
   limit?: number;
+}
+
+export function getCachedPublishedArticlesSnapshot(
+  options: ArticleQueryOptions = {}
+): Article[] | null {
+  const key = JSON.stringify({
+    categorySlug: options.categorySlug || '',
+    search: (options.search || '').trim(),
+    tagSlug: options.tagSlug || '',
+    featured: options.featured ?? null,
+    sortBy: options.sortBy || 'latest',
+    limit: options.limit ?? null,
+  });
+  const hit = articleListCache.get(key);
+  if (hit && hit.expiresAt > Date.now()) {
+    return hit.value;
+  }
+  return null;
 }
 
 function normalizeArticleRow(row: any): Article {
@@ -75,24 +118,47 @@ function normalizeArticleRow(row: any): Article {
 }
 
 export async function getCategories(): Promise<Category[]> {
-  if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
-      .from('categories')
-      .select('*')
-      .order('display_order', { ascending: true });
-    if (error) {
-      console.error('Supabase getCategories error:', error);
-      return [];
-    }
-    return data || [];
+  const now = Date.now();
+  if (cachedCategories && cachedCategories.expiresAt > now) {
+    return cachedCategories.value;
+  }
+  if (inFlightCategories) {
+    return inFlightCategories;
   }
 
-  const { loadDemoDb } = await getDemoHelpers();
-  const db = loadDemoDb();
-  return [...db.categories].sort((a, b) => a.display_order - b.display_order);
+  inFlightCategories = (async () => {
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase
+        .from('categories')
+        .select('*')
+        .order('display_order', { ascending: true });
+      if (error) {
+        console.error('Supabase getCategories error:', error);
+        return [];
+      }
+      const list = data || [];
+      cachedCategories = { value: list, expiresAt: Date.now() + EDITORIAL_CACHE_TTL_MS };
+      return list;
+    }
+
+    const { loadDemoDb } = await getDemoHelpers();
+    const db = loadDemoDb();
+    const list = [...db.categories].sort((a, b) => a.display_order - b.display_order);
+    cachedCategories = { value: list, expiresAt: Date.now() + EDITORIAL_CACHE_TTL_MS };
+    return list;
+  })().finally(() => {
+    inFlightCategories = null;
+  });
+
+  return inFlightCategories;
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
+  if (cachedCategories && cachedCategories.expiresAt > Date.now()) {
+    const match = cachedCategories.value.find((c) => c.slug === slug);
+    if (match) return match;
+  }
+
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
       .from('categories')
@@ -113,156 +179,233 @@ export async function getCategoryBySlug(slug: string): Promise<Category | null> 
 
 export async function getPublishedArticles(options: ArticleQueryOptions = {}): Promise<Article[]> {
   const { categorySlug, search, tagSlug, featured, sortBy = 'latest', limit } = options;
+  const trimmedSearch = (search || '').trim();
+  const cacheKey = JSON.stringify({
+    categorySlug: categorySlug || '',
+    search: trimmedSearch,
+    tagSlug: tagSlug || '',
+    featured: featured ?? null,
+    sortBy,
+    limit: limit ?? null,
+  });
 
-  if (isSupabaseConfigured && supabase) {
-    const nowIso = new Date().toISOString();
-    const categorySelect =
-      categorySlug && categorySlug !== 'all' ? 'categories!inner (*)' : 'categories (*)';
+  const nowMs = Date.now();
+  const cached = articleListCache.get(cacheKey);
+  if (cached && cached.expiresAt > nowMs) {
+    return cached.value;
+  }
+  const existingPromise = articleListInFlight.get(cacheKey);
+  if (existingPromise) {
+    return existingPromise;
+  }
 
-    let query = supabase
-      .from('articles')
-      .select(
+  const fetchPromise = (async () => {
+    if (isSupabaseConfigured && supabase) {
+      const nowIso = new Date().toISOString();
+      const categorySelect =
+        categorySlug && categorySlug !== 'all' ? 'categories!inner (*)' : 'categories (*)';
+      const baseColumns = trimmedSearch ? '*' : ARTICLE_CARD_SELECT_FIELDS;
+
+      let query = supabase
+        .from('articles')
+        .select(
+          `
+          ${baseColumns},
+          ${categorySelect},
+          authors (*),
+          article_tags (
+            tags (*)
+          )
         `
-        *,
-        ${categorySelect},
-        authors (*),
-        article_tags (
-          tags (*)
         )
-      `
-      )
-      .eq('status', 'published')
-      .or(`published_at.is.null,published_at.lte.${nowIso}`);
+        .eq('status', 'published')
+        .or(`published_at.is.null,published_at.lte.${nowIso}`);
+
+      if (categorySlug && categorySlug !== 'all') {
+        query = query.eq('categories.slug', categorySlug);
+      }
+
+      if (featured !== undefined) {
+        query = query.eq('is_featured', featured);
+      }
+
+      if (trimmedSearch) {
+        const safeTerm = trimmedSearch.replace(/[(),%]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (safeTerm) {
+          query = query.or(
+            `title.ilike.%${safeTerm}%,excerpt.ilike.%${safeTerm}%,content.ilike.%${safeTerm}%`
+          );
+        }
+      }
+
+      if (sortBy === 'popular') {
+        query = query.order('view_count', { ascending: false });
+      } else {
+        query = query.order('published_at', { ascending: false, nullsFirst: false });
+      }
+
+      if (limit && !tagSlug) {
+        query = query.limit(limit);
+      }
+
+      const { data, error } = await query;
+      if (error) {
+        console.error('Supabase getPublishedArticles error:', error);
+        return [];
+      }
+
+      let results = (data || []).map(normalizeArticleRow);
+
+      if (tagSlug) {
+        results = results.filter((a) => a.tags?.some((t) => t.slug === tagSlug));
+      }
+
+      if (limit) {
+        results = results.slice(0, limit);
+      }
+
+      articleListCache.set(cacheKey, {
+        value: results,
+        expiresAt: Date.now() + EDITORIAL_CACHE_TTL_MS,
+      });
+      return results;
+    }
+
+    // Demonstration fallback when Supabase credentials are not yet configured
+    const { loadDemoDb, hydrateDemoArticle } = await getDemoHelpers();
+    const db = loadDemoDb();
+    const now = Date.now();
+    let results = db.articles
+      .filter((a) => a.status === 'published' && (!a.published_at || new Date(a.published_at).getTime() <= now))
+      .map((a) => hydrateDemoArticle(db, a));
 
     if (categorySlug && categorySlug !== 'all') {
-      query = query.eq('categories.slug', categorySlug);
+      results = results.filter((a) => a.category?.slug === categorySlug);
     }
-
     if (featured !== undefined) {
-      query = query.eq('is_featured', featured);
+      results = results.filter((a) => a.is_featured === featured);
     }
-
-    if (search && search.trim()) {
-      const safeTerm = search.trim().replace(/[(),%]/g, ' ').replace(/\s+/g, ' ').trim();
-      if (safeTerm) {
-        query = query.or(
-          `title.ilike.%${safeTerm}%,excerpt.ilike.%${safeTerm}%,content.ilike.%${safeTerm}%`
-        );
-      }
-    }
-
-    if (sortBy === 'popular') {
-      query = query.order('view_count', { ascending: false });
-    } else {
-      query = query.order('published_at', { ascending: false, nullsFirst: false });
-    }
-
-    if (limit && !tagSlug) {
-      query = query.limit(limit);
-    }
-
-    const { data, error } = await query;
-    if (error) {
-      console.error('Supabase getPublishedArticles error:', error);
-      return [];
-    }
-
-    let results = (data || []).map(normalizeArticleRow);
-
     if (tagSlug) {
       results = results.filter((a) => a.tags?.some((t) => t.slug === tagSlug));
     }
-
-    if (limit) {
-      results = results.slice(0, limit);
+    if (trimmedSearch) {
+      const q = trimmedSearch.toLowerCase();
+      results = results.filter(
+        (a) =>
+          a.title.toLowerCase().includes(q) ||
+          a.excerpt.toLowerCase().includes(q) ||
+          a.content.toLowerCase().includes(q) ||
+          a.category?.name.toLowerCase().includes(q) ||
+          a.author?.name.toLowerCase().includes(q)
+      );
     }
 
-    return results;
+    if (sortBy === 'popular') {
+      results.sort((a, b) => b.view_count - a.view_count);
+    } else {
+      results.sort(
+        (a, b) =>
+          new Date(b.published_at || b.created_at).getTime() -
+          new Date(a.published_at || a.created_at).getTime()
+      );
+    }
+
+    const sliced = limit ? results.slice(0, limit) : results;
+    articleListCache.set(cacheKey, {
+      value: sliced,
+      expiresAt: Date.now() + EDITORIAL_CACHE_TTL_MS,
+    });
+    return sliced;
+  })().finally(() => {
+    articleListInFlight.delete(cacheKey);
+  });
+
+  articleListInFlight.set(cacheKey, fetchPromise);
+  return fetchPromise;
+}
+
+async function fetchPublishedArticleInternal(
+  slug: string,
+  countView: boolean
+): Promise<Article | null> {
+  const cached = articleSlugCache.get(slug);
+  if (cached && cached.expiresAt > Date.now()) {
+    if (countView && cached.value && isSupabaseConfigured && supabase) {
+      Promise.resolve(supabase.rpc('increment_article_view', { article_slug: slug })).catch(() => {});
+    }
+    return cached.value;
   }
 
-  // Demonstration fallback when Supabase credentials are not yet configured
-  const { loadDemoDb, hydrateDemoArticle } = await getDemoHelpers();
-  const db = loadDemoDb();
-  const now = Date.now();
-  let results = db.articles
-    .filter((a) => a.status === 'published' && (!a.published_at || new Date(a.published_at).getTime() <= now))
-    .map((a) => hydrateDemoArticle(db, a));
-
-  if (categorySlug && categorySlug !== 'all') {
-    results = results.filter((a) => a.category?.slug === categorySlug);
-  }
-  if (featured !== undefined) {
-    results = results.filter((a) => a.is_featured === featured);
-  }
-  if (tagSlug) {
-    results = results.filter((a) => a.tags?.some((t) => t.slug === tagSlug));
-  }
-  if (search && search.trim()) {
-    const q = search.trim().toLowerCase();
-    results = results.filter(
-      (a) =>
-        a.title.toLowerCase().includes(q) ||
-        a.excerpt.toLowerCase().includes(q) ||
-        a.content.toLowerCase().includes(q) ||
-        a.category?.name.toLowerCase().includes(q) ||
-        a.author?.name.toLowerCase().includes(q)
-    );
+  const inFlight = articleSlugInFlight.get(slug);
+  if (inFlight) {
+    return inFlight;
   }
 
-  if (sortBy === 'popular') {
-    results.sort((a, b) => b.view_count - a.view_count);
-  } else {
-    results.sort(
-      (a, b) =>
-        new Date(b.published_at || b.created_at).getTime() -
-        new Date(a.published_at || a.created_at).getTime()
-    );
-  }
+  const promise = (async () => {
+    if (isSupabaseConfigured && supabase) {
+      const nowIso = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('articles')
+        .select(
+          `
+          *,
+          categories (*),
+          authors (*),
+          article_tags (
+            tags (*)
+          )
+        `
+        )
+        .eq('slug', slug)
+        .eq('status', 'published')
+        .or(`published_at.is.null,published_at.lte.${nowIso}`)
+        .maybeSingle();
 
-  return limit ? results.slice(0, limit) : results;
+      if (error) {
+        console.error('Supabase getPublishedArticleBySlug error:', error);
+        return null;
+      }
+
+      if (!data) {
+        articleSlugCache.set(slug, { value: null, expiresAt: Date.now() + 15_000 });
+        return null;
+      }
+
+      if (countView) {
+        Promise.resolve(supabase.rpc('increment_article_view', { article_slug: slug })).catch(() => {});
+      }
+
+      const normalized = normalizeArticleRow(data);
+      articleSlugCache.set(slug, { value: normalized, expiresAt: Date.now() + EDITORIAL_CACHE_TTL_MS });
+      return normalized;
+    }
+
+    const { loadDemoDb, saveDemoDb, hydrateDemoArticle } = await getDemoHelpers();
+    const db = loadDemoDb();
+    const found = db.articles.find((a) => a.slug === slug && a.status === 'published');
+    if (!found) return null;
+
+    if (countView) {
+      found.view_count = (found.view_count || 0) + 1;
+      saveDemoDb(db);
+    }
+    const hydrated = hydrateDemoArticle(db, found);
+    articleSlugCache.set(slug, { value: hydrated, expiresAt: Date.now() + EDITORIAL_CACHE_TTL_MS });
+    return hydrated;
+  })().finally(() => {
+    articleSlugInFlight.delete(slug);
+  });
+
+  articleSlugInFlight.set(slug, promise);
+  return promise;
+}
+
+export async function prefetchArticleBySlug(slug: string): Promise<Article | null> {
+  return fetchPublishedArticleInternal(slug, false);
 }
 
 export async function getPublishedArticleBySlug(slug: string): Promise<Article | null> {
-  if (isSupabaseConfigured && supabase) {
-    const nowIso = new Date().toISOString();
-    const { data, error } = await supabase
-      .from('articles')
-      .select(
-        `
-        *,
-        categories (*),
-        authors (*),
-        article_tags (
-          tags (*)
-        )
-      `
-      )
-      .eq('slug', slug)
-      .eq('status', 'published')
-      .or(`published_at.is.null,published_at.lte.${nowIso}`)
-      .maybeSingle();
-
-    if (error) {
-      console.error('Supabase getPublishedArticleBySlug error:', error);
-      return null;
-    }
-
-    if (!data) return null;
-
-    // Non-blocking view increment via SQL RPC
-    Promise.resolve(supabase.rpc('increment_article_view', { article_slug: slug })).catch(() => {});
-
-    return normalizeArticleRow(data);
-  }
-
-  const { loadDemoDb, saveDemoDb, hydrateDemoArticle } = await getDemoHelpers();
-  const db = loadDemoDb();
-  const found = db.articles.find((a) => a.slug === slug && a.status === 'published');
-  if (!found) return null;
-
-  found.view_count = (found.view_count || 0) + 1;
-  saveDemoDb(db);
-  return hydrateDemoArticle(db, found);
+  return fetchPublishedArticleInternal(slug, true);
 }
 
 export async function getRelatedArticles(article: Article, limit = 3): Promise<Article[]> {

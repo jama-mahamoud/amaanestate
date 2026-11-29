@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Building2 } from 'lucide-react';
 import { Article } from '../../types';
 import { resolveEditorialImage } from '../../lib/editorialImages';
+import { prefetchRoute } from '../../lib/routePrefetch';
 
 interface ArticleCardProps {
   article: Article;
@@ -23,12 +24,19 @@ export function formatPublicationDate(dateStr?: string | null): string {
 export default function ArticleCard({ article, variant = 'default' }: ArticleCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const imageSrc = resolveEditorialImage(article.featured_image, 'hero-pavilion');
+  const articleHref = `/articles/${article.slug}`;
+  const warmArticle = () => prefetchRoute(articleHref);
 
   if (variant === 'lead') {
     return (
-      <article className="group grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-stretch border-b border-[#E5E0D8] pb-8 sm:pb-12">
+      <article
+        onMouseEnter={warmArticle}
+        onTouchStart={warmArticle}
+        className="group grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-stretch border-b border-[#E5E0D8] pb-8 sm:pb-12"
+      >
         <Link
-          to={`/articles/${article.slug}`}
+          to={articleHref}
+          onFocus={warmArticle}
           className="lg:col-span-7 block overflow-hidden bg-[#F4F1EC] rounded-lg aspect-[16/10] lg:aspect-auto lg:min-h-[380px] border border-[#E5E0D8] group-hover:border-[#C8BFB0] transition-colors duration-300"
         >
           {!imgFailed ? (
@@ -131,9 +139,14 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
   }
 
   return (
-    <article className="group flex flex-col h-full min-w-0 bg-white border border-[#E5E0D8] hover:border-[#C8BFB0] rounded-lg p-4 sm:p-6 transition-all duration-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5">
+    <article
+      onMouseEnter={warmArticle}
+      onTouchStart={warmArticle}
+      className="group flex flex-col h-full min-w-0 bg-white border border-[#E5E0D8] hover:border-[#C8BFB0] rounded-lg p-4 sm:p-6 transition-all duration-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5"
+    >
       <Link
-        to={`/articles/${article.slug}`}
+        to={articleHref}
+        onFocus={warmArticle}
         className="block overflow-hidden bg-[#F4F1EC] rounded-md aspect-[16/10] mb-4 sm:mb-5 border border-[#EBE6DF] group-hover:border-[#DFD7CB] transition-colors"
       >
         {!imgFailed ? (
