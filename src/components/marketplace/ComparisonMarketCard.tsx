@@ -11,6 +11,7 @@ import {
 } from '../../lib/globalMarkets';
 import CountryFlag from '../ui/CountryFlag';
 import { CurvedTrendSparkline } from './MarketTrendIndicator';
+import OptimizedImage from '../ui/OptimizedImage';
 import { prefetchRoute } from '../../lib/routePrefetch';
 
 interface ComparisonMarketCardProps {
@@ -38,15 +39,17 @@ function CityHalfVisual({
   if (hasImage) {
     return (
       <div className="relative h-full w-full overflow-hidden rounded-[5px] bg-[#0F233D] ring-1 ring-[#E5E0D8]">
-        <img
+        <OptimizedImage
           src={cleanUrl}
           alt={imageAlt || `${cityName} residential market`}
+          widths={[320, 480]}
+          sizes="(max-width: 767px) 46vw, 195px"
+          quality={76}
           width={400}
           height={224}
           onError={() => setFailed(true)}
           loading="lazy"
           decoding="async"
-          referrerPolicy="no-referrer"
           className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
         />
         <div
@@ -111,7 +114,7 @@ function CityCompactMetricCell({ city }: { city: GlobalMarketComparisonCity }) {
       : 'text-[#7A7770]';
 
   return (
-    <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded-[5px] px-2.5 py-2 min-w-0 flex flex-col justify-between gap-1.5">
+    <div className="min-h-[100px] bg-[#FAF8F5] border border-[#E5E0D8] rounded-[5px] px-2.5 py-2 min-w-0 flex flex-col justify-between gap-1.5">
       <div className="flex items-center gap-1.5 min-w-0">
         <CountryFlag
           code={city.country_code}
@@ -213,7 +216,7 @@ export default function ComparisonMarketCard({ comparison }: ComparisonMarketCar
           <CityCompactMetricCell city={city_b} />
         </div>
 
-        <div className="pt-2 border-t border-[#F0ECE1] flex items-center justify-between gap-2 min-w-0">
+        <div className="pt-2 border-t border-[#F0ECE1] min-h-[38px] flex items-center justify-between gap-2 min-w-0">
           <p className="text-[10.5px] sm:text-[11px] text-[#5C5A55] tabular-nums truncate min-w-0">
             {comparison.reporting_period} &middot;{' '}
             {formatMarketGranularityLabel(comparison.reporting_granularity)} Comparison

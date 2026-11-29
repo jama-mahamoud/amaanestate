@@ -113,8 +113,33 @@ export default function Home() {
         </div>
 
         {loadingNews ? (
-          <div className="py-8 sm:py-10 text-sm text-[#5C5A55]">
-            Loading editorial stories...
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                aria-hidden="true"
+                className="flex flex-col h-full bg-white border border-[#E5E0D8] rounded-lg p-4 sm:p-6 animate-pulse"
+              >
+                <div className="aspect-[16/10] w-full rounded-md bg-[#EBE6DF] mb-4 sm:mb-5" />
+                <div className="flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-2.5 sm:space-y-3">
+                    <div className="h-3.5 w-24 rounded bg-[#EBE6DF]" />
+                    <div className="space-y-2">
+                      <div className="h-6 w-full rounded bg-[#EBE6DF]" />
+                      <div className="h-6 w-4/5 rounded bg-[#EBE6DF]" />
+                    </div>
+                    <div className="space-y-2 pt-1">
+                      <div className="h-4 w-full rounded bg-[#FAF8F5]" />
+                      <div className="h-4 w-full rounded bg-[#FAF8F5]" />
+                      <div className="h-4 w-3/4 rounded bg-[#FAF8F5]" />
+                    </div>
+                  </div>
+                  <div className="pt-3 sm:pt-4 border-t border-[#F0ECE1] mt-auto">
+                    <div className="h-10 w-28 rounded bg-[#FAF8F5]" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         ) : latestNews.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">

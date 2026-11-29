@@ -123,19 +123,28 @@ export default function GlobalMarketsSection({
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="bg-white border border-[#E5E0D8] rounded-md overflow-hidden animate-pulse"
+              aria-hidden="true"
+              className="flex flex-col justify-between bg-white border border-[#E5E0D8] rounded-md overflow-hidden animate-pulse"
             >
-              <div className="aspect-[16/9] w-full bg-[#0A182B]" />
-              <div className="p-4 space-y-2.5">
-                <div className="h-4 w-28 rounded bg-[#EBE6DF]" />
-                <div className="h-3 w-24 rounded bg-[#EBE6DF]" />
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <div className="h-12 rounded bg-[#FAF8F5]" />
-                  <div className="h-12 rounded bg-[#FAF8F5]" />
+              <div className="aspect-[16/9] w-full border-b border-[#1E3A5F]/20 bg-[#0A182B]" />
+              <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div className="space-y-2.5">
+                  <div className="space-y-1">
+                    <div className="h-[22px] w-36 rounded bg-[#EBE6DF]" />
+                    <div className="h-[14px] w-24 rounded bg-[#FAF8F5]" />
+                  </div>
+                  <div className="pt-2.5 border-t border-[#F0ECE1] grid grid-cols-2 gap-2">
+                    <div className="min-h-[76px] rounded border border-[#F0ECE1] bg-[#FAF8F5]/80" />
+                    <div className="min-h-[76px] rounded border border-[#F0ECE1] bg-[#FAF8F5]/80" />
+                  </div>
+                </div>
+                <div className="pt-2 border-t border-[#F0ECE1] min-h-[24px] flex items-center justify-between gap-2">
+                  <div className="h-3.5 w-16 rounded bg-[#FAF8F5]" />
+                  <div className="h-3.5 w-20 rounded bg-[#EBE6DF]" />
                 </div>
               </div>
             </div>
@@ -185,7 +194,7 @@ export default function GlobalMarketsSection({
                     </div>
 
                     <div className="pt-2.5 border-t border-[#F0ECE1] grid grid-cols-2 gap-2">
-                      <div className="bg-[#FAF8F5]/80 border border-[#F0ECE1] rounded px-2.5 py-2 min-w-0">
+                      <div className="min-h-[76px] bg-[#FAF8F5]/80 border border-[#F0ECE1] rounded px-2.5 py-2 min-w-0 flex flex-col justify-between">
                         <MarketTrendIndicator
                           pct={item.propertyPriceTrendPct}
                           dir={item.propertyPriceTrendDir}
@@ -194,7 +203,7 @@ export default function GlobalMarketsSection({
                           variant="card"
                         />
                       </div>
-                      <div className="bg-[#FAF8F5]/80 border border-[#F0ECE1] rounded px-2.5 py-2 min-w-0">
+                      <div className="min-h-[76px] bg-[#FAF8F5]/80 border border-[#F0ECE1] rounded px-2.5 py-2 min-w-0 flex flex-col justify-between">
                         <MarketTrendIndicator
                           pct={item.rentalPriceTrendPct}
                           dir={item.rentalPriceTrendDir}

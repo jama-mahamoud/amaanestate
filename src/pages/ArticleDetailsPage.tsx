@@ -14,6 +14,7 @@ import { resolveLegacyArticleRedirectSlug } from '../lib/legacyRedirects';
 import ArticleCard, { formatPublicationDate } from '../components/editorial/ArticleCard';
 import EditorialMarkdown from '../components/editorial/EditorialMarkdown';
 import NewsletterBox from '../components/editorial/NewsletterBox';
+import OptimizedImage from '../components/ui/OptimizedImage';
 import NotFoundPage from './NotFoundPage';
 import { toast } from 'sonner';
 
@@ -399,15 +400,16 @@ export default function ArticleDetailsPage() {
         {/* Featured Lead Photograph */}
         <figure className="space-y-2">
           <div className="aspect-[16/9] w-full overflow-hidden rounded bg-[#EBE6DF]">
-            <img
+            <OptimizedImage
               src={featuredImageSrc}
               alt={article.featured_image_alt || article.title}
+              widths={[480, 800, 1200]}
+              sizes="(max-width: 767px) 100vw, 960px"
               width={960}
               height={540}
               loading="eager"
               fetchPriority="high"
               decoding="async"
-              referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
           </div>
@@ -429,14 +431,15 @@ export default function ArticleDetailsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {article.gallery_images.map((img, i) => (
                   <div key={i} className="aspect-[4/3] overflow-hidden rounded bg-[#EBE6DF]">
-                    <img
+                    <OptimizedImage
                       src={resolveEditorialImage(img)}
                       alt={`${article.title} plate ${i + 1}`}
+                      widths={[480, 800]}
+                      sizes="(max-width: 639px) 100vw, 380px"
                       width={800}
                       height={600}
                       loading="lazy"
                       decoding="async"
-                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />
                   </div>

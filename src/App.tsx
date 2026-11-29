@@ -4,6 +4,7 @@ import { Toaster } from 'sonner';
 import ErrorBoundary from './components/ErrorBoundary';
 import Layout from './components/layout/Layout';
 import ScrollToTop from './components/layout/ScrollToTop';
+import Home from './pages/Home';
 import { supabase } from './lib/supabase';
 import {
   clearCachedUserProfile,
@@ -33,7 +34,6 @@ function lazyRetry<T extends React.ComponentType<any>>(
   );
 }
 
-const Home = lazyRetry(pageLoaders.home);
 const GlobalMarketsIndexPage = lazyRetry(pageLoaders.globalMarketsIndex);
 const GlobalMarketPage = lazyRetry(pageLoaders.globalMarket);
 const GlobalMarketComparisonPage = lazyRetry(pageLoaders.globalMarketComparison);

@@ -16,6 +16,8 @@ interface CacheEntry<T> {
 
 let cachedCategories: CacheEntry<Category[]> | null = null;
 let inFlightCategories: Promise<Category[]> | null = null;
+let cachedSiteSettings: CacheEntry<SiteSettings> | null = null;
+let inFlightSiteSettings: Promise<SiteSettings> | null = null;
 const articleListCache = new Map<string, CacheEntry<Article[]>>();
 const articleListInFlight = new Map<string, Promise<Article[]>>();
 const articleSlugCache = new Map<string, CacheEntry<Article | null>>();
@@ -24,10 +26,26 @@ const articleSlugInFlight = new Map<string, Promise<Article | null>>();
 export function invalidateEditorialCache(): void {
   cachedCategories = null;
   inFlightCategories = null;
+  cachedSiteSettings = null;
+  inFlightSiteSettings = null;
   articleListCache.clear();
   articleListInFlight.clear();
   articleSlugCache.clear();
   articleSlugInFlight.clear();
+}
+
+export function getCachedCategoriesSnapshot(): Category[] | null {
+  if (cachedCategories && cachedCategories.expiresAt > Date.now()) {
+    return cachedCategories.value;
+  }
+  return null;
+}
+
+export function getCachedSiteSettingsSnapshot(): SiteSettings | null {
+  if (cachedSiteSettings && cachedSiteSettings.expiresAt > Date.now()) {
+    return cachedSiteSettings.value;
+  }
+  return null;
 }
 
 export interface ArticleQueryOptions {
@@ -421,14 +439,32 @@ export async function getRelatedArticles(article: Article, limit = 3): Promise<A
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
-  if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.from('site_settings').select('*').eq('id', 1).maybeSingle();
-    if (!error && data) {
-      return data as SiteSettings;
-    }
+  const now = Date.now();
+  if (cachedSiteSettings && cachedSiteSettings.expiresAt > now) {
+    return cachedSiteSettings.value;
   }
-  const { loadDemoDb } = await getDemoHelpers();
-  return loadDemoDb().siteSettings;
+  if (inFlightSiteSettings) {
+    return inFlightSiteSettings;
+  }
+
+  inFlightSiteSettings = (async () => {
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.from('site_settings').select('*').eq('id', 1).maybeSingle();
+      if (!error && data) {
+        const settings = data as SiteSettings;
+        cachedSiteSettings = { value: settings, expiresAt: Date.now() + 120_000 };
+        return settings;
+      }
+    }
+    const { loadDemoDb } = await getDemoHelpers();
+    const fallback = loadDemoDb().siteSettings;
+    cachedSiteSettings = { value: fallback, expiresAt: Date.now() + 120_000 };
+    return fallback;
+  })().finally(() => {
+    inFlightSiteSettings = null;
+  });
+
+  return inFlightSiteSettings;
 }
 
 export async function subscribeNewsletter(

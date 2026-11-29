@@ -110,19 +110,27 @@ export default function HeadToHeadComparisonsSection({
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {Array.from({ length: 2 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="bg-white border border-[#E5E0D8] rounded-md p-3 space-y-3 animate-pulse"
-            >
-              <div className="h-28 bg-[#EBE6DF] rounded" />
-              <div className="grid grid-cols-2 gap-2">
-                <div className="h-20 bg-[#FAF8F5] rounded" />
-                <div className="h-20 bg-[#FAF8F5] rounded" />
+          <div
+            aria-hidden="true"
+            className="flex flex-col justify-between bg-white border border-[#E5E0D8] rounded-md overflow-hidden animate-pulse"
+          >
+            <div className="p-2.5 pb-0">
+              <div className="h-24 sm:h-28 w-full grid grid-cols-2 gap-1.5">
+                <div className="h-full w-full rounded-[5px] bg-[#0F233D]/85" />
+                <div className="h-full w-full rounded-[5px] bg-[#132946]/85" />
               </div>
-              <div className="h-8 bg-[#FAF8F5] rounded" />
             </div>
-          ))}
+            <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
+                <div className="min-h-[100px] bg-[#FAF8F5] border border-[#E5E0D8] rounded-[5px]" />
+                <div className="min-h-[100px] bg-[#FAF8F5] border border-[#E5E0D8] rounded-[5px]" />
+              </div>
+              <div className="pt-2 border-t border-[#F0ECE1] min-h-[38px] flex items-center justify-between gap-2">
+                <div className="h-3.5 w-28 rounded bg-[#FAF8F5]" />
+                <div className="h-7 w-28 rounded bg-[#EBE6DF]" />
+              </div>
+            </div>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

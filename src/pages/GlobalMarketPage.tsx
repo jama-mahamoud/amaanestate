@@ -27,6 +27,7 @@ import {
 } from '../lib/globalMarkets';
 import { resolveEditorialImage } from '../lib/editorialImages';
 import CountryFlag from '../components/ui/CountryFlag';
+import OptimizedImage from '../components/ui/OptimizedImage';
 import { getCanonicalOrigin, useSEO } from '../hooks/useSEO';
 import { formatSeoTitle, truncateAtWordBoundary } from '../lib/seoUtils';
 import ArticleCard from '../components/editorial/ArticleCard';
@@ -768,12 +769,16 @@ export default function GlobalMarketPage() {
       {/* Optional Verified Cover Photograph */}
       {activeReport.cover_image && !imgFailed && (
         <figure className="overflow-hidden rounded-md border border-[#E5E0D8] bg-[#EBE6DF] aspect-[16/10] sm:aspect-[16/9] max-h-[260px] sm:max-h-[440px]">
-          <img
+          <OptimizedImage
             src={resolveEditorialImage(activeReport.cover_image)}
             alt={activeReport.cover_image_alt || activeReport.title}
+            widths={[480, 800, 1200]}
+            sizes="(max-width: 767px) 100vw, 960px"
+            width={1200}
+            height={675}
+            loading="eager"
             fetchPriority="high"
             decoding="async"
-            referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
             className="w-full h-full object-cover"
           />

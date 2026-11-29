@@ -2,8 +2,11 @@ import express from "express";
 import http from "http";
 import path from "path";
 import fs from "fs";
+import dns from "dns";
+import net from "net";
 import zlib from "zlib";
 import dotenv from "dotenv";
+import sharp from "sharp";
 import { fileURLToPath } from "url";
 import type { ViteDevServer } from "vite";
 import {
@@ -834,6 +837,7 @@ function injectSpaRouteMetadata(
   html = html
     .replace(/<meta\s+[^>]*name=["']robots["'][^>]*>/gi, "")
     .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>/gi, "")
+    .replace(/<link\s+[^>]*data-amaan-hero-preload=["']true["'][^>]*>/gi, "")
     .replace(/<meta\s+[^>]*property=["']og:url["'][^>]*>/gi, "");
 
   if (options.includeSocialMeta) {
@@ -851,7 +855,7 @@ function injectSpaRouteMetadata(
   ];
   if (options.preloadHeroImage) {
     tags.push(
-      `<link rel="preload" as="image" type="image/avif" href="/images/hero/hero-pavilion-480.avif" imagesrcset="/images/hero/hero-pavilion-480.avif 480w, /images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w, /images/hero/hero-pavilion-1376.avif 1376w" imagesizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px" fetchpriority="high" />`
+      `<link rel="preload" as="image" type="image/avif" data-amaan-hero-preload="true" href="/images/hero/hero-pavilion-480.avif" imagesrcset="/images/hero/hero-pavilion-480.avif 480w, /images/hero/hero-pavilion-640.avif 640w, /images/hero/hero-pavilion-960.avif 960w, /images/hero/hero-pavilion-1376.avif 1376w" imagesizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 600px" fetchpriority="high" />`
     );
   }
   if (options.canonicalUrl && !isNoIndex) {
@@ -1041,6 +1045,190 @@ app.get("/ads.txt", (req, res) => {
     .type("text/plain; charset=utf-8")
     .status(200)
     .send("google.com, pub-7965451372324178, DIRECT, f08c47fec0942fa0\n");
+});
+
+const IMG_ALLOWED_WIDTHS = new Set([320, 480, 640, 800, 960, 1200]);
+const IMG_CACHE_MAX_ENTRIES = 48;
+const IMG_OPTIMIZER_CACHE = new Map<string, { buffer: Buffer; contentType: string; expiresAt: number }>();
+
+function isDisallowedIpAddress(ip: string): boolean {
+  const clean = ip.toLowerCase().replace(/^::ffff:/, "");
+  if (net.isIPv4(clean)) {
+    const parts = clean.split(".").map(Number);
+    if (parts.length !== 4 || parts.some((n) => Number.isNaN(n))) return true;
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a >= 224) return true;
+    return false;
+  }
+  if (net.isIPv6(clean)) {
+    if (clean === "::" || clean === "::1") return true;
+    if (clean.startsWith("fe80:") || clean.startsWith("fc") || clean.startsWith("fd")) return true;
+    return false;
+  }
+  return true;
+}
+
+async function assertPublicHttpsImageUrl(rawUrl: string): Promise<URL> {
+  const parsed = new URL(rawUrl);
+  if (parsed.protocol !== "https:") {
+    throw new Error("Only HTTPS URLs are allowed");
+  }
+  if (parsed.username || parsed.password || (parsed.port && parsed.port !== "443")) {
+    throw new Error("Disallowed URL authority");
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    !host ||
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal")
+  ) {
+    throw new Error("Local hostnames are disallowed");
+  }
+  if (net.isIP(host)) {
+    if (isDisallowedIpAddress(host)) throw new Error("Disallowed IP address");
+    return parsed;
+  }
+  const records = await dns.promises.lookup(host, { all: true });
+  if (!records || records.length === 0) {
+    throw new Error("Hostname resolution failed");
+  }
+  for (const record of records) {
+    if (isDisallowedIpAddress(record.address)) {
+      throw new Error("Resolved private IP is disallowed");
+    }
+  }
+  return parsed;
+}
+
+app.get("/api/img", async (req, res) => {
+  const rawUrl = typeof req.query.url === "string" ? req.query.url.trim() : "";
+  const requestedWidth = Number(req.query.w || 640);
+  const requestedQuality = Number(req.query.q || 76);
+  const requestedFmt = typeof req.query.fmt === "string" ? req.query.fmt.toLowerCase() : "";
+
+  if (!rawUrl || rawUrl.length > 2048 || !IMG_ALLOWED_WIDTHS.has(requestedWidth)) {
+    return res.status(400).type("text/plain").send("Invalid image parameters");
+  }
+
+  const quality = Number.isFinite(requestedQuality)
+    ? Math.max(60, Math.min(85, Math.round(requestedQuality)))
+    : 76;
+
+  const acceptHeader = String(req.headers.accept || "");
+  const format: "avif" | "webp" | "jpeg" =
+    requestedFmt === "avif" || requestedFmt === "webp" || requestedFmt === "jpeg"
+      ? requestedFmt
+      : /image\/avif/i.test(acceptHeader)
+      ? "avif"
+      : /image\/webp/i.test(acceptHeader)
+      ? "webp"
+      : "jpeg";
+
+  const cacheKey = `${rawUrl}|${requestedWidth}|${quality}|${format}`;
+  const now = Date.now();
+  const cached = IMG_OPTIMIZER_CACHE.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    res.setHeader("Content-Type", cached.contentType);
+    res.setHeader("Cache-Control", "public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=86400");
+    res.setHeader("Vary", "Accept");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.status(200).send(cached.buffer);
+  }
+
+  try {
+    let currentUrl = await assertPublicHttpsImageUrl(rawUrl);
+    let upstreamResponse: Response | null = null;
+
+    for (let redirectCount = 0; redirectCount <= 2; redirectCount++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        upstreamResponse = await fetch(currentUrl.toString(), {
+          method: "GET",
+          redirect: "manual",
+          signal: controller.signal,
+          headers: {
+            Accept: "image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8",
+            "User-Agent": "AmaanEstate-ImageOptimizer/1.0",
+          },
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+
+      if (upstreamResponse.status >= 300 && upstreamResponse.status < 400) {
+        const loc = upstreamResponse.headers.get("location");
+        if (!loc || redirectCount === 2) {
+          return res.status(502).type("text/plain").send("Upstream redirect limit");
+        }
+        currentUrl = await assertPublicHttpsImageUrl(new URL(loc, currentUrl).toString());
+        continue;
+      }
+      break;
+    }
+
+    if (!upstreamResponse || !upstreamResponse.ok) {
+      return res.status(502).type("text/plain").send("Unable to fetch upstream image");
+    }
+
+    const upstreamType = (upstreamResponse.headers.get("content-type") || "").toLowerCase();
+    if (!upstreamType.startsWith("image/") || upstreamType.includes("svg")) {
+      return res.status(415).type("text/plain").send("Unsupported upstream image format");
+    }
+
+    const contentLengthHeader = Number(upstreamResponse.headers.get("content-length") || 0);
+    if (contentLengthHeader > 12 * 1024 * 1024) {
+      return res.status(413).type("text/plain").send("Image exceeds limit");
+    }
+
+    const arrayBuf = await upstreamResponse.arrayBuffer();
+    if (arrayBuf.byteLength > 12 * 1024 * 1024) {
+      return res.status(413).type("text/plain").send("Image exceeds limit");
+    }
+
+    let pipeline = sharp(Buffer.from(arrayBuf), { failOn: "none" })
+      .rotate()
+      .resize({ width: requestedWidth, withoutEnlargement: true });
+
+    let outBuffer: Buffer;
+    let outContentType: string;
+    if (format === "avif") {
+      outBuffer = await pipeline.avif({ quality, effort: 4 }).toBuffer();
+      outContentType = "image/avif";
+    } else if (format === "webp") {
+      outBuffer = await pipeline.webp({ quality }).toBuffer();
+      outContentType = "image/webp";
+    } else {
+      outBuffer = await pipeline.jpeg({ quality, mozjpeg: true }).toBuffer();
+      outContentType = "image/jpeg";
+    }
+
+    if (IMG_OPTIMIZER_CACHE.size >= IMG_CACHE_MAX_ENTRIES) {
+      const oldestKey = IMG_OPTIMIZER_CACHE.keys().next().value;
+      if (oldestKey) IMG_OPTIMIZER_CACHE.delete(oldestKey);
+    }
+    IMG_OPTIMIZER_CACHE.set(cacheKey, {
+      buffer: outBuffer,
+      contentType: outContentType,
+      expiresAt: now + 30 * 60 * 1000,
+    });
+
+    res.setHeader("Content-Type", outContentType);
+    res.setHeader("Cache-Control", "public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=86400");
+    res.setHeader("Vary", "Accept");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.status(200).send(outBuffer);
+  } catch (err) {
+    console.warn("[ImageOptimizer] Failed optimizing image:", err instanceof Error ? err.message : err);
+    return res.status(400).type("text/plain").send("Image optimization error");
+  }
 });
 
 interface SitemapCategoryRow {
@@ -2151,7 +2339,9 @@ async function startServer() {
         }
         if (/[/\\]images[/\\]hero[/\\]/i.test(filePath)) {
           res.setHeader("Cache-Control", "public, max-age=2592000, stale-while-revalidate=86400");
-        } else if (/[/\\](images|flags)[/\\]|favicon|apple-touch-icon|android-chrome/i.test(filePath)) {
+        } else if (/[/\\](images|flags)[/\\]/i.test(filePath)) {
+          res.setHeader("Cache-Control", "public, max-age=2592000, stale-while-revalidate=86400");
+        } else if (/favicon|apple-touch-icon|android-chrome/i.test(filePath)) {
           res.setHeader("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
         }
       },
@@ -2185,7 +2375,7 @@ async function startServer() {
           } else if (filePath.endsWith(".html")) {
             res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
           } else {
-            res.setHeader("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
+            res.setHeader("Cache-Control", "public, max-age=2592000, stale-while-revalidate=86400");
           }
         },
       })

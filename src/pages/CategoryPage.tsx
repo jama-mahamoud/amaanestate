@@ -7,6 +7,7 @@ import { getCanonicalOrigin, useSEO } from '../hooks/useSEO';
 import { CATEGORY_FALLBACK_SEO_META, truncateAtWordBoundary } from '../lib/seoUtils';
 import ArticleCard from '../components/editorial/ArticleCard';
 import AdPlacement from '../components/editorial/AdPlacement';
+import OptimizedImage from '../components/ui/OptimizedImage';
 import NewsletterBox from '../components/editorial/NewsletterBox';
 import NotFoundPage from './NotFoundPage';
 
@@ -122,15 +123,16 @@ export default function CategoryPage({ forcedSlug }: CategoryPageProps) {
 
         <div className="lg:col-span-5">
           <div className="aspect-[16/10] overflow-hidden rounded bg-[#EBE6DF]">
-            <img
+            <OptimizedImage
               src={resolveEditorialImage(category?.image_url, 'hero-pavilion')}
               alt={category?.name || 'Category cover'}
+              widths={[480, 960]}
+              sizes="(max-width: 1023px) 100vw, 480px"
               width={960}
               height={600}
               loading="eager"
               fetchPriority="high"
               decoding="async"
-              referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
           </div>

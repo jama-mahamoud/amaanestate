@@ -4,6 +4,7 @@ import { Building2 } from 'lucide-react';
 import { Article } from '../../types';
 import { resolveEditorialImage } from '../../lib/editorialImages';
 import { prefetchRoute } from '../../lib/routePrefetch';
+import OptimizedImage from '../ui/OptimizedImage';
 
 interface ArticleCardProps {
   article: Article;
@@ -40,13 +41,15 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
           className="lg:col-span-7 block overflow-hidden bg-[#F4F1EC] rounded-lg aspect-[16/10] lg:aspect-auto lg:min-h-[380px] border border-[#E5E0D8] group-hover:border-[#C8BFB0] transition-colors duration-300"
         >
           {!imgFailed ? (
-            <img
+            <OptimizedImage
               src={imageSrc}
               alt={article.featured_image_alt || article.title}
+              widths={[640, 960]}
+              sizes="(max-width: 1023px) 100vw, 680px"
               width={1024}
               height={640}
+              loading="eager"
               decoding="async"
-              referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
@@ -150,14 +153,15 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
         className="block overflow-hidden bg-[#F4F1EC] rounded-md aspect-[16/10] mb-4 sm:mb-5 border border-[#EBE6DF] group-hover:border-[#DFD7CB] transition-colors"
       >
         {!imgFailed ? (
-          <img
+          <OptimizedImage
             src={imageSrc}
             alt={article.featured_image_alt || article.title}
+            widths={[480, 800]}
+            sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 380px"
             width={1024}
             height={640}
             loading="lazy"
             decoding="async"
-            referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
             className="w-full h-full object-cover transition-transform duration-600 ease-out group-hover:scale-[1.03]"
           />

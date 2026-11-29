@@ -22,6 +22,7 @@ import {
 import { getCanonicalOrigin, useSEO } from '../hooks/useSEO';
 import { formatSeoTitle, truncateAtWordBoundary } from '../lib/seoUtils';
 import CountryFlag from '../components/ui/CountryFlag';
+import OptimizedImage from '../components/ui/OptimizedImage';
 import MarketTrendIndicator from '../components/marketplace/MarketTrendIndicator';
 import NotFoundPage from './NotFoundPage';
 
@@ -60,11 +61,15 @@ function CityComparisonImage({
   if (hasValidUrl && !imgError) {
     return (
       <div className="aspect-[16/9] w-full overflow-hidden bg-[#EBE6DF] border-b border-[#E5E0D8]">
-        <img
+        <OptimizedImage
           src={city.image_url!}
           alt={city.image_alt || `${city.city_name}, ${city.country_name} — ${fallbackTitle}`}
+          widths={[480, 800]}
+          sizes="(max-width: 767px) 100vw, 560px"
+          width={800}
+          height={450}
+          loading="eager"
           decoding="async"
-          referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className="w-full h-full object-cover"
         />

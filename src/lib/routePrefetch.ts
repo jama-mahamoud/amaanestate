@@ -149,10 +149,23 @@ export function scheduleIdleRoutePrefetch(): () => void {
     runOnce('about', pageLoaders.about);
   };
 
-  if ('requestIdleCallback' in window) {
-    idleId = (window as any).requestIdleCallback(warmChunks, { timeout: 2200 });
+  const scheduleWarmup = () => {
+    if (cancelled) return;
+    if ('requestIdleCallback' in window) {
+      idleId = (window as any).requestIdleCallback(warmChunks, { timeout: 5500 });
+    } else {
+      timerId = setTimeout(warmChunks, 3800);
+    }
+  };
+
+  if (document.readyState === 'complete') {
+    timerId = setTimeout(scheduleWarmup, 2500);
   } else {
-    timerId = setTimeout(warmChunks, 1200);
+    window.addEventListener('load', () => {
+      if (!cancelled) {
+        timerId = setTimeout(scheduleWarmup, 2500);
+      }
+    }, { once: true });
   }
 
   return () => {

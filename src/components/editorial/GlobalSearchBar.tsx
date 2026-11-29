@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { Category } from '../../types';
-import { getCategories } from '../../services/editorialService';
+import { getCachedCategoriesSnapshot, getCategories } from '../../services/editorialService';
 
 interface GlobalSearchBarProps {
   initialQuery?: string;
@@ -20,7 +20,7 @@ export default function GlobalSearchBar({
   const navigate = useNavigate();
   const [query, setQuery] = useState(initialQuery);
   const [categorySlug, setCategorySlug] = useState(initialCategory);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Category[]>(() => getCachedCategoriesSnapshot() || []);
 
   useEffect(() => {
     setQuery(initialQuery);
