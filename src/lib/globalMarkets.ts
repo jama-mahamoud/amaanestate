@@ -837,3 +837,93 @@ export function isMeaningfulComparison(
   }
   return true;
 }
+
+export interface CityMetricAvailability {
+  hasMedianSalePrice: boolean;
+  hasAvgSalePrice: boolean;
+  hasSalePrice: boolean;
+  hasSaleTrend: boolean;
+  hasHomesSold: boolean;
+  hasDaysOnMarket: boolean;
+  hasAnySaleData: boolean;
+  hasMedianMonthlyRent: boolean;
+  hasAvgMonthlyRent: boolean;
+  hasRentPrice: boolean;
+  hasRentalTrend: boolean;
+  hasAnyRentalData: boolean;
+}
+
+export interface ComparisonMetricScope {
+  hasAnySaleData: boolean;
+  hasAnyRentalData: boolean;
+  hasAnyMedianSalePrice: boolean;
+  hasAnyAvgSalePrice: boolean;
+  hasAnySaleTrend: boolean;
+  hasAnyMedianMonthlyRent: boolean;
+  hasAnyAvgMonthlyRent: boolean;
+  hasAnyRentalTrend: boolean;
+  hasAnyHomesSold: boolean;
+  hasAnyDaysOnMarket: boolean;
+  cityA: CityMetricAvailability;
+  cityB: CityMetricAvailability;
+}
+
+export function getCityMetricAvailability(
+  city?: Partial<GlobalMarketComparisonCity> | null
+): CityMetricAvailability {
+  const hasMedianSalePrice = normalizeNullableNumber(city?.median_sale_price) !== null;
+  const hasAvgSalePrice = normalizeNullableNumber(city?.avg_sale_price) !== null;
+  const hasSalePrice = hasMedianSalePrice || hasAvgSalePrice;
+  const hasSaleTrend =
+    normalizeNullableNumber(city?.property_price_trend_pct) !== null ||
+    Boolean(city?.property_price_trend_dir);
+  const hasHomesSold = normalizeNullableNumber(city?.homes_sold) !== null;
+  const hasDaysOnMarket = normalizeNullableNumber(city?.days_on_market) !== null;
+  const hasAnySaleData = hasSalePrice || hasSaleTrend || hasHomesSold;
+
+  const hasMedianMonthlyRent = normalizeNullableNumber(city?.median_monthly_rent) !== null;
+  const hasAvgMonthlyRent = normalizeNullableNumber(city?.avg_monthly_rent) !== null;
+  const hasRentPrice = hasMedianMonthlyRent || hasAvgMonthlyRent;
+  const hasRentalTrend =
+    normalizeNullableNumber(city?.rental_price_trend_pct) !== null ||
+    Boolean(city?.rental_price_trend_dir);
+  const hasAnyRentalData = hasRentPrice || hasRentalTrend;
+
+  return {
+    hasMedianSalePrice,
+    hasAvgSalePrice,
+    hasSalePrice,
+    hasSaleTrend,
+    hasHomesSold,
+    hasDaysOnMarket,
+    hasAnySaleData,
+    hasMedianMonthlyRent,
+    hasAvgMonthlyRent,
+    hasRentPrice,
+    hasRentalTrend,
+    hasAnyRentalData,
+  };
+}
+
+export function getComparisonMetricScope(
+  comparison: Pick<GlobalMarketComparisonReport, 'city_a' | 'city_b'>
+): ComparisonMetricScope {
+  const cityA = getCityMetricAvailability(comparison.city_a);
+  const cityB = getCityMetricAvailability(comparison.city_b);
+
+  return {
+    hasAnySaleData: cityA.hasAnySaleData || cityB.hasAnySaleData,
+    hasAnyRentalData: cityA.hasAnyRentalData || cityB.hasAnyRentalData,
+    hasAnyMedianSalePrice: cityA.hasMedianSalePrice || cityB.hasMedianSalePrice,
+    hasAnyAvgSalePrice: cityA.hasAvgSalePrice || cityB.hasAvgSalePrice,
+    hasAnySaleTrend: cityA.hasSaleTrend || cityB.hasSaleTrend,
+    hasAnyMedianMonthlyRent: cityA.hasMedianMonthlyRent || cityB.hasMedianMonthlyRent,
+    hasAnyAvgMonthlyRent: cityA.hasAvgMonthlyRent || cityB.hasAvgMonthlyRent,
+    hasAnyRentalTrend: cityA.hasRentalTrend || cityB.hasRentalTrend,
+    hasAnyHomesSold: cityA.hasHomesSold || cityB.hasHomesSold,
+    hasAnyDaysOnMarket: cityA.hasDaysOnMarket || cityB.hasDaysOnMarket,
+    cityA,
+    cityB,
+  };
+}
+

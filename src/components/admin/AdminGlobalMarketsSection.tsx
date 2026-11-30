@@ -84,6 +84,7 @@ function makeEmptyComparisonCity(): SaveComparisonCityInput {
     image_alt: '',
     median_sale_price: null,
     avg_sale_price: null,
+    median_monthly_rent: null,
     avg_monthly_rent: null,
     currency: 'USD',
     property_price_trend_pct: null,
@@ -343,6 +344,12 @@ export default function AdminGlobalMarketsSection({
           compForm.city_a.avg_sale_price === '' || compForm.city_a.avg_sale_price === null
             ? null
             : Number(compForm.city_a.avg_sale_price),
+        median_monthly_rent:
+          compForm.city_a.median_monthly_rent === '' ||
+          compForm.city_a.median_monthly_rent === null ||
+          compForm.city_a.median_monthly_rent === undefined
+            ? null
+            : Number(compForm.city_a.median_monthly_rent),
         avg_monthly_rent:
           compForm.city_a.avg_monthly_rent === '' || compForm.city_a.avg_monthly_rent === null
             ? null
@@ -378,6 +385,12 @@ export default function AdminGlobalMarketsSection({
           compForm.city_b.avg_sale_price === '' || compForm.city_b.avg_sale_price === null
             ? null
             : Number(compForm.city_b.avg_sale_price),
+        median_monthly_rent:
+          compForm.city_b.median_monthly_rent === '' ||
+          compForm.city_b.median_monthly_rent === null ||
+          compForm.city_b.median_monthly_rent === undefined
+            ? null
+            : Number(compForm.city_b.median_monthly_rent),
         avg_monthly_rent:
           compForm.city_b.avg_monthly_rent === '' || compForm.city_b.avg_monthly_rent === null
             ? null
@@ -511,6 +524,7 @@ export default function AdminGlobalMarketsSection({
         image_alt: comparison.city_a.image_alt || '',
         median_sale_price: comparison.city_a.median_sale_price ?? null,
         avg_sale_price: comparison.city_a.avg_sale_price ?? null,
+        median_monthly_rent: comparison.city_a.median_monthly_rent ?? null,
         avg_monthly_rent: comparison.city_a.avg_monthly_rent ?? null,
         currency: comparison.city_a.currency || 'USD',
         property_price_trend_pct: comparison.city_a.property_price_trend_pct ?? null,
@@ -534,6 +548,7 @@ export default function AdminGlobalMarketsSection({
         image_alt: comparison.city_b.image_alt || '',
         median_sale_price: comparison.city_b.median_sale_price ?? null,
         avg_sale_price: comparison.city_b.avg_sale_price ?? null,
+        median_monthly_rent: comparison.city_b.median_monthly_rent ?? null,
         avg_monthly_rent: comparison.city_b.avg_monthly_rent ?? null,
         currency: comparison.city_b.currency || 'USD',
         property_price_trend_pct: comparison.city_b.property_price_trend_pct ?? null,
@@ -1111,18 +1126,20 @@ export default function AdminGlobalMarketsSection({
               {filteredComparisons.map((comp) => {
                 const isoA = (comp.city_a.country_code || '').trim().toLowerCase();
                 const isoB = (comp.city_b.country_code || '').trim().toLowerCase();
-                const medianA = formatMarketCurrency(
-                  comp.city_a.median_sale_price,
-                  comp.city_a.currency
-                );
-                const medianB = formatMarketCurrency(
-                  comp.city_b.median_sale_price,
-                  comp.city_b.currency
-                );
-                const avgA = formatMarketCurrency(comp.city_a.avg_sale_price, comp.city_a.currency);
-                const avgB = formatMarketCurrency(comp.city_b.avg_sale_price, comp.city_b.currency);
-                const saleLabelA = medianA ? `Median ${medianA}` : avgA ? `Avg ${avgA}` : 'Data unavailable';
-                const saleLabelB = medianB ? `Median ${medianB}` : avgB ? `Avg ${avgB}` : 'Data unavailable';
+                const formatAdminCitySummary = (city: GlobalMarketComparisonReport['city_a']) => {
+                  const medianSale = formatMarketCurrency(city.median_sale_price, city.currency);
+                  const avgSale = formatMarketCurrency(city.avg_sale_price, city.currency);
+                  const medianRent = formatMarketCurrency(city.median_monthly_rent, city.currency, '/mo');
+                  const avgRent = formatMarketCurrency(city.avg_monthly_rent, city.currency, '/mo');
+                  const parts: string[] = [];
+                  if (medianSale) parts.push(`Median Sale ${medianSale}`);
+                  else if (avgSale) parts.push(`Avg Sale ${avgSale}`);
+                  if (medianRent) parts.push(`Median Rent ${medianRent}`);
+                  else if (avgRent) parts.push(`Avg Rent ${avgRent}`);
+                  return parts.length > 0 ? parts.join(' · ') : 'Qualitative analysis only';
+                };
+                const summaryA = formatAdminCitySummary(comp.city_a);
+                const summaryB = formatAdminCitySummary(comp.city_b);
                 const publicHref = `/global-markets/comparisons/${encodeURIComponent(comp.slug)}`;
 
                 return (
@@ -1184,10 +1201,10 @@ export default function AdminGlobalMarketsSection({
 
                     <div className="text-xs font-mono tabular-nums text-[#141413] space-y-0.5">
                       <div>
-                        {comp.city_a.city_name}: {saleLabelA} ({comp.city_a.currency})
+                        {comp.city_a.city_name}: {summaryA} ({comp.city_a.currency})
                       </div>
                       <div>
-                        {comp.city_b.city_name}: {saleLabelB} ({comp.city_b.currency})
+                        {comp.city_b.city_name}: {summaryB} ({comp.city_b.currency})
                       </div>
                     </div>
 
@@ -1434,32 +1451,30 @@ export default function AdminGlobalMarketsSection({
                   {filteredComparisons.map((comp) => {
                     const isoA = (comp.city_a.country_code || '').trim().toLowerCase();
                     const isoB = (comp.city_b.country_code || '').trim().toLowerCase();
-                    const medianA = formatMarketCurrency(
-                      comp.city_a.median_sale_price,
-                      comp.city_a.currency
-                    );
-                    const medianB = formatMarketCurrency(
-                      comp.city_b.median_sale_price,
-                      comp.city_b.currency
-                    );
-                    const avgA = formatMarketCurrency(
-                      comp.city_a.avg_sale_price,
-                      comp.city_a.currency
-                    );
-                    const avgB = formatMarketCurrency(
-                      comp.city_b.avg_sale_price,
-                      comp.city_b.currency
-                    );
-                    const saleSummaryA = medianA ? `Median ${medianA}` : avgA ? `Avg ${avgA}` : 'N/A';
-                    const saleSummaryB = medianB ? `Median ${medianB}` : avgB ? `Avg ${avgB}` : 'N/A';
-                    const trendA = formatMarketTrend(
-                      comp.city_a.property_price_trend_pct,
-                      comp.city_a.property_price_trend_dir
-                    );
-                    const trendB = formatMarketTrend(
-                      comp.city_b.property_price_trend_pct,
-                      comp.city_b.property_price_trend_dir
-                    );
+                    const formatCityIndicators = (city: GlobalMarketComparisonReport['city_a']) => {
+                      const medianSale = formatMarketCurrency(city.median_sale_price, city.currency);
+                      const avgSale = formatMarketCurrency(city.avg_sale_price, city.currency);
+                      const medianRent = formatMarketCurrency(city.median_monthly_rent, city.currency, '/mo');
+                      const avgRent = formatMarketCurrency(city.avg_monthly_rent, city.currency, '/mo');
+                      const saleTrend = formatMarketTrend(
+                        city.property_price_trend_pct,
+                        city.property_price_trend_dir
+                      );
+                      const rentTrend = formatMarketTrend(
+                        city.rental_price_trend_pct,
+                        city.rental_price_trend_dir
+                      );
+                      const segments: string[] = [];
+                      if (medianSale) segments.push(`Median ${medianSale}`);
+                      else if (avgSale) segments.push(`Avg ${avgSale}`);
+                      if (saleTrend) segments.push(`Price ${saleTrend}`);
+                      if (medianRent) segments.push(`Median Rent ${medianRent}`);
+                      else if (avgRent) segments.push(`Avg Rent ${avgRent}`);
+                      if (rentTrend) segments.push(`Rent ${rentTrend}`);
+                      return segments.length > 0 ? segments.join(' · ') : 'N/A';
+                    };
+                    const summaryA = formatCityIndicators(comp.city_a);
+                    const summaryB = formatCityIndicators(comp.city_b);
                     const publicHref = `/global-markets/comparisons/${encodeURIComponent(comp.slug)}`;
 
                     return (
@@ -1513,12 +1528,10 @@ export default function AdminGlobalMarketsSection({
                         <td className="py-3.5 px-4 text-xs font-mono tabular-nums text-[#141413]">
                           <div className="space-y-0.5">
                             <div>
-                              A ({comp.city_a.city_name}): {saleSummaryA}
-                              {trendA ? ` (${trendA})` : ''}
+                              A ({comp.city_a.city_name}): {summaryA}
                             </div>
                             <div>
-                              B ({comp.city_b.city_name}): {saleSummaryB}
-                              {trendB ? ` (${trendB})` : ''}
+                              B ({comp.city_b.city_name}): {summaryB}
                             </div>
                           </div>
                         </td>

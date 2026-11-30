@@ -333,6 +333,10 @@ function normalizeServerComparisonCityRow(
       row?.avg_sale_price !== null && row?.avg_sale_price !== undefined
         ? Number(row.avg_sale_price)
         : null,
+    median_monthly_rent:
+      row?.median_monthly_rent !== null && row?.median_monthly_rent !== undefined
+        ? Number(row.median_monthly_rent)
+        : null,
     avg_monthly_rent:
       row?.avg_monthly_rent !== null && row?.avg_monthly_rent !== undefined
         ? Number(row.avg_monthly_rent)

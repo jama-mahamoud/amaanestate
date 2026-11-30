@@ -1,11 +1,17 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { GlobalMarketComparisonCity, GlobalMarketComparisonReport } from '../../types';
+import {
+  GlobalMarketComparisonCity,
+  GlobalMarketComparisonReport,
+  MarketTrendDirection,
+} from '../../types';
 import {
   formatCompactMarketCurrency,
+  formatMarketCurrency,
   formatMarketGranularityLabel,
   formatMarketTrend,
+  getComparisonMetricScope,
   isValidHttpsUrl,
   resolveMarketTrendDirection,
 } from '../../lib/globalMarkets';
@@ -83,27 +89,19 @@ function CityHalfVisual({
   );
 }
 
-function CityCompactMetricCell({ city }: { city: GlobalMarketComparisonCity }) {
-  const iso = (city.country_code || '').trim().toLowerCase();
-  const hasFlag = /^[a-z]{2}$/.test(iso);
-
-  const medianFormatted = formatCompactMarketCurrency(city.median_sale_price, city.currency);
-  const avgFormatted = formatCompactMarketCurrency(city.avg_sale_price, city.currency);
-  const priceValue = medianFormatted || avgFormatted;
-  const priceLabel = medianFormatted
-    ? 'Median Sale Price'
-    : avgFormatted
-    ? 'Avg. Sale Price'
-    : 'Median Sale Price';
-
-  const trendState = resolveMarketTrendDirection(
-    city.property_price_trend_pct,
-    city.property_price_trend_dir
-  );
-  const trendFormatted = formatMarketTrend(
-    city.property_price_trend_pct,
-    city.property_price_trend_dir
-  );
+function CompactTrendRow({
+  pct,
+  dir,
+  label,
+  unavailableLabel,
+}: {
+  pct?: number | null;
+  dir?: MarketTrendDirection | null;
+  label: string;
+  unavailableLabel: string;
+}) {
+  const trendState = resolveMarketTrendDirection(pct, dir);
+  const trendFormatted = formatMarketTrend(pct, dir);
   const trendColorClass =
     trendState === 'up'
       ? 'text-[#15803D]'
@@ -114,63 +112,195 @@ function CityCompactMetricCell({ city }: { city: GlobalMarketComparisonCity }) {
       : 'text-[#7A7770]';
 
   return (
-    <div className="min-h-[100px] bg-[#FAF8F5] border border-[#E5E0D8] rounded-[5px] px-2.5 py-2 min-w-0 flex flex-col justify-between gap-1.5">
-      <div className="flex items-center gap-1.5 min-w-0">
-        <CountryFlag
-          code={city.country_code}
-          className="w-4 h-3 rounded-[2px] ring-1 ring-black/15 shrink-0"
-          fallbackSize={13}
-          fallbackClassName="text-[#C9A45C] shrink-0"
-        />
-        <span className="text-xs font-semibold text-[#1E3A5F] truncate">
-          {city.city_name}
+    <div className="flex items-center gap-1 min-w-0 pt-0.5 leading-tight">
+      {trendFormatted || trendState === 'flat' ? (
+        <>
+          <span
+            className={`inline-flex items-center gap-1 font-mono font-semibold text-[11px] sm:text-xs tabular-nums shrink-0 ${trendColorClass}`}
+          >
+            <CurvedTrendSparkline pct={pct} dir={dir} size="sm" />
+            <span>{trendFormatted || 'Stable'}</span>
+          </span>
+          <span className="text-[9.5px] sm:text-[10px] text-[#5C5A55] truncate">
+            {label}
+          </span>
+        </>
+      ) : (
+        <span className="text-[10.5px] italic text-[#7A7770] truncate">
+          {unavailableLabel}
         </span>
-      </div>
+      )}
+    </div>
+  );
+}
 
-      <div className="min-w-0 space-y-0.5">
-        {priceValue ? (
-          <div className="font-mono font-bold text-base sm:text-lg tabular-nums text-[#141413] leading-tight truncate">
-            {priceValue}
-          </div>
-        ) : (
-          <div className="text-[11px] italic text-[#7A7770] leading-tight truncate">
-            Data unavailable
-          </div>
-        )}
-        <div className="text-[10px] font-medium text-[#5C5A55] leading-tight truncate">
-          {priceLabel}
+function CityCompactMetricCell({
+  city,
+  showSale,
+  showRent,
+  hasAnyMedianSalePrice,
+  hasAnyMedianMonthlyRent,
+}: {
+  city: GlobalMarketComparisonCity;
+  showSale: boolean;
+  showRent: boolean;
+  hasAnyMedianSalePrice: boolean;
+  hasAnyMedianMonthlyRent: boolean;
+}) {
+  const isMixed = showSale && showRent;
+
+  const medianSaleFormatted = formatCompactMarketCurrency(city.median_sale_price, city.currency);
+  const avgSaleFormatted = formatCompactMarketCurrency(city.avg_sale_price, city.currency);
+  const saleValue = medianSaleFormatted || avgSaleFormatted;
+  const saleLabel = medianSaleFormatted
+    ? 'Median Sale Price'
+    : avgSaleFormatted
+    ? 'Avg. Sale Price'
+    : hasAnyMedianSalePrice
+    ? 'Median Sale Price'
+    : 'Avg. Sale Price';
+
+  const medianRentFormatted = formatMarketCurrency(
+    city.median_monthly_rent,
+    city.currency,
+    '/mo'
+  );
+  const avgRentFormatted = formatMarketCurrency(
+    city.avg_monthly_rent,
+    city.currency,
+    '/mo'
+  );
+  const rentValue = medianRentFormatted || avgRentFormatted;
+  const rentLabel = medianRentFormatted
+    ? 'Median Monthly Rent'
+    : avgRentFormatted
+    ? 'Avg. Monthly Rent'
+    : hasAnyMedianMonthlyRent
+    ? 'Median Monthly Rent'
+    : 'Monthly Rent';
+
+  const cleanPeriod = (city.data_period || '').trim();
+  const cleanCurrency = (city.currency || '').trim().toUpperCase();
+
+  return (
+    <div className="min-h-[100px] bg-[#FAF8F5] border border-[#E5E0D8] rounded-[5px] px-2.5 py-2 min-w-0 flex flex-col justify-between gap-1.5">
+      <div className="flex items-center justify-between gap-1.5 min-w-0">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <CountryFlag
+            code={city.country_code}
+            className="w-4 h-3 rounded-[2px] ring-1 ring-black/15 shrink-0"
+            fallbackSize={13}
+            fallbackClassName="text-[#C9A45C] shrink-0"
+          />
+          <span className="text-xs font-semibold text-[#1E3A5F] truncate">
+            {city.city_name}
+          </span>
         </div>
-      </div>
-
-      <div className="flex items-center gap-1 min-w-0 pt-0.5 leading-tight">
-        {trendFormatted || trendState === 'flat' ? (
-          <>
-            <span
-              className={`inline-flex items-center gap-1 font-mono font-semibold text-[11px] sm:text-xs tabular-nums shrink-0 ${trendColorClass}`}
-            >
-              <CurvedTrendSparkline
-                pct={city.property_price_trend_pct}
-                dir={city.property_price_trend_dir}
-                size="sm"
-              />
-              <span>{trendFormatted || 'Stable'}</span>
-            </span>
-            <span className="text-[9.5px] sm:text-[10px] text-[#5C5A55] truncate">
-              Price Trend
-            </span>
-          </>
-        ) : (
-          <span className="text-[10.5px] italic text-[#7A7770] truncate">
-            Price Trend unavailable
+        {cleanCurrency && (
+          <span className="text-[9.5px] font-mono font-semibold text-[#5C5A55] shrink-0">
+            {cleanCurrency}
           </span>
         )}
       </div>
+
+      <div className="space-y-2 min-w-0">
+        {showSale && (
+          <div className="min-w-0 space-y-0.5">
+            {isMixed && (
+              <div className="text-[9px] uppercase tracking-wider font-semibold text-[#8C4A27] leading-none">
+                Sale Market
+              </div>
+            )}
+            {saleValue ? (
+              <div
+                className={`font-mono font-bold tabular-nums text-[#141413] leading-tight truncate ${
+                  isMixed ? 'text-sm sm:text-[15px]' : 'text-base sm:text-lg'
+                }`}
+              >
+                {saleValue}
+              </div>
+            ) : (
+              <div className="text-[11px] italic text-[#7A7770] leading-tight truncate">
+                Data unavailable
+              </div>
+            )}
+            <div className="text-[10px] font-medium text-[#5C5A55] leading-tight truncate">
+              {saleLabel}
+            </div>
+            {medianSaleFormatted && avgSaleFormatted && (
+              <div className="text-[9.5px] font-mono tabular-nums text-[#5C5A55] leading-tight truncate">
+                Avg: {avgSaleFormatted}
+              </div>
+            )}
+            <CompactTrendRow
+              pct={city.property_price_trend_pct}
+              dir={city.property_price_trend_dir}
+              label="Property Price Trend"
+              unavailableLabel="Price Trend unavailable"
+            />
+          </div>
+        )}
+
+        {showRent && (
+          <div
+            className={`min-w-0 space-y-0.5 ${
+              isMixed ? 'pt-1.5 border-t border-[#E5E0D8]/90' : ''
+            }`}
+          >
+            {isMixed && (
+              <div className="text-[9px] uppercase tracking-wider font-semibold text-[#1E3A5F] leading-none">
+                Rental Market
+              </div>
+            )}
+            {rentValue ? (
+              <div
+                className={`font-mono font-bold tabular-nums text-[#141413] leading-tight truncate ${
+                  isMixed ? 'text-sm sm:text-[15px]' : 'text-base sm:text-lg'
+                }`}
+              >
+                {rentValue}
+              </div>
+            ) : (
+              <div className="text-[11px] italic text-[#7A7770] leading-tight truncate">
+                Data unavailable
+              </div>
+            )}
+            <div className="text-[10px] font-medium text-[#5C5A55] leading-tight truncate">
+              {rentLabel}
+            </div>
+            {medianRentFormatted && avgRentFormatted && (
+              <div className="text-[9.5px] font-mono tabular-nums text-[#5C5A55] leading-tight truncate">
+                Avg: {avgRentFormatted}
+              </div>
+            )}
+            <CompactTrendRow
+              pct={city.rental_price_trend_pct}
+              dir={city.rental_price_trend_dir}
+              label="Rental Price Trend"
+              unavailableLabel="Rental Trend unavailable"
+            />
+          </div>
+        )}
+
+        {!showSale && !showRent && (
+          <div className="text-[11px] text-[#5C5A55] leading-snug">
+            Qualitative market research comparison
+          </div>
+        )}
+      </div>
+
+      {cleanPeriod && (
+        <div className="pt-1 border-t border-[#ECE7DD] text-[9.5px] font-mono tabular-nums text-[#5C5A55] truncate">
+          Period: {cleanPeriod}
+        </div>
+      )}
     </div>
   );
 }
 
 export default function ComparisonMarketCard({ comparison }: ComparisonMarketCardProps) {
   const { city_a, city_b } = comparison;
+  const scope = getComparisonMetricScope(comparison);
   const href = `/global-markets/comparisons/${encodeURIComponent(comparison.slug)}`;
   const warmComparison = () => prefetchRoute(href);
 
@@ -211,9 +341,21 @@ export default function ComparisonMarketCard({ comparison }: ComparisonMarketCar
 
       {/* Compact Two-City Summary Grid + Footer CTA */}
       <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between gap-2.5 min-w-0">
-        <div className="grid grid-cols-2 gap-2 min-w-0">
-          <CityCompactMetricCell city={city_a} />
-          <CityCompactMetricCell city={city_b} />
+        <div className="grid grid-cols-2 gap-2 min-w-0 items-stretch">
+          <CityCompactMetricCell
+            city={city_a}
+            showSale={scope.hasAnySaleData}
+            showRent={scope.hasAnyRentalData}
+            hasAnyMedianSalePrice={scope.hasAnyMedianSalePrice}
+            hasAnyMedianMonthlyRent={scope.hasAnyMedianMonthlyRent}
+          />
+          <CityCompactMetricCell
+            city={city_b}
+            showSale={scope.hasAnySaleData}
+            showRent={scope.hasAnyRentalData}
+            hasAnyMedianSalePrice={scope.hasAnyMedianSalePrice}
+            hasAnyMedianMonthlyRent={scope.hasAnyMedianMonthlyRent}
+          />
         </div>
 
         <div className="pt-2 border-t border-[#F0ECE1] min-h-[38px] flex items-center justify-between gap-2 min-w-0">

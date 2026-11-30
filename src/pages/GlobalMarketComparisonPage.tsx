@@ -16,6 +16,7 @@ import {
   formatMarketDateLabel,
   formatMarketGranularityLabel,
   formatMarketInteger,
+  getComparisonMetricScope,
   resolveComparisonCanonicalUrl,
   resolveComparisonSocialImageMetadata,
 } from '../lib/globalMarkets';
@@ -90,16 +91,31 @@ function CityPanel({
   city,
   slotLabel,
   comparisonTitle,
+  showSale,
+  showRent,
+  showHomesSold,
+  showDaysOnMarket,
+  hasAnyMedianSalePrice,
+  hasAnyMedianMonthlyRent,
 }: {
   city: GlobalMarketComparisonCity;
   slotLabel: 'City A' | 'City B';
   comparisonTitle: string;
+  showSale: boolean;
+  showRent: boolean;
+  showHomesSold: boolean;
+  showDaysOnMarket: boolean;
+  hasAnyMedianSalePrice: boolean;
+  hasAnyMedianMonthlyRent: boolean;
 }) {
-  const iso = (city.country_code || '').trim().toLowerCase();
-  const hasFlag = /^[a-z]{2}$/.test(iso);
   const medianSaleFormatted = formatMarketCurrency(city.median_sale_price, city.currency);
   const avgSaleFormatted = formatMarketCurrency(city.avg_sale_price, city.currency);
-  const rentFormatted = formatMarketCurrency(city.avg_monthly_rent, city.currency, '/mo');
+  const medianRentFormatted = formatMarketCurrency(
+    city.median_monthly_rent,
+    city.currency,
+    '/mo'
+  );
+  const avgRentFormatted = formatMarketCurrency(city.avg_monthly_rent, city.currency, '/mo');
   const homesSoldFormatted = formatMarketInteger(city.homes_sold, 'home', 'homes');
   const daysOnMarketFormatted = formatDaysOnMarket(city.days_on_market);
 
@@ -107,8 +123,19 @@ function CityPanel({
     ? 'Median Sale Price'
     : avgSaleFormatted
     ? 'Avg. Sale Price'
-    : 'Median Sale Price';
+    : hasAnyMedianSalePrice
+    ? 'Median Sale Price'
+    : 'Avg. Sale Price';
   const primarySaleValue = medianSaleFormatted || avgSaleFormatted;
+
+  const primaryRentLabel = medianRentFormatted
+    ? 'Median Monthly Rent'
+    : avgRentFormatted
+    ? 'Avg. Monthly Rent'
+    : hasAnyMedianMonthlyRent
+    ? 'Median Monthly Rent'
+    : 'Avg. Monthly Rent';
+  const primaryRentValue = medianRentFormatted || avgRentFormatted;
 
   return (
     <article className="bg-white border border-[#E5E0D8] rounded-md overflow-hidden flex flex-col h-full min-w-0">
@@ -146,84 +173,103 @@ function CityPanel({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#F0ECE1]">
-            <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
-              <span className="block text-[11px] uppercase tracking-wider font-semibold text-[#5C5A55]">
-                {primarySaleLabel}
-              </span>
-              {primarySaleValue ? (
-                <span className="mt-1 block font-mono text-base sm:text-lg font-semibold tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
-                  {primarySaleValue}
-                </span>
-              ) : (
-                <span className="mt-1 block text-xs text-[#7A7770] italic">Data unavailable</span>
+          {(showSale || showRent || showHomesSold || showDaysOnMarket) && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#F0ECE1]">
+              {showSale && (
+                <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
+                  <span className="block text-[11px] uppercase tracking-wider font-semibold text-[#5C5A55]">
+                    {primarySaleLabel}
+                  </span>
+                  {primarySaleValue ? (
+                    <span className="mt-1 block font-mono text-base sm:text-lg font-semibold tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
+                      {primarySaleValue}
+                    </span>
+                  ) : (
+                    <span className="mt-1 block text-xs text-[#7A7770] italic">Data unavailable</span>
+                  )}
+                  {medianSaleFormatted && avgSaleFormatted && (
+                    <span className="mt-1 block text-[11px] font-mono tabular-nums text-[#5C5A55]">
+                      Avg: {avgSaleFormatted}
+                    </span>
+                  )}
+                </div>
               )}
-              {medianSaleFormatted && avgSaleFormatted && (
-                <span className="mt-1 block text-[11px] font-mono tabular-nums text-[#5C5A55]">
-                  Avg: {avgSaleFormatted}
-                </span>
+
+              {showRent && (
+                <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
+                  <span className="block text-[11px] uppercase tracking-wider font-semibold text-[#5C5A55]">
+                    {primaryRentLabel}
+                  </span>
+                  {primaryRentValue ? (
+                    <span className="mt-1 block font-mono text-base sm:text-lg font-semibold tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
+                      {primaryRentValue}
+                    </span>
+                  ) : (
+                    <span className="mt-1 block text-xs text-[#7A7770] italic">Data unavailable</span>
+                  )}
+                  {medianRentFormatted && avgRentFormatted && (
+                    <span className="mt-1 block text-[11px] font-mono tabular-nums text-[#5C5A55]">
+                      Avg: {avgRentFormatted}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {showSale && (
+                <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
+                  <MarketTrendIndicator
+                    pct={city.property_price_trend_pct}
+                    dir={city.property_price_trend_dir}
+                    label="Price Trend"
+                    emptyLabel="Data unavailable"
+                    variant="card"
+                  />
+                </div>
+              )}
+
+              {showRent && (
+                <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
+                  <MarketTrendIndicator
+                    pct={city.rental_price_trend_pct}
+                    dir={city.rental_price_trend_dir}
+                    label="Rental Trend"
+                    emptyLabel="Data unavailable"
+                    variant="card"
+                  />
+                </div>
+              )}
+
+              {showHomesSold && (
+                <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
+                  <span className="block text-[11px] uppercase tracking-wider font-semibold text-[#5C5A55]">
+                    Homes Sold
+                  </span>
+                  {homesSoldFormatted ? (
+                    <span className="mt-1 block font-mono text-base font-semibold tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
+                      {homesSoldFormatted}
+                    </span>
+                  ) : (
+                    <span className="mt-1 block text-xs text-[#7A7770] italic">Data unavailable</span>
+                  )}
+                </div>
+              )}
+
+              {showDaysOnMarket && (
+                <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
+                  <span className="block text-[11px] uppercase tracking-wider font-semibold text-[#5C5A55]">
+                    Days on Market
+                  </span>
+                  {daysOnMarketFormatted ? (
+                    <span className="mt-1 block font-mono text-base font-semibold tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
+                      {daysOnMarketFormatted}
+                    </span>
+                  ) : (
+                    <span className="mt-1 block text-xs text-[#7A7770] italic">Data unavailable</span>
+                  )}
+                </div>
               )}
             </div>
-
-            <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
-              <span className="block text-[11px] uppercase tracking-wider font-semibold text-[#5C5A55]">
-                Avg. Monthly Rent
-              </span>
-              {rentFormatted ? (
-                <span className="mt-1 block font-mono text-base sm:text-lg font-semibold tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
-                  {rentFormatted}
-                </span>
-              ) : (
-                <span className="mt-1 block text-xs text-[#7A7770] italic">Data unavailable</span>
-              )}
-            </div>
-
-            <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
-              <MarketTrendIndicator
-                pct={city.property_price_trend_pct}
-                dir={city.property_price_trend_dir}
-                label="Price Trend"
-                emptyLabel="Data unavailable"
-                variant="card"
-              />
-            </div>
-
-            <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
-              <MarketTrendIndicator
-                pct={city.rental_price_trend_pct}
-                dir={city.rental_price_trend_dir}
-                label="Rental Trend"
-                emptyLabel="Data unavailable"
-                variant="card"
-              />
-            </div>
-
-            <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
-              <span className="block text-[11px] uppercase tracking-wider font-semibold text-[#5C5A55]">
-                Homes Sold
-              </span>
-              {homesSoldFormatted ? (
-                <span className="mt-1 block font-mono text-base font-semibold tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
-                  {homesSoldFormatted}
-                </span>
-              ) : (
-                <span className="mt-1 block text-xs text-[#7A7770] italic">Data unavailable</span>
-              )}
-            </div>
-
-            <div className="bg-[#FAF8F5] border border-[#E5E0D8] rounded p-3 min-w-0">
-              <span className="block text-[11px] uppercase tracking-wider font-semibold text-[#5C5A55]">
-                Days on Market
-              </span>
-              {daysOnMarketFormatted ? (
-                <span className="mt-1 block font-mono text-base font-semibold tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
-                  {daysOnMarketFormatted}
-                </span>
-              ) : (
-                <span className="mt-1 block text-xs text-[#7A7770] italic">Data unavailable</span>
-              )}
-            </div>
-          </div>
+          )}
         </div>
 
         <div className="pt-3 border-t border-[#F0ECE1] text-xs text-[#5C5A55] space-y-1">
@@ -362,6 +408,7 @@ export default function GlobalMarketComparisonPage() {
   }
 
   const { city_a: cityA, city_b: cityB } = comparison;
+  const scope = getComparisonMetricScope(comparison);
   const granularityLabel = formatMarketGranularityLabel(comparison.reporting_granularity);
   const verifiedDateLabel = formatMarketDateLabel(comparison.last_verified_at);
   const currenciesDiffer =
@@ -372,6 +419,8 @@ export default function GlobalMarketComparisonPage() {
   const cityASale = formatMarketCurrency(cityA.avg_sale_price, cityA.currency);
   const cityBSale = formatMarketCurrency(cityB.avg_sale_price, cityB.currency);
   const hasAnyAvgSalePrice = Boolean(cityASale || cityBSale);
+  const cityAMedianRent = formatMarketCurrency(cityA.median_monthly_rent, cityA.currency, '/mo');
+  const cityBMedianRent = formatMarketCurrency(cityB.median_monthly_rent, cityB.currency, '/mo');
   const cityARent = formatMarketCurrency(cityA.avg_monthly_rent, cityA.currency, '/mo');
   const cityBRent = formatMarketCurrency(cityB.avg_monthly_rent, cityB.currency, '/mo');
   const cityAHomesSold = formatMarketInteger(cityA.homes_sold, 'home', 'homes');
@@ -443,8 +492,28 @@ export default function GlobalMarketComparisonPage() {
       {/* Equal-Width City Panels (Stacked on Mobile, Side-by-Side on Desktop) */}
       <section aria-label="City Market Snapshots" className="space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-          <CityPanel city={cityA} slotLabel="City A" comparisonTitle={comparison.title} />
-          <CityPanel city={cityB} slotLabel="City B" comparisonTitle={comparison.title} />
+          <CityPanel
+            city={cityA}
+            slotLabel="City A"
+            comparisonTitle={comparison.title}
+            showSale={scope.hasAnySaleData}
+            showRent={scope.hasAnyRentalData}
+            showHomesSold={scope.hasAnyHomesSold}
+            showDaysOnMarket={scope.hasAnyDaysOnMarket}
+            hasAnyMedianSalePrice={scope.hasAnyMedianSalePrice}
+            hasAnyMedianMonthlyRent={scope.hasAnyMedianMonthlyRent}
+          />
+          <CityPanel
+            city={cityB}
+            slotLabel="City B"
+            comparisonTitle={comparison.title}
+            showSale={scope.hasAnySaleData}
+            showRent={scope.hasAnyRentalData}
+            showHomesSold={scope.hasAnyHomesSold}
+            showDaysOnMarket={scope.hasAnyDaysOnMarket}
+            hasAnyMedianSalePrice={scope.hasAnyMedianSalePrice}
+            hasAnyMedianMonthlyRent={scope.hasAnyMedianMonthlyRent}
+          />
         </div>
       </section>
 
@@ -498,25 +567,27 @@ export default function GlobalMarketComparisonPage() {
                     {cityB.currency}
                   </td>
                 </tr>
-                <tr>
-                  <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
-                    Median Sale Price
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
-                    {cityAMedianSale || (
-                      <span className="font-sans font-normal italic text-[#7A7770]">
-                        Data unavailable
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
-                    {cityBMedianSale || (
-                      <span className="font-sans font-normal italic text-[#7A7770]">
-                        Data unavailable
-                      </span>
-                    )}
-                  </td>
-                </tr>
+                {scope.hasAnyMedianSalePrice && (
+                  <tr>
+                    <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
+                      Median Sale Price
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
+                      {cityAMedianSale || (
+                        <span className="font-sans font-normal italic text-[#7A7770]">
+                          Data unavailable
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
+                      {cityBMedianSale || (
+                        <span className="font-sans font-normal italic text-[#7A7770]">
+                          Data unavailable
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                )}
                 {hasAnyAvgSalePrice && (
                   <tr>
                     <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
@@ -538,109 +609,140 @@ export default function GlobalMarketComparisonPage() {
                     </td>
                   </tr>
                 )}
-                <tr>
-                  <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
-                    Average Monthly Rent
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
-                    {cityARent || (
-                      <span className="font-sans font-normal italic text-[#7A7770]">
-                        Data unavailable
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
-                    {cityBRent || (
-                      <span className="font-sans font-normal italic text-[#7A7770]">
-                        Data unavailable
-                      </span>
-                    )}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
-                    Property Price Trend
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5">
-                    <MarketTrendIndicator
-                      pct={cityA.property_price_trend_pct}
-                      dir={cityA.property_price_trend_dir}
-                      label=""
-                      emptyLabel="Data unavailable"
-                      variant="summary"
-                    />
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5">
-                    <MarketTrendIndicator
-                      pct={cityB.property_price_trend_pct}
-                      dir={cityB.property_price_trend_dir}
-                      label=""
-                      emptyLabel="Data unavailable"
-                      variant="summary"
-                    />
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
-                    Rental Price Trend
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5">
-                    <MarketTrendIndicator
-                      pct={cityA.rental_price_trend_pct}
-                      dir={cityA.rental_price_trend_dir}
-                      label=""
-                      emptyLabel="Data unavailable"
-                      variant="summary"
-                    />
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5">
-                    <MarketTrendIndicator
-                      pct={cityB.rental_price_trend_pct}
-                      dir={cityB.rental_price_trend_dir}
-                      label=""
-                      emptyLabel="Data unavailable"
-                      variant="summary"
-                    />
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
-                    Homes Sold
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
-                    {cityAHomesSold || (
-                      <span className="font-sans font-normal italic text-[#7A7770]">
-                        Data unavailable
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
-                    {cityBHomesSold || (
-                      <span className="font-sans font-normal italic text-[#7A7770]">
-                        Data unavailable
-                      </span>
-                    )}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
-                    Days on Market
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
-                    {cityADom || (
-                      <span className="font-sans font-normal italic text-[#7A7770]">
-                        Data unavailable
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
-                    {cityBDom || (
-                      <span className="font-sans font-normal italic text-[#7A7770]">
-                        Data unavailable
-                      </span>
-                    )}
-                  </td>
-                </tr>
+                {scope.hasAnySaleTrend && (
+                  <tr>
+                    <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
+                      Property Price Trend
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5">
+                      <MarketTrendIndicator
+                        pct={cityA.property_price_trend_pct}
+                        dir={cityA.property_price_trend_dir}
+                        label=""
+                        emptyLabel="Data unavailable"
+                        variant="summary"
+                      />
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5">
+                      <MarketTrendIndicator
+                        pct={cityB.property_price_trend_pct}
+                        dir={cityB.property_price_trend_dir}
+                        label=""
+                        emptyLabel="Data unavailable"
+                        variant="summary"
+                      />
+                    </td>
+                  </tr>
+                )}
+                {scope.hasAnyMedianMonthlyRent && (
+                  <tr>
+                    <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
+                      Median Monthly Rent
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
+                      {cityAMedianRent || (
+                        <span className="font-sans font-normal italic text-[#7A7770]">
+                          Data unavailable
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
+                      {cityBMedianRent || (
+                        <span className="font-sans font-normal italic text-[#7A7770]">
+                          Data unavailable
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                )}
+                {scope.hasAnyAvgMonthlyRent && (
+                  <tr>
+                    <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
+                      Average Monthly Rent
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
+                      {cityARent || (
+                        <span className="font-sans font-normal italic text-[#7A7770]">
+                          Data unavailable
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
+                      {cityBRent || (
+                        <span className="font-sans font-normal italic text-[#7A7770]">
+                          Data unavailable
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                )}
+                {scope.hasAnyRentalTrend && (
+                  <tr>
+                    <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
+                      Rental Price Trend
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5">
+                      <MarketTrendIndicator
+                        pct={cityA.rental_price_trend_pct}
+                        dir={cityA.rental_price_trend_dir}
+                        label=""
+                        emptyLabel="Data unavailable"
+                        variant="summary"
+                      />
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5">
+                      <MarketTrendIndicator
+                        pct={cityB.rental_price_trend_pct}
+                        dir={cityB.rental_price_trend_dir}
+                        label=""
+                        emptyLabel="Data unavailable"
+                        variant="summary"
+                      />
+                    </td>
+                  </tr>
+                )}
+                {scope.hasAnyHomesSold && (
+                  <tr>
+                    <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
+                      Homes Sold
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
+                      {cityAHomesSold || (
+                        <span className="font-sans font-normal italic text-[#7A7770]">
+                          Data unavailable
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
+                      {cityBHomesSold || (
+                        <span className="font-sans font-normal italic text-[#7A7770]">
+                          Data unavailable
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                )}
+                {scope.hasAnyDaysOnMarket && (
+                  <tr>
+                    <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
+                      Days on Market
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
+                      {cityADom || (
+                        <span className="font-sans font-normal italic text-[#7A7770]">
+                          Data unavailable
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 sm:px-5 font-mono tabular-nums font-semibold text-[#141413]">
+                      {cityBDom || (
+                        <span className="font-sans font-normal italic text-[#7A7770]">
+                          Data unavailable
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                )}
                 <tr>
                   <td className="py-3.5 px-4 sm:px-5 font-medium text-[#4A4843]">
                     City Data Period

@@ -1008,6 +1008,7 @@ export interface SaveComparisonCityInput {
   image_alt?: string | null;
   median_sale_price?: number | string | null;
   avg_sale_price?: number | string | null;
+  median_monthly_rent?: number | string | null;
   avg_monthly_rent?: number | string | null;
   currency: string;
   property_price_trend_pct?: number | string | null;
@@ -1054,6 +1055,7 @@ function emptyComparisonCity(slot: ComparisonCitySlot): GlobalMarketComparisonCi
     image_alt: null,
     median_sale_price: null,
     avg_sale_price: null,
+    median_monthly_rent: null,
     avg_monthly_rent: null,
     currency: 'USD',
     property_price_trend_pct: null,
@@ -1095,6 +1097,7 @@ export function normalizeComparisonCityRow(
     image_alt: row.image_alt ? String(row.image_alt).trim() : null,
     median_sale_price: normalizeNullableNumber(row.median_sale_price),
     avg_sale_price: normalizeNullableNumber(row.avg_sale_price),
+    median_monthly_rent: normalizeNullableNumber(row.median_monthly_rent),
     avg_monthly_rent: normalizeNullableNumber(row.avg_monthly_rent),
     currency: String(row.currency || 'USD').trim().toUpperCase(),
     property_price_trend_pct: normalizeNullableNumber(row.property_price_trend_pct),
@@ -1415,6 +1418,7 @@ function prepareComparisonCityPayload(
 
   const medianSale = normalizeNullableNumber(city.median_sale_price);
   const avgSale = normalizeNullableNumber(city.avg_sale_price);
+  const medianRent = normalizeNullableNumber(city.median_monthly_rent);
   const avgRent = normalizeNullableNumber(city.avg_monthly_rent);
   const propPct = normalizeNullableNumber(city.property_price_trend_pct);
   const rentPct = normalizeNullableNumber(city.rental_price_trend_pct);
@@ -1426,6 +1430,9 @@ function prepareComparisonCityPayload(
   }
   if (avgSale !== null && avgSale < 0) {
     return { ok: false, error: `${slotLabel}: Average property sale price cannot be negative.` };
+  }
+  if (medianRent !== null && medianRent < 0) {
+    return { ok: false, error: `${slotLabel}: Median monthly rent cannot be negative.` };
   }
   if (avgRent !== null && avgRent < 0) {
     return { ok: false, error: `${slotLabel}: Average monthly rent cannot be negative.` };
@@ -1463,6 +1470,7 @@ function prepareComparisonCityPayload(
       image_alt: (city.image_alt || '').trim() || null,
       median_sale_price: medianSale,
       avg_sale_price: avgSale,
+      median_monthly_rent: medianRent,
       avg_monthly_rent: avgRent,
       currency,
       property_price_trend_pct: propPct,
@@ -1689,11 +1697,33 @@ export async function saveGlobalMarketComparison(
   if (citiesError) {
     const errCode = String(citiesError.code || '');
     const errMsg = `${citiesError.message || ''} ${citiesError.details || ''} ${citiesError.hint || ''}`;
+    const isMissingMedianRentCol =
+      (errCode === 'PGRST204' || errCode === '42703') &&
+      /median_monthly_rent/i.test(errMsg);
     const isMissingNewMetricCol =
       (errCode === 'PGRST204' || errCode === '42703') &&
       /(median_sale_price|homes_sold|days_on_market)/i.test(errMsg);
 
-    if (isMissingNewMetricCol) {
+    if (isMissingMedianRentCol) {
+      const hasMedianRentValues = cityRows.some((r) => r.median_monthly_rent !== null);
+      if (hasMedianRentValues) {
+        if (isNew && savedParent?.id) {
+          await supabase.from('global_market_comparisons').delete().eq('id', savedParent.id);
+        }
+        return {
+          success: false,
+          error:
+            'Database column "median_monthly_rent" is missing. Run supabase/migrations/20261130000000_add_comparison_city_median_rent.sql in Supabase SQL Editor first.',
+        };
+      }
+      const rowsWithoutMedianRent = cityRows.map(
+        ({ median_monthly_rent: _mr, ...rest }) => rest
+      );
+      ({ data: savedCities, error: citiesError } = await supabase
+        .from('global_market_comparison_cities')
+        .upsert(rowsWithoutMedianRent, { onConflict: 'comparison_id,city_slot' })
+        .select('*'));
+    } else if (isMissingNewMetricCol) {
       const hasNewMetricValues = cityRows.some(
         (r) =>
           r.median_sale_price !== null ||
@@ -1711,7 +1741,13 @@ export async function saveGlobalMarketComparison(
         };
       }
       const legacyCityRows = cityRows.map(
-        ({ median_sale_price: _m, homes_sold: _h, days_on_market: _d, ...rest }) => rest
+        ({
+          median_sale_price: _m,
+          median_monthly_rent: _mr,
+          homes_sold: _h,
+          days_on_market: _d,
+          ...rest
+        }) => rest
       );
       ({ data: savedCities, error: citiesError } = await supabase
         .from('global_market_comparison_cities')

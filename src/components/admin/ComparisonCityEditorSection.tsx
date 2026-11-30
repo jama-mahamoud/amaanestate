@@ -300,6 +300,31 @@ export default function ComparisonCityEditorSection({
 
           <div>
             <label
+              htmlFor={`${idPrefix}-median-monthly-rent`}
+              className="block text-xs font-semibold text-[#4A4843] mb-1"
+            >
+              Median Monthly Rent
+            </label>
+            <input
+              id={`${idPrefix}-median-monthly-rent`}
+              type="number"
+              min={0}
+              step="any"
+              value={city.median_monthly_rent ?? ''}
+              onChange={(e) => {
+                const val = e.target.value;
+                onChange((prev) => ({
+                  ...prev,
+                  median_monthly_rent: val === '' ? null : val,
+                }));
+              }}
+              placeholder="Optional numeric value"
+              className="w-full h-10 px-3 bg-white border border-[#D6CEBE] rounded text-sm font-mono"
+            />
+          </div>
+
+          <div>
+            <label
               htmlFor={`${idPrefix}-monthly-rent`}
               className="block text-xs font-semibold text-[#4A4843] mb-1"
             >
