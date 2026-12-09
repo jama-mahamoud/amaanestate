@@ -1,3 +1,5 @@
+import { classifyContentLanguage } from './languagePolicy';
+
 export const CANONICAL_SITE_ORIGIN = 'https://www.amaanestate.com';
 
 export const DEFAULT_SEO_TITLE =
@@ -81,74 +83,14 @@ export function truncateAtWordBoundary(
   return `${trimmed || candidate.trim()}…`;
 }
 
-const SOMALI_INDICATOR_WORDS = new Set([
-  'iyo',
-  'ee',
-  'oo',
-  'waa',
-  'lagu',
-  'waxaa',
-  'sidoo',
-  'balse',
-  'guryaha',
-  'deegaanka',
-  'kiraynta',
-  'kirada',
-  'iibka',
-  'soomaaliya',
-  'soomaalida',
-  'muqdisho',
-  'hargeysa',
-  'dhismaha',
-  'dhaqaalaha',
-  'maalgelinta',
-  'maalgalinta',
-  'nidaamka',
-  'faa',
-  'khasaare',
-  'qaabka',
-  'magaalada',
-  'bulshada',
-]);
-
 export function detectContentLanguage(params: {
   title?: string | null;
   excerpt?: string | null;
   content?: string | null;
   alternateLanguage?: string | null;
   explicitLang?: string | null;
-}): 'en' | 'so' {
-  const explicit = (params.explicitLang || '').trim().toLowerCase();
-  if (explicit === 'so' || explicit === 'en') {
-    return explicit;
-  }
-
-  const altLang = (params.alternateLanguage || '').trim().toLowerCase();
-  if (altLang === 'en') {
-    return 'so';
-  }
-
-  const sample = stripHtmlForSeo(
-    `${params.title || ''} ${params.excerpt || ''} ${(params.content || '').slice(0, 1400)}`
-  ).toLowerCase();
-
-  if (!sample) return 'en';
-
-  const tokens = sample.split(/[^a-z']+/).filter(Boolean);
-  let totalHits = 0;
-  const distinctHits = new Set<string>();
-
-  for (const token of tokens) {
-    if (SOMALI_INDICATOR_WORDS.has(token)) {
-      totalHits += 1;
-      distinctHits.add(token);
-      if (distinctHits.size >= 3 || totalHits >= 5) {
-        return 'so';
-      }
-    }
-  }
-
-  return 'en';
+}): string {
+  return classifyContentLanguage(params);
 }
 
 export function buildHomeStructuredData(origin: string = CANONICAL_SITE_ORIGIN) {
@@ -171,7 +113,6 @@ export function buildHomeStructuredData(origin: string = CANONICAL_SITE_ORIGIN) 
           height: 941,
         },
         sameAs: [
-          'https://x.com/amaanestate',
           'https://linkedin.com/company/amaanestate',
           'https://instagram.com/amaanestate',
           'https://youtube.com/@amaanestate',

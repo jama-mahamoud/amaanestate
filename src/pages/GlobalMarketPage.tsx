@@ -237,6 +237,7 @@ export default function GlobalMarketPage() {
     url: pageUrl,
     noIndex: notFound,
     omitCanonical: notFound,
+    adSenseReady: !loading,
     structuredData:
       countrySummary && !notFound && (isReportView ? Boolean(activeReport) : true)
         ? [

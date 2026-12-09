@@ -353,6 +353,7 @@ export default function GlobalMarketComparisonPage() {
     modifiedTime: comparison?.updated_at || comparison?.last_verified_at || undefined,
     noIndex: notFound,
     omitCanonical: notFound,
+    adSenseReady: !loading,
     structuredData: comparison
       ? [
           {

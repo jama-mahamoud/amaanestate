@@ -534,6 +534,11 @@ export default function Layout({ children }: LayoutProps) {
                     Newsletter
                   </Link>
                 </li>
+                <li>
+                  <a href="mailto:info@amaanestate.com" className="inline-flex items-center min-h-[36px] sm:min-h-0 py-0.5 hover:text-[#141413] transition-colors">
+                    info@amaanestate.com
+                  </a>
+                </li>
               </ul>
             </div>
 

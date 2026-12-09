@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { getCachedSiteSettingsSnapshot, getSiteSettings } from '../../services/editorialService';
+import { evaluateAdSensePageEligibility } from '../../lib/languagePolicy';
 import { SiteSettings } from '../../types';
 
 interface AdPlacementProps {
@@ -8,6 +10,7 @@ interface AdPlacementProps {
 }
 
 export default function AdPlacement({ slotName, format = 'leaderboard' }: AdPlacementProps) {
+  const location = useLocation();
   const [settings, setSettings] = useState<SiteSettings | null>(() => getCachedSiteSettingsSnapshot());
   const [loaded, setLoaded] = useState<boolean>(() => Boolean(getCachedSiteSettingsSnapshot()));
 
@@ -28,7 +31,29 @@ export default function AdPlacement({ slotName, format = 'leaderboard' }: AdPlac
     };
   }, []);
 
-  if (loaded && (!settings?.adsense_enabled || !settings?.adsense_client_id)) {
+  const hasValidNumericSlot = /^\d{6,20}$/.test((slotName || '').trim());
+  const runtimePolicy =
+    typeof window !== 'undefined' ? window.__amaanAdSensePolicy : undefined;
+  const docLang =
+    typeof document !== 'undefined' ? document.documentElement.lang || 'und' : 'und';
+  const effectiveLang =
+    runtimePolicy && runtimePolicy.pathname === location.pathname
+      ? runtimePolicy.lang
+      : docLang;
+  const eligibility = evaluateAdSensePageEligibility({
+    pathname: location.pathname,
+    lang: effectiveLang,
+    adsenseEnabled: settings?.adsense_enabled,
+  });
+
+  if (
+    !hasValidNumericSlot ||
+    !loaded ||
+    !settings?.adsense_enabled ||
+    !settings?.adsense_client_id ||
+    !eligibility.eligible ||
+    (runtimePolicy && runtimePolicy.pathname === location.pathname && !runtimePolicy.allowed)
+  ) {
     return null;
   }
 
@@ -47,15 +72,13 @@ export default function AdPlacement({ slotName, format = 'leaderboard' }: AdPlac
           format === 'leaderboard' ? 'min-h-[90px]' : 'min-h-[100px]'
         }`}
       >
-        {settings?.adsense_enabled && settings?.adsense_client_id ? (
-          <ins
-            className="adsbygoogle block w-full min-h-[90px]"
-            data-ad-client={settings.adsense_client_id}
-            data-ad-slot={slotName}
-            data-ad-format="auto"
-            data-full-width-responsive="true"
-          />
-        ) : null}
+        <ins
+          className="adsbygoogle block w-full min-h-[90px]"
+          data-ad-client={settings.adsense_client_id}
+          data-ad-slot={slotName.trim()}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
       </div>
     </aside>
   );

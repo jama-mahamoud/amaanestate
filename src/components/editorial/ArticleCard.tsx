@@ -4,6 +4,7 @@ import { Building2 } from 'lucide-react';
 import { Article } from '../../types';
 import { resolveEditorialImage } from '../../lib/editorialImages';
 import { prefetchRoute } from '../../lib/routePrefetch';
+import { classifyContentLanguage, isLanguageSupportedByAdSense } from '../../lib/languagePolicy';
 import OptimizedImage from '../ui/OptimizedImage';
 
 interface ArticleCardProps {
@@ -27,6 +28,14 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
   const imageSrc = resolveEditorialImage(article.featured_image, 'hero-pavilion');
   const articleHref = `/articles/${article.slug}`;
   const warmArticle = () => prefetchRoute(articleHref);
+  const detectedCardLang = classifyContentLanguage({
+    title: article.title,
+    excerpt: article.excerpt,
+    content: article.content,
+    alternateLanguage: article.alternate_language,
+  });
+  const isVignetteSafe = isLanguageSupportedByAdSense(detectedCardLang);
+  const vignetteAttr = isVignetteSafe ? undefined : 'false';
 
   if (variant === 'lead') {
     return (
@@ -38,6 +47,7 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
         <Link
           to={articleHref}
           onFocus={warmArticle}
+          data-google-vignette={vignetteAttr}
           className="lg:col-span-7 block overflow-hidden bg-[#F4F1EC] rounded-lg aspect-[16/10] lg:aspect-auto lg:min-h-[380px] border border-[#E5E0D8] group-hover:border-[#C8BFB0] transition-colors duration-300"
         >
           {!imgFailed ? (
@@ -73,7 +83,7 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
               </div>
             )}
 
-            <Link to={`/articles/${article.slug}`} className="block group/title">
+            <Link to={`/articles/${article.slug}`} data-google-vignette={vignetteAttr} className="block group/title">
               <h3 className="text-2xl sm:text-3xl lg:text-[2.2rem] font-serif font-semibold leading-[1.18] text-[#141413] group-hover/title:text-[#1E3A5F] transition-colors break-words [overflow-wrap:anywhere]">
                 {article.title}
               </h3>
@@ -87,6 +97,7 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
           <div className="pt-4 border-t border-[#E5E0D8]/80 flex items-center justify-between">
             <Link
               to={`/articles/${article.slug}`}
+              data-google-vignette={vignetteAttr}
               className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1E3A5F] hover:bg-[#8C4A27] rounded-md shadow-2xs transition-all duration-200 group/btn"
             >
               <span>Read Article</span>
@@ -114,7 +125,7 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
           </div>
         )}
 
-        <Link to={`/articles/${article.slug}`} className="block">
+        <Link to={`/articles/${article.slug}`} data-google-vignette={vignetteAttr} className="block">
           <h4 className="text-base sm:text-lg font-serif font-semibold leading-snug text-[#141413] group-hover:text-[#1E3A5F] transition-colors">
             {article.title}
           </h4>
@@ -129,6 +140,7 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
         <div className="pt-1">
           <Link
             to={`/articles/${article.slug}`}
+            data-google-vignette={vignetteAttr}
             className="inline-flex items-center min-h-[36px] gap-1.5 text-xs font-semibold text-[#1E3A5F] group-hover:text-[#8C4A27] transition-colors py-1 group/btn"
           >
             <span>Read Article</span>
@@ -150,6 +162,7 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
       <Link
         to={articleHref}
         onFocus={warmArticle}
+        data-google-vignette={vignetteAttr}
         className="block overflow-hidden bg-[#F4F1EC] rounded-md aspect-[16/10] mb-4 sm:mb-5 border border-[#EBE6DF] group-hover:border-[#DFD7CB] transition-colors"
       >
         {!imgFailed ? (
@@ -185,7 +198,7 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
             </div>
           )}
 
-          <Link to={`/articles/${article.slug}`} className="block">
+          <Link to={`/articles/${article.slug}`} data-google-vignette={vignetteAttr} className="block">
             <h3 className="text-lg sm:text-xl font-serif font-semibold leading-snug text-[#141413] group-hover:text-[#1E3A5F] transition-colors line-clamp-2 break-words [overflow-wrap:anywhere]">
               {article.title}
             </h3>
@@ -199,6 +212,7 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
         <div className="pt-3 sm:pt-4 border-t border-[#F0ECE1] mt-auto flex items-center justify-between">
           <Link
             to={`/articles/${article.slug}`}
+            data-google-vignette={vignetteAttr}
             className="inline-flex items-center min-h-[40px] gap-1.5 text-xs font-semibold text-[#1E3A5F] group-hover:text-[#8C4A27] transition-colors py-1 group/btn"
           >
             <span>Read Article</span>

@@ -16,6 +16,7 @@ import {
   syncInternalTrafficWithProfile,
 } from './lib/internalTraffic';
 import { pageLoaders, scheduleIdleRoutePrefetch } from './lib/routePrefetch';
+import { prepareAdSenseForRouteNavigation } from './lib/adSenseManager';
 
 function lazyRetry<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>
@@ -127,6 +128,10 @@ export default function App() {
       subscription?.data.subscription.unsubscribe();
     };
   }, [navigate, location.pathname]);
+
+  useEffect(() => {
+    prepareAdSenseForRouteNavigation(location.pathname);
+  }, [location.pathname]);
 
   useEffect(() => {
     return scheduleIdleRoutePrefetch();

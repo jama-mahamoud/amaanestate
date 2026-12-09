@@ -9,6 +9,13 @@ import {
   formatSeoTitle,
   truncateAtWordBoundary,
 } from '../lib/seoUtils';
+import {
+  evaluateAdSensePageEligibility,
+  normalizeLanguageTag,
+  OFFICIAL_ADSENSE_PUBLISHER_ID,
+} from '../lib/languagePolicy';
+import { syncAdSenseForCurrentRoute } from '../lib/adSenseManager';
+import { getCachedSiteSettingsSnapshot, getSiteSettings } from '../services/editorialService';
 
 export interface SEOProps {
   title?: string;
@@ -20,6 +27,7 @@ export interface SEOProps {
   noIndex?: boolean;
   robotsDirective?: RobotsDirective;
   omitCanonical?: boolean;
+  adSenseReady?: boolean;
   type?: 'website' | 'article' | 'profile';
   keywords?: string[];
   publishedTime?: string;
@@ -46,6 +54,14 @@ function toAbsoluteUrl(value?: string): string | undefined {
   return `${origin}${value.startsWith('/') ? '' : '/'}${value}`;
 }
 
+function toOgLocale(lang: string): string {
+  if (lang === 'so') return 'so_SO';
+  if (lang === 'ar') return 'ar_AR';
+  if (lang === 'fr') return 'fr_FR';
+  if (lang === 'es') return 'es_ES';
+  return 'en_US';
+}
+
 export function useSEO({
   title,
   description,
@@ -56,6 +72,7 @@ export function useSEO({
   noIndex = false,
   robotsDirective,
   omitCanonical = false,
+  adSenseReady = true,
   type = 'website',
   keywords,
   publishedTime,
@@ -64,8 +81,13 @@ export function useSEO({
   structuredData,
 }: SEOProps) {
   useEffect(() => {
-    const docLang = (lang || 'en').trim().toLowerCase() === 'so' ? 'so' : 'en';
-    document.documentElement.lang = docLang;
+    const docLang = adSenseReady
+      ? normalizeLanguageTag(lang, 'und')
+      : normalizeLanguageTag(document.documentElement.lang || lang, 'en');
+
+    if (adSenseReady) {
+      document.documentElement.lang = docLang === 'und' ? 'en' : docLang;
+    }
 
     const fullTitle = formatSeoTitle(title, DEFAULT_SEO_TITLE);
     document.title = fullTitle;
@@ -82,8 +104,12 @@ export function useSEO({
       element.setAttribute('content', content);
     };
 
+    const effectiveRobots = robotsDirective || (noIndex ? 'noindex, nofollow' : 'index, follow');
+    const effectiveNoIndex = Boolean(noIndex || effectiveRobots.toLowerCase().includes('noindex'));
+    const shouldOmitCanonical = Boolean(omitCanonical || effectiveNoIndex);
+
     const canonicalUrl = url || getCanonicalOrigin() + window.location.pathname;
-    if (omitCanonical) {
+    if (shouldOmitCanonical) {
       document.querySelector('link[rel="canonical"]')?.remove();
     } else {
       let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
@@ -95,7 +121,6 @@ export function useSEO({
       canonicalLink.setAttribute('href', canonicalUrl);
     }
 
-    const effectiveRobots = robotsDirective || (noIndex ? 'noindex, nofollow' : 'index, follow');
     setMetaTag('name', 'description', metaDesc);
     setMetaTag('name', 'robots', effectiveRobots);
 
@@ -110,11 +135,11 @@ export function useSEO({
     const absoluteImage = toAbsoluteUrl(resolvedImage);
 
     setMetaTag('property', 'og:site_name', 'AmaanEstate');
-    setMetaTag('property', 'og:locale', docLang === 'so' ? 'so_SO' : 'en_US');
+    setMetaTag('property', 'og:locale', toOgLocale(docLang));
     setMetaTag('property', 'og:title', fullTitle);
     setMetaTag('property', 'og:description', metaDesc);
     setMetaTag('property', 'og:type', type);
-    if (omitCanonical) {
+    if (shouldOmitCanonical) {
       document.querySelector('meta[property="og:url"]')?.remove();
     } else {
       setMetaTag('property', 'og:url', canonicalUrl);
@@ -146,7 +171,7 @@ export function useSEO({
 
     // Hreflang alternate links
     document.querySelectorAll('link[data-amaan-hreflang="true"]').forEach((el) => el.remove());
-    if (alternateLinks && alternateLinks.length > 0 && !omitCanonical) {
+    if (alternateLinks && alternateLinks.length > 0 && !shouldOmitCanonical) {
       alternateLinks.forEach((alt) => {
         if (!alt.hrefLang || !alt.href) return;
         const link = document.createElement('link');
@@ -163,7 +188,7 @@ export function useSEO({
       .querySelectorAll('script[data-amaan-seo="true"], script[data-amaan-ssr-seo="true"]')
       .forEach((s) => s.remove());
 
-    if (structuredData && !noIndex) {
+    if (structuredData && !effectiveNoIndex) {
       const blocks = Array.isArray(structuredData) ? structuredData : [structuredData];
       blocks.forEach((block) => {
         const scriptEl = document.createElement('script');
@@ -173,6 +198,75 @@ export function useSEO({
         document.head.appendChild(scriptEl);
       });
     }
+
+    if (!adSenseReady) {
+      return;
+    }
+
+    const pathname = window.location.pathname;
+    const isNotFound = Boolean(omitCanonical && effectiveNoIndex);
+
+    const cachedSettings = getCachedSiteSettingsSnapshot();
+    if (cachedSettings) {
+      syncAdSenseForCurrentRoute({
+        pathname,
+        lang: docLang,
+        noIndex: effectiveNoIndex,
+        isNotFound,
+        clientId: cachedSettings.adsense_client_id || OFFICIAL_ADSENSE_PUBLISHER_ID,
+        adsenseEnabled: cachedSettings.adsense_enabled,
+      });
+      return;
+    }
+
+    // Synchronously enforce fail-closed policy on disallowed routes even before site_settings resolves
+    const preDecision = evaluateAdSensePageEligibility({
+      pathname,
+      lang: docLang,
+      noIndex: effectiveNoIndex,
+      isNotFound,
+      adsenseEnabled: true,
+    });
+    if (!preDecision.eligible) {
+      syncAdSenseForCurrentRoute({
+        pathname,
+        lang: docLang,
+        noIndex: effectiveNoIndex,
+        isNotFound,
+        clientId: OFFICIAL_ADSENSE_PUBLISHER_ID,
+        adsenseEnabled: true,
+      });
+      return;
+    }
+
+    let cancelled = false;
+    getSiteSettings()
+      .then((settings) => {
+        if (cancelled) return;
+        syncAdSenseForCurrentRoute({
+          pathname,
+          lang: docLang,
+          noIndex: effectiveNoIndex,
+          isNotFound,
+          clientId: settings?.adsense_client_id || OFFICIAL_ADSENSE_PUBLISHER_ID,
+          adsenseEnabled: settings?.adsense_enabled ?? true,
+        });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        syncAdSenseForCurrentRoute({
+          pathname,
+          lang: docLang,
+          noIndex: effectiveNoIndex,
+          isNotFound,
+          clientId: OFFICIAL_ADSENSE_PUBLISHER_ID,
+          adsenseEnabled: true,
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [
     title,
     description,
@@ -183,6 +277,7 @@ export function useSEO({
     noIndex,
     robotsDirective,
     omitCanonical,
+    adSenseReady,
     type,
     keywords,
     publishedTime,

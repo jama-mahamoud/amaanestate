@@ -6,7 +6,6 @@ import { resolveEditorialImage } from '../lib/editorialImages';
 import { getCanonicalOrigin, useSEO } from '../hooks/useSEO';
 import { CATEGORY_FALLBACK_SEO_META, truncateAtWordBoundary } from '../lib/seoUtils';
 import ArticleCard from '../components/editorial/ArticleCard';
-import AdPlacement from '../components/editorial/AdPlacement';
 import OptimizedImage from '../components/ui/OptimizedImage';
 import NewsletterBox from '../components/editorial/NewsletterBox';
 import NotFoundPage from './NotFoundPage';
@@ -62,6 +61,7 @@ export default function CategoryPage({ forcedSlug }: CategoryPageProps) {
     imageAlt: category?.name || fallbackMeta?.name || undefined,
     noIndex: !loading && !category,
     omitCanonical: !loading && !category,
+    adSenseReady: !loading,
     structuredData: category
       ? [
           {
@@ -201,7 +201,6 @@ export default function CategoryPage({ forcedSlug }: CategoryPageProps) {
         </div>
       )}
 
-      <AdPlacement slotName={`amaan-category-${activeSlug}`} format="leaderboard" />
       <NewsletterBox source={`category:${activeSlug}`} />
     </div>
   );

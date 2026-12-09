@@ -45,12 +45,25 @@ import {
 } from "./server/globalMarketsRoutes";
 import {
   aggregateCountrySummaries,
+  formatMarketCurrency,
+  formatMarketDateLabel,
+  formatMarketTrend,
+  getComparisonMetricScope,
   resolveComparisonCanonicalUrl,
   resolveComparisonSocialImageMetadata,
   resolveMarketSocialImageMetadata,
   resolveReportCanonicalUrl,
   slugifyMarketSegment,
 } from "./src/lib/globalMarkets";
+import {
+  evaluateAdSensePageEligibility,
+  normalizeLanguageTag,
+  OFFICIAL_ADSENSE_PUBLISHER_ID,
+} from "./src/lib/languagePolicy";
+import {
+  OFFICIAL_CONTACT_EMAIL,
+  renderTrustPageSsrHtml,
+} from "./src/lib/trustContent";
 
 dotenv.config();
 
@@ -137,13 +150,30 @@ app.use((req, res, next) => {
 
     res.setHeader("Content-Encoding", supportsBr ? "br" : "gzip");
     stream.on("data", (compressedChunk) => {
-      origWrite(compressedChunk);
+      if (!res.writableEnded && !res.destroyed) {
+        origWrite(compressedChunk);
+      }
     });
     stream.on("drain", () => {
-      res.emit("drain");
+      if (!res.destroyed) {
+        res.emit("drain");
+      }
     });
     stream.on("end", () => {
-      origEnd();
+      if (!res.writableEnded && !res.destroyed) {
+        origEnd();
+      }
+    });
+    stream.on("error", (err) => {
+      console.warn("[Compression] Stream error:", err instanceof Error ? err.message : err);
+      if (!res.writableEnded && !res.destroyed) {
+        origEnd();
+      }
+    });
+    res.once("close", () => {
+      if (!stream.destroyed) {
+        stream.destroy();
+      }
     });
     compressStream = stream;
   };
@@ -506,14 +536,21 @@ async function fetchPublishedArticlesForSsr(options?: {
 function getIndexTemplateHtml(): string {
   const isProdOrVercel =
     (process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL)) && !devViteServer;
+  const distAppTemplatePath = path.join(process.cwd(), "dist", "app.template.html");
   const distHtmlPath = path.join(process.cwd(), "dist", "index.html");
   const rootHtmlPath = path.join(process.cwd(), "index.html");
 
+  if (isProdOrVercel && fs.existsSync(distAppTemplatePath)) {
+    return fs.readFileSync(distAppTemplatePath, "utf-8");
+  }
   if (isProdOrVercel && fs.existsSync(distHtmlPath)) {
     return fs.readFileSync(distHtmlPath, "utf-8");
   }
   if (fs.existsSync(rootHtmlPath)) {
     return fs.readFileSync(rootHtmlPath, "utf-8");
+  }
+  if (fs.existsSync(distAppTemplatePath)) {
+    return fs.readFileSync(distAppTemplatePath, "utf-8");
   }
   if (fs.existsSync(distHtmlPath)) {
     return fs.readFileSync(distHtmlPath, "utf-8");
@@ -521,12 +558,120 @@ function getIndexTemplateHtml(): string {
   return `<!doctype html><html lang="en"><head><meta charset="UTF-8" /></head><body><div id="root"></div></body></html>`;
 }
 
-function setHtmlDocumentLang(html: string, lang: "en" | "so"): string {
+let cachedSsrAdSenseSettings: {
+  enabled: boolean;
+  clientId: string;
+  fetchedAt: number;
+} | null = null;
+
+async function fetchSiteSettingsForSsr(): Promise<{
+  enabled: boolean;
+  clientId: string;
+}> {
+  if (
+    cachedSsrAdSenseSettings &&
+    Date.now() - cachedSsrAdSenseSettings.fetchedAt < 60_000
+  ) {
+    return {
+      enabled: cachedSsrAdSenseSettings.enabled,
+      clientId: cachedSsrAdSenseSettings.clientId,
+    };
+  }
+
+  let enabled = true;
+  let clientId = OFFICIAL_ADSENSE_PUBLISHER_ID;
+
+  const supabaseConfig = getSupabaseConfig();
+  if (supabaseConfig) {
+    try {
+      const response = await fetch(
+        `${supabaseConfig.url}/rest/v1/site_settings?select=adsense_enabled,adsense_client_id&limit=1`,
+        {
+          headers: {
+            apikey: supabaseConfig.anonKey,
+            Authorization: `Bearer ${supabaseConfig.anonKey}`,
+          },
+        }
+      );
+      if (response.ok) {
+        const rows = (await response.json()) as Array<{
+          adsense_enabled?: boolean | null;
+          adsense_client_id?: string | null;
+        }>;
+        if (Array.isArray(rows) && rows.length > 0) {
+          if (typeof rows[0].adsense_enabled === "boolean") {
+            enabled = rows[0].adsense_enabled;
+          }
+          if (typeof rows[0].adsense_client_id === "string" && rows[0].adsense_client_id.trim()) {
+            clientId = rows[0].adsense_client_id.trim();
+          }
+        }
+      }
+    } catch {
+      // Fallback safely to official publisher defaults
+    }
+  }
+
+  cachedSsrAdSenseSettings = {
+    enabled,
+    clientId,
+    fetchedAt: Date.now(),
+  };
+
+  return { enabled, clientId };
+}
+
+function ogLocaleForLang(lang: string): string {
+  const norm = normalizeLanguageTag(lang);
+  if (norm === "so") return "so_SO";
+  if (norm === "ar") return "ar_AR";
+  if (norm === "fr") return "fr_FR";
+  if (norm === "es") return "es_ES";
+  return "en_US";
+}
+
+function injectAdSenseScriptTag(
+  html: string,
+  params: {
+    pathname: string;
+    lang: string;
+    noIndex?: boolean;
+    isNotFound?: boolean;
+    adsenseEnabled?: boolean;
+    clientId?: string;
+  }
+): string {
+  let cleanHtml = html.replace(
+    /<script\b[^>]*src=["'][^"']*pagead\/js\/adsbygoogle\.js[^"']*["'][^>]*>[\s\S]*?<\/script>/gi,
+    ""
+  );
+
+  const decision = evaluateAdSensePageEligibility({
+    pathname: params.pathname,
+    lang: params.lang,
+    noIndex: params.noIndex,
+    isNotFound: params.isNotFound,
+    adsenseEnabled: params.adsenseEnabled,
+  });
+
+  if (!decision.eligible) {
+    return cleanHtml;
+  }
+
+  const clientId =
+    (params.clientId || OFFICIAL_ADSENSE_PUBLISHER_ID).trim() ||
+    OFFICIAL_ADSENSE_PUBLISHER_ID;
+  const tag = `    <script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeHtml(clientId)}"></script>`;
+  return cleanHtml.replace("</head>", `${tag}\n  </head>`);
+}
+
+function setHtmlDocumentLang(html: string, lang: string): string {
+  const normalized = normalizeLanguageTag(lang, "en");
   return html.replace(/<html\b([^>]*)>/i, (_match, attrs: string) => {
     if (/\blang\s*=/i.test(attrs)) {
-      return `<html${attrs.replace(/\blang\s*=\s*["'][^"']*["']/i, `lang="${lang}"`)}>`;
+      return `<html${attrs.replace(/\blang\s*=\s*["'][^"']*["']/i, `lang="${escapeHtml(normalized)}"`)}>`;
     }
-    return `<html lang="${lang}"${attrs}>`;
+    return `<html lang="${escapeHtml(normalized)}"${attrs}>`;
   });
 }
 
@@ -563,32 +708,63 @@ function injectSsrRootShell(
     mainHtml: string;
   }
 ): string {
-  const shell = `<div id="root"><div data-amaan-ssr="true" style="max-width:72rem;margin:0 auto;padding:1.5rem 1rem;color:#141413;">
-    <header style="border-bottom:1px solid #E5E0D8;padding-bottom:1rem;margin-bottom:1.5rem;">
+  const currentYear = new Date().getUTCFullYear();
+  const shell = `<div id="root"><div data-amaan-ssr="true" style="max-width:78rem;margin:0 auto;padding:1.5rem 1rem;color:#141413;background:#FAF8F5;">
+    <header style="border-bottom:1px solid #E5E0D8;padding-bottom:1rem;margin-bottom:1.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+      <a href="/" style="font-weight:700;font-size:1.125rem;color:#141413;text-decoration:none;letter-spacing:0.04em;">AMAAN ESTATE</a>
       <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;font-size:0.875rem;">
-        <a href="/" style="font-weight:700;color:#141413;text-decoration:none;">AMAAN ESTATE</a>
+        <a href="/">Home</a>
         <a href="/global-markets">Global Markets</a>
         <a href="/investment">Investment</a>
         <a href="/architecture">Architecture</a>
         <a href="/construction">Construction</a>
         <a href="/home-living">Home &amp; Living</a>
-        <a href="/news">News</a>
+        <a href="/news">Global News</a>
         <a href="/about">About</a>
         <a href="/contact">Contact</a>
       </nav>
     </header>
     <main>${options.mainHtml}</main>
-    <footer style="border-top:1px solid #E5E0D8;margin-top:2.5rem;padding-top:1rem;font-size:0.75rem;color:#5C5A55;">
-      <nav aria-label="Footer Navigation" style="display:flex;flex-wrap:wrap;gap:1rem;">
-        <a href="/about">About AmaanEstate</a>
-        <a href="/editorial-policy">Editorial Policy</a>
-        <a href="/corrections-policy">Corrections Policy</a>
-        <a href="/privacy-policy">Privacy Policy</a>
-        <a href="/cookie-policy">Cookie Policy</a>
-        <a href="/advertising-disclosure">Advertising Disclosure</a>
-        <a href="/terms">Terms of Use</a>
-        <a href="/newsletter">Newsletter</a>
-      </nav>
+    <footer style="border-top:1px solid #E5E0D8;margin-top:3rem;padding-top:2rem;font-size:0.8125rem;color:#4A4843;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.5rem;">
+        <div>
+          <p style="font-weight:700;color:#141413;margin:0 0 0.5rem;">AMAAN ESTATE</p>
+          <p style="margin:0 0 0.5rem;line-height:1.55;">Global Real Estate Media, Research &amp; Market Intelligence.</p>
+          <p style="margin:0;"><a href="mailto:${escapeHtml(OFFICIAL_CONTACT_EMAIL)}">${escapeHtml(OFFICIAL_CONTACT_EMAIL)}</a></p>
+        </div>
+        <div>
+          <p style="font-weight:600;color:#141413;margin:0 0 0.5rem;">Global Markets &amp; Editorial</p>
+          <ul style="list-style:none;padding:0;margin:0;line-height:1.8;">
+            <li><a href="/global-markets">Global Markets Hub</a></li>
+            <li><a href="/investment">Real Estate Investment</a></li>
+            <li><a href="/architecture">Architecture</a></li>
+            <li><a href="/construction">Construction</a></li>
+            <li><a href="/home-living">Home &amp; Living</a></li>
+            <li><a href="/news">Global Real Estate News</a></li>
+          </ul>
+        </div>
+        <div>
+          <p style="font-weight:600;color:#141413;margin:0 0 0.5rem;">Publication</p>
+          <ul style="list-style:none;padding:0;margin:0;line-height:1.8;">
+            <li><a href="/about">About AmaanEstate</a></li>
+            <li><a href="/contact">Contact Desk</a></li>
+            <li><a href="/editorial-policy">Editorial Policy</a></li>
+            <li><a href="/corrections-policy">Corrections Policy</a></li>
+            <li><a href="/newsletter">Newsletter</a></li>
+          </ul>
+        </div>
+        <div>
+          <p style="font-weight:600;color:#141413;margin:0 0 0.5rem;">Policies &amp; Trust</p>
+          <ul style="list-style:none;padding:0;margin:0;line-height:1.8;">
+            <li><a href="/privacy-policy">Privacy Policy</a></li>
+            <li><a href="/cookie-policy">Cookie Policy</a></li>
+            <li><a href="/advertising-disclosure">Advertising Disclosure</a></li>
+            <li><a href="/terms">Terms of Use</a></li>
+            <li><a href="/sitemap.xml">XML Sitemap</a> · <a href="/robots.txt">Robots.txt</a></li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid #E5E0D8;font-size:0.75rem;color:#6E6B64;">&copy; ${currentYear} AMAAN ESTATE. Independent real estate reporting and market research for informational purposes only.</p>
     </footer>
   </div></div>`;
 
@@ -632,12 +808,15 @@ async function injectArticleOgMetadata(
       : "index, follow";
   const isNoIndex = robotsContent.toLowerCase().includes("noindex");
 
-  const articleLang = detectContentLanguage({
-    title: article.title,
-    excerpt: article.excerpt,
-    content: article.content,
-    alternateLanguage: article.alternate_language,
-  });
+  const articleLang = normalizeLanguageTag(
+    detectContentLanguage({
+      title: article.title,
+      excerpt: article.excerpt,
+      content: article.content,
+      alternateLanguage: article.alternate_language,
+    }),
+    "und"
+  );
 
   const rawTitle = article.seo_title || article.title;
   const pageTitle = formatSeoTitle(rawTitle);
@@ -662,8 +841,8 @@ async function injectArticleOgMetadata(
   ) {
     const altArticle = await fetchArticleForOg(article.alternate_article_slug.trim());
     if (altArticle) {
-      const altLang = article.alternate_language.trim().toLowerCase();
-      const selfLang = articleLang === "so" || altLang === "en" ? "so" : "en";
+      const altLang = normalizeLanguageTag(article.alternate_language);
+      const selfLang = articleLang;
       const altHref = `${baseUrl}/articles/${encodeURIComponent(altArticle.slug)}`;
       const xDefaultHref = selfLang === "en" ? selfCanonicalUrl : altHref;
       hreflangTags = `
@@ -745,7 +924,7 @@ async function injectArticleOgMetadata(
     <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="AmaanEstate" />
-    <meta property="og:locale" content="${articleLang === "so" ? "so_SO" : "en_US"}" />
+    <meta property="og:locale" content="${escapeHtml(ogLocaleForLang(articleLang))}" />
     ${!isNoIndex ? `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />` : ""}
     <meta property="og:title" content="${escapeHtml(pageTitle)}" />
     <meta property="og:description" content="${escapeHtml(cleanDescription)}" />
@@ -775,8 +954,17 @@ ${jsonLdScripts}
     <div>${ssrArticleBody}</div>
   </article>`;
 
+  const adSenseSettings = await fetchSiteSettingsForSsr();
   let html = setHtmlDocumentLang(stripSeoHeadTags(templateHtml), articleLang);
   html = html.replace("</head>", `${metadataHtml}\n  </head>`);
+  html = injectAdSenseScriptTag(html, {
+    pathname: `/articles/${encodeURIComponent(article.slug)}`,
+    lang: articleLang,
+    noIndex: isNoIndex,
+    isNotFound: false,
+    adsenseEnabled: adSenseSettings.enabled,
+    clientId: adSenseSettings.clientId,
+  });
   return injectSsrRootShell(html, { mainHtml: ssrMainHtml });
 }
 
@@ -795,18 +983,26 @@ function injectNotFoundMetadata(
     <meta name="description" content="${escapeHtml(description)}" />
     <meta name="robots" content="noindex, nofollow" />
   `;
-  const cleanHtml = setHtmlDocumentLang(stripSeoHeadTags(templateHtml), "en").replace(
+  let cleanHtml = setHtmlDocumentLang(stripSeoHeadTags(templateHtml), "en").replace(
     "</head>",
     `${metadataHtml}\n  </head>`
   );
+  cleanHtml = injectAdSenseScriptTag(cleanHtml, {
+    pathname: "/404",
+    lang: "en",
+    noIndex: true,
+    isNotFound: true,
+    adsenseEnabled: false,
+  });
   return injectSsrRootShell(cleanHtml, {
     mainHtml: `<section><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p><p><a href="/">Return to Homepage</a> · <a href="/global-markets">Explore Global Markets</a></p></section>`,
   });
 }
 
-function injectSpaRouteMetadata(
+async function injectSpaRouteMetadata(
   templateHtml: string,
   options: {
+    pathname?: string;
     canonicalUrl?: string;
     noIndex?: boolean;
     robotsDirective?: string;
@@ -816,14 +1012,14 @@ function injectSpaRouteMetadata(
     image?: string;
     imageAlt?: string;
     includeSocialMeta?: boolean;
-    lang?: "en" | "so";
+    lang?: string;
     structuredData?: Array<Record<string, any>>;
     ssrMainHtml?: string;
     baseUrl?: string;
     preloadHeroImage?: boolean;
   }
-): string {
-  const docLang = options.lang || "en";
+): Promise<string> {
+  const docLang = normalizeLanguageTag(options.lang || "en", "en");
   let html = setHtmlDocumentLang(stripJsonLdScripts(templateHtml), docLang);
 
   const formattedTitle = formatSeoTitle(options.title, DEFAULT_SEO_TITLE);
@@ -877,7 +1073,7 @@ function injectSpaRouteMetadata(
       options.imageAlt || "AmaanEstate — Global Real Estate Media, Research & Market Intelligence";
 
     tags.push(`<meta property="og:type" content="${escapeHtml(options.ogType || "website")}" />`);
-    tags.push(`<meta property="og:locale" content="${docLang === "so" ? "so_SO" : "en_US"}" />`);
+    tags.push(`<meta property="og:locale" content="${escapeHtml(ogLocaleForLang(docLang))}" />`);
     tags.push(`<meta property="og:title" content="${escapeHtml(formattedTitle)}" />`);
     tags.push(`<meta property="og:description" content="${escapeHtml(cleanDescription)}" />`);
     tags.push(`<meta property="og:image" content="${escapeHtml(socialImage)}" />`);
@@ -895,6 +1091,16 @@ function injectSpaRouteMetadata(
   }
 
   html = html.replace("</head>", `    ${tags.join("\n    ")}\n  </head>`);
+  const adSenseSettings = await fetchSiteSettingsForSsr();
+  html = injectAdSenseScriptTag(html, {
+    pathname: options.pathname || "/",
+    lang: docLang,
+    noIndex: isNoIndex,
+    isNotFound: false,
+    adsenseEnabled: adSenseSettings.enabled,
+    clientId: adSenseSettings.clientId,
+  });
+
   if (options.ssrMainHtml) {
     html = injectSsrRootShell(html, { mainHtml: options.ssrMainHtml });
   }
@@ -1819,7 +2025,8 @@ app.get("/global-markets", async (req, res) => {
     }
   </section>`;
 
-  const html = injectSpaRouteMetadata(templateHtml, {
+  const html = await injectSpaRouteMetadata(templateHtml, {
+    pathname: "/global-markets",
     canonicalUrl: `${baseUrl}/global-markets`,
     noIndex: !hasPublished,
     title,
@@ -1885,13 +2092,83 @@ app.get("/global-markets/comparisons/:comparisonSlug", async (req, res) => {
     158
   );
   const socialMeta = resolveComparisonSocialImageMetadata({ comparison });
+  const metricScope = getComparisonMetricScope(comparison);
+  const verifiedLabel = formatMarketDateLabel(comparison.last_verified_at);
+
+  const metricRows: Array<{ label: string; a: string; b: string }> = [];
+  if (metricScope.hasAnyMedianSalePrice) {
+    metricRows.push({
+      label: "Median Sale Price",
+      a: formatMarketCurrency(comparison.city_a.median_sale_price, comparison.city_a.currency) || "—",
+      b: formatMarketCurrency(comparison.city_b.median_sale_price, comparison.city_b.currency) || "—",
+    });
+  }
+  if (metricScope.hasAnyAvgSalePrice) {
+    metricRows.push({
+      label: "Average Sale Price",
+      a: formatMarketCurrency(comparison.city_a.avg_sale_price, comparison.city_a.currency) || "—",
+      b: formatMarketCurrency(comparison.city_b.avg_sale_price, comparison.city_b.currency) || "—",
+    });
+  }
+  if (metricScope.hasAnySaleTrend) {
+    metricRows.push({
+      label: "Property Price Trend",
+      a: formatMarketTrend(comparison.city_a.property_price_trend_pct, comparison.city_a.property_price_trend_dir) || "—",
+      b: formatMarketTrend(comparison.city_b.property_price_trend_pct, comparison.city_b.property_price_trend_dir) || "—",
+    });
+  }
+  if (metricScope.hasAnyMedianMonthlyRent) {
+    metricRows.push({
+      label: "Median Monthly Rent",
+      a: formatMarketCurrency(comparison.city_a.median_monthly_rent, comparison.city_a.currency, "/mo") || "—",
+      b: formatMarketCurrency(comparison.city_b.median_monthly_rent, comparison.city_b.currency, "/mo") || "—",
+    });
+  }
+  if (metricScope.hasAnyAvgMonthlyRent) {
+    metricRows.push({
+      label: "Average Monthly Rent",
+      a: formatMarketCurrency(comparison.city_a.avg_monthly_rent, comparison.city_a.currency, "/mo") || "—",
+      b: formatMarketCurrency(comparison.city_b.avg_monthly_rent, comparison.city_b.currency, "/mo") || "—",
+    });
+  }
+  if (metricScope.hasAnyRentalTrend) {
+    metricRows.push({
+      label: "Rental Price Trend",
+      a: formatMarketTrend(comparison.city_a.rental_price_trend_pct, comparison.city_a.rental_price_trend_dir) || "—",
+      b: formatMarketTrend(comparison.city_b.rental_price_trend_pct, comparison.city_b.rental_price_trend_dir) || "—",
+    });
+  }
+
+  const renderCityBriefSsr = (city: typeof comparison.city_a) => `
+    <section>
+      <h2>${escapeHtml(city.city_name)}, ${escapeHtml(city.country_name)}</h2>
+      ${city.data_source_name ? `<p><strong>Source:</strong> ${escapeHtml(city.data_source_name)} (${escapeHtml(city.currency)})</p>` : ""}
+      ${city.market_overview ? `<h3>Market Overview</h3><p>${escapeHtml(city.market_overview)}</p>` : ""}
+      ${city.market_analysis ? `<h3>Market Analysis</h3><p>${escapeHtml(city.market_analysis)}</p>` : ""}
+      ${city.investment_insights ? `<h3>Investment Insights</h3><p>${escapeHtml(city.investment_insights)}</p>` : ""}
+    </section>`;
+
   const ssrMainHtml = `<article>
+    <p><a href="/global-markets">Global Markets</a></p>
     <h1>${escapeHtml(comparison.title)}</h1>
-    <p>${escapeHtml(comparison.short_intro || description)}</p>
-    <h2>${escapeHtml(comparison.city_a.city_name)}, ${escapeHtml(comparison.city_a.country_name)} vs ${escapeHtml(comparison.city_b.city_name)}, ${escapeHtml(comparison.city_b.country_name)}</h2>
+    <p>Reporting Period: ${escapeHtml(comparison.reporting_period)}${verifiedLabel ? ` · Verified ${escapeHtml(verifiedLabel)}` : ""}</p>
+    ${comparison.short_intro ? `<p>${escapeHtml(comparison.short_intro)}</p>` : `<p>${escapeHtml(description)}</p>`}
+    ${
+      metricRows.length > 0
+        ? `<h2>Side-by-Side Market Metrics</h2><table><thead><tr><th>Metric</th><th>${escapeHtml(comparison.city_a.city_name)}</th><th>${escapeHtml(comparison.city_b.city_name)}</th></tr></thead><tbody>${metricRows
+            .map(
+              (row) =>
+                `<tr><td>${escapeHtml(row.label)}</td><td>${escapeHtml(row.a)}</td><td>${escapeHtml(row.b)}</td></tr>`
+            )
+            .join("")}</tbody></table>`
+        : ""
+    }
+    ${renderCityBriefSsr(comparison.city_a)}
+    ${renderCityBriefSsr(comparison.city_b)}
   </article>`;
 
-  const html = injectSpaRouteMetadata(templateHtml, {
+  const html = await injectSpaRouteMetadata(templateHtml, {
+    pathname: `/global-markets/comparisons/${encodeURIComponent(comparison.slug)}`,
     canonicalUrl,
     title: pageTitle,
     description,
@@ -1965,22 +2242,43 @@ app.get("/global-markets/:countrySlug", async (req, res) => {
     fallbackTitle: `${countrySummary.countryName} Real Estate Market Overview`,
   });
 
+  const avgSaleFormatted = formatMarketCurrency(countrySummary.avgSalePrice, countrySummary.currency);
+  const saleTrendFormatted = formatMarketTrend(countrySummary.propertyPriceTrendPct, countrySummary.propertyPriceTrendDir);
+  const avgRentFormatted = formatMarketCurrency(countrySummary.avgMonthlyRent, countrySummary.currency, "/mo");
+  const rentTrendFormatted = formatMarketTrend(countrySummary.rentalPriceTrendPct, countrySummary.rentalPriceTrendDir);
+
   const ssrMainHtml = `<section>
+    <p><a href="/global-markets">Global Markets</a></p>
     <h1>${escapeHtml(countrySummary.countryName)} Real Estate Market Overview</h1>
     <p>${escapeHtml(description)}</p>
     ${
+      avgSaleFormatted || saleTrendFormatted || avgRentFormatted || rentTrendFormatted
+        ? `<h2>Key Market Indicators</h2><ul>${
+            avgSaleFormatted ? `<li>Average Sale Price: ${escapeHtml(avgSaleFormatted)}</li>` : ""
+          }${
+            saleTrendFormatted ? `<li>Property Price Trend: ${escapeHtml(saleTrendFormatted)}</li>` : ""
+          }${
+            avgRentFormatted ? `<li>Average Monthly Rent: ${escapeHtml(avgRentFormatted)}</li>` : ""
+          }${
+            rentTrendFormatted ? `<li>Rental Price Trend: ${escapeHtml(rentTrendFormatted)}</li>` : ""
+          }</ul>`
+        : ""
+    }
+    ${countrySummary.primaryOverview ? `<h2>Executive Overview</h2><p>${escapeHtml(countrySummary.primaryOverview)}</p>` : ""}
+    ${
       allReports.length > 0
-        ? `<h2>Published Reports</h2><ul>${allReports
+        ? `<h2>Published Market Intelligence Reports</h2><ul>${allReports
             .map(
               (rep) =>
-                `<li><a href="/global-markets/${encodeURIComponent(rep.country_slug)}/${encodeURIComponent(rep.slug)}">${escapeHtml(rep.title)}</a></li>`
+                `<li><a href="/global-markets/${encodeURIComponent(rep.country_slug)}/${encodeURIComponent(rep.slug)}">${escapeHtml(rep.title)}</a>${rep.data_period ? ` (${escapeHtml(rep.data_period)})` : ""}</li>`
             )
             .join("")}</ul>`
         : ""
     }
   </section>`;
 
-  const html = injectSpaRouteMetadata(templateHtml, {
+  const html = await injectSpaRouteMetadata(templateHtml, {
+    pathname: `/global-markets/${encodeURIComponent(countrySummary.countrySlug)}`,
     canonicalUrl,
     title: pageTitle,
     description,
@@ -2052,14 +2350,36 @@ app.get("/global-markets/:countrySlug/:reportSlug", async (req, res) => {
     fallbackTitle: report.title,
   });
 
+  const avgSale = formatMarketCurrency(report.avg_sale_price, report.currency);
+  const saleTrend = formatMarketTrend(report.property_price_trend_pct, report.property_price_trend_dir);
+  const avgRent = formatMarketCurrency(report.avg_monthly_rent, report.currency, "/mo");
+  const rentTrend = formatMarketTrend(report.rental_price_trend_pct, report.rental_price_trend_dir);
+  const verifiedDate = formatMarketDateLabel(report.last_verified_at);
+
   const ssrMainHtml = `<article>
+    <p><a href="/global-markets">Global Markets</a> / <a href="/global-markets/${encodeURIComponent(report.country_slug)}">${escapeHtml(report.country_name)}</a></p>
     <h1>${escapeHtml(report.title)}</h1>
+    <p>${report.data_period ? `Reporting Period: ${escapeHtml(report.data_period)}` : ""}${verifiedDate ? ` · Verified ${escapeHtml(verifiedDate)}` : ""}${report.data_source_name ? ` · Source: ${escapeHtml(report.data_source_name)}` : ""}</p>
+    ${
+      avgSale || saleTrend || avgRent || rentTrend
+        ? `<h2>Market Indicators</h2><ul>${
+            avgSale ? `<li>Average Sale Price: ${escapeHtml(avgSale)}</li>` : ""
+          }${
+            saleTrend ? `<li>Property Price Trend: ${escapeHtml(saleTrend)}</li>` : ""
+          }${
+            avgRent ? `<li>Average Monthly Rent: ${escapeHtml(avgRent)}</li>` : ""
+          }${
+            rentTrend ? `<li>Rental Price Trend: ${escapeHtml(rentTrend)}</li>` : ""
+          }</ul>`
+        : ""
+    }
     ${report.market_overview ? `<h2>Market Overview</h2><p>${escapeHtml(report.market_overview)}</p>` : ""}
     ${report.market_analysis ? `<h2>Market Analysis</h2><p>${escapeHtml(report.market_analysis)}</p>` : ""}
     ${report.investment_insights ? `<h2>Investment Insights</h2><p>${escapeHtml(report.investment_insights)}</p>` : ""}
   </article>`;
 
-  const html = injectSpaRouteMetadata(templateHtml, {
+  const html = await injectSpaRouteMetadata(templateHtml, {
+    pathname: `/global-markets/${encodeURIComponent(report.country_slug)}/${encodeURIComponent(report.slug)}`,
     canonicalUrl,
     title: pageTitle,
     description,
@@ -2123,8 +2443,9 @@ app.use(async (req, res, next) => {
     req.path.startsWith("/api/") ||
     req.path.startsWith("/src/") ||
     req.path.startsWith("/@") ||
+    req.path.startsWith("/__") ||
     req.path.startsWith("/node_modules/") ||
-    /\.[a-z0-9]{1,8}$/i.test(req.path)
+    /\.[a-z0-9]{1,16}$/i.test(req.path)
   ) {
     return next();
   }
@@ -2172,7 +2493,7 @@ app.use(async (req, res, next) => {
         ${
           countrySummaries.length > 0
             ? `<h2>Explore Global Markets</h2><ul>${countrySummaries
-                .slice(0, 4)
+                .slice(0, 6)
                 .map(
                   (c) =>
                     `<li><a href="/global-markets/${encodeURIComponent(c.countrySlug)}">${escapeHtml(c.countryName)} Real Estate Market Overview</a></li>`
@@ -2183,7 +2504,7 @@ app.use(async (req, res, next) => {
         ${
           comparisons.length > 0
             ? `<h2>City Market Comparisons</h2><ul>${comparisons
-                .slice(0, 3)
+                .slice(0, 4)
                 .map(
                   (comp) =>
                     `<li><a href="/global-markets/comparisons/${encodeURIComponent(comp.slug)}">${escapeHtml(comp.title)}</a></li>`
@@ -2194,17 +2515,18 @@ app.use(async (req, res, next) => {
         ${
           latestArticles.length > 0
             ? `<h2>Latest Real Estate Insights</h2><ul>${latestArticles
-                .slice(0, 3)
+                .slice(0, 6)
                 .map(
                   (a) =>
-                    `<li><a href="/articles/${encodeURIComponent(a.slug)}">${escapeHtml(a.title)}</a>${a.excerpt ? ` — ${escapeHtml(truncateAtWordBoundary(a.excerpt, 120))}` : ""}</li>`
+                    `<li><a href="/articles/${encodeURIComponent(a.slug)}">${escapeHtml(a.title)}</a>${a.categoryName ? ` (${escapeHtml(a.categoryName)})` : ""}${a.excerpt ? ` — ${escapeHtml(truncateAtWordBoundary(a.excerpt, 120))}` : ""}</li>`
                 )
                 .join("")}</ul>`
             : ""
         }
       </section>`;
 
-      const html = injectSpaRouteMetadata(templateHtml, {
+      const html = await injectSpaRouteMetadata(templateHtml, {
+        pathname: "/",
         canonicalUrl: `${baseUrl}/`,
         title: DEFAULT_SEO_TITLE,
         description: DEFAULT_SEO_DESCRIPTION,
@@ -2257,7 +2579,8 @@ app.use(async (req, res, next) => {
           }
         </section>`;
 
-        const html = injectSpaRouteMetadata(templateHtml, {
+        const html = await injectSpaRouteMetadata(templateHtml, {
+          pathname: cleanPath,
           canonicalUrl: catUrl,
           title: catTitle,
           description: catDesc,
@@ -2282,11 +2605,16 @@ app.use(async (req, res, next) => {
       }
     }
 
-    // 3. Static Editorial & Governance Pages
+    // 3. Static Editorial, Trust & Legal Governance Pages
     const staticMeta = STATIC_ROUTE_SEO_META[cleanPath];
     if (staticMeta) {
       const canonicalUrl = `${baseUrl}${cleanPath}`;
-      const html = injectSpaRouteMetadata(templateHtml, {
+      const trustHtml = renderTrustPageSsrHtml(cleanPath);
+      const ssrMainHtml =
+        trustHtml ||
+        `<section><h1>${escapeHtml(staticMeta.pageName)}</h1><p>${escapeHtml(staticMeta.description)}</p></section>`;
+      const html = await injectSpaRouteMetadata(templateHtml, {
+        pathname: cleanPath,
         canonicalUrl,
         title: staticMeta.title,
         description: staticMeta.description,
@@ -2305,18 +2633,26 @@ app.use(async (req, res, next) => {
             { name: staticMeta.pageName, item: canonicalUrl },
           ]),
         ],
-        ssrMainHtml: `<section><h1>${escapeHtml(staticMeta.pageName)}</h1><p>${escapeHtml(staticMeta.description)}</p></section>`,
+        ssrMainHtml,
       });
       return sendHtmlPage(req, res, 200, html);
     }
 
-    // 4. Private / Search Utility Pages (noindex, nofollow)
+    // 4. Private / Search Utility Pages (noindex, nofollow — never run AdSense)
     if (NOINDEX_SPA_ROUTES.has(cleanPath)) {
-      const html = injectSpaRouteMetadata(templateHtml, {
+      const utilityHeading =
+        cleanPath === "/search"
+          ? "Search AMAAN ESTATE Archive"
+          : cleanPath.startsWith("/admin")
+          ? "Editorial Administration"
+          : "AMAAN ESTATE Account";
+      const html = await injectSpaRouteMetadata(templateHtml, {
+        pathname: cleanPath,
         noIndex: true,
         robotsDirective: "noindex, nofollow",
         title: cleanPath === "/search" ? "Search Archive | AmaanEstate" : "AmaanEstate Account",
         baseUrl,
+        ssrMainHtml: `<section><h1>${escapeHtml(utilityHeading)}</h1><p>This utility page is excluded from search indexing and advertising scripts.</p></section>`,
       });
       return sendHtmlPage(req, res, 200, html);
     }
@@ -2337,8 +2673,48 @@ app.use(async (req, res, next) => {
   }
 });
 
+async function listenWithRetry(
+  httpServer: http.Server,
+  port: number,
+  host: string,
+  maxAttempts = 10,
+  retryDelayMs = 250
+): Promise<void> {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const onError = (err: NodeJS.ErrnoException) => {
+          httpServer.off("listening", onListening);
+          reject(err);
+        };
+        const onListening = () => {
+          httpServer.off("error", onError);
+          resolve();
+        };
+        httpServer.once("error", onError);
+        httpServer.once("listening", onListening);
+        httpServer.listen(port, host);
+      });
+      return;
+    } catch (err: any) {
+      if (err?.code === "EADDRINUSE" && attempt < maxAttempts) {
+        console.warn(
+          `[AMAAN ESTATE] Port ${port} busy (attempt ${attempt}/${maxAttempts}), retrying in ${retryDelayMs}ms...`
+        );
+        await new Promise((r) => setTimeout(r, retryDelayMs));
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
 async function startServer() {
   const httpServer = http.createServer(app);
+  httpServer.on("clientError", (err, socket) => {
+    if ((err as any)?.code === "ECONNRESET" || !socket.writable) return;
+    socket.end("HTTP/1.1 400 Bad Request\r\n\r\n");
+  });
 
   app.use(
     express.static(path.join(process.cwd(), "public"), {
@@ -2362,10 +2738,12 @@ async function startServer() {
   if (process.env.NODE_ENV !== "production") {
     const vitePkg = "vite";
     const { createServer: createViteServer } = (await import(vitePkg)) as typeof import("vite");
+    const disableHmr =
+      process.env.DISABLE_HMR === "true" || Boolean(process.env.K_SERVICE);
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: { server: httpServer },
+        hmr: disableHmr ? false : { server: httpServer },
       },
       appType: "spa",
     });
@@ -2375,6 +2753,7 @@ async function startServer() {
     const distPath = path.join(process.cwd(), "dist");
     app.use(
       express.static(distPath, {
+        index: false,
         setHeaders: (res, filePath) => {
           if (/\.avif$/i.test(filePath)) {
             res.setHeader("Content-Type", "image/avif");
@@ -2396,13 +2775,40 @@ async function startServer() {
     });
   }
 
-  httpServer.listen(PORT, "0.0.0.0", () => {
-    console.log(`[AMAAN ESTATE] Server running on http://0.0.0.0:${PORT}`);
+  let shuttingDown = false;
+  const shutdown = async (signal: string) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    try {
+      await Promise.allSettled([
+        devViteServer ? devViteServer.close() : Promise.resolve(),
+        new Promise<void>((resolve) => httpServer.close(() => resolve())),
+      ]);
+    } catch (err) {
+      console.error(`[AMAAN ESTATE] Error during ${signal} shutdown:`, err);
+    } finally {
+      process.exit(0);
+    }
+  };
+
+  process.once("SIGTERM", () => void shutdown("SIGTERM"));
+  process.once("SIGINT", () => void shutdown("SIGINT"));
+
+  await listenWithRetry(httpServer, PORT, "0.0.0.0");
+  httpServer.on("error", (err) => {
+    console.error("[AMAAN ESTATE] HTTP server error:", err);
   });
+  console.log(`[AMAAN ESTATE] Server running on http://0.0.0.0:${PORT}`);
 }
 
 if (!process.env.VERCEL && !process.env.DISABLE_SERVER_LISTEN) {
-  startServer();
+  process.on("unhandledRejection", (reason) => {
+    console.error("[AMAAN ESTATE] Unhandled promise rejection:", reason);
+  });
+  startServer().catch((err) => {
+    console.error("[AMAAN ESTATE] Fatal startup error:", err);
+    process.exit(1);
+  });
 }
 
 export default app;

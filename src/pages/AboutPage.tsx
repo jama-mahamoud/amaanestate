@@ -3,11 +3,14 @@ import { Link } from 'react-router-dom';
 import { getCanonicalOrigin, useSEO } from '../hooks/useSEO';
 import { STATIC_ROUTE_SEO_META } from '../lib/seoUtils';
 import { resolveEditorialImage } from '../lib/editorialImages';
+import { ABOUT_CORE_MISSION_SECTIONS, TRUST_DOCUMENTS } from '../lib/trustContent';
+import TrustDocumentSections from '../components/legal/TrustDocumentSections';
 import NewsletterBox from '../components/editorial/NewsletterBox';
 
 export default function AboutPage() {
   const origin = getCanonicalOrigin();
   const aboutMeta = STATIC_ROUTE_SEO_META['/about'];
+  const doc = TRUST_DOCUMENTS['/about'];
 
   useSEO({
     title: aboutMeta.title,
@@ -36,34 +39,21 @@ export default function AboutPage() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10 sm:space-y-14">
       <header className="space-y-3 sm:space-y-4 border-b border-[#E5E0D8] pb-7 sm:pb-10">
         <p className="text-xs uppercase tracking-widest font-semibold text-[#8C4A27]">
-          About AmaanEstate
+          {doc.eyebrow}
         </p>
         <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-semibold text-[#141413] max-w-3xl leading-tight">
-          Global Real Estate Media, Research &amp; Market Intelligence
+          {doc.title}
         </h1>
-        <p className="text-sm sm:text-lg text-[#4A4843] leading-relaxed max-w-2xl">
-          AmaanEstate (amaanestate.com) is a global real estate platform providing property market news, housing research, real estate investment insights, market analysis, industry developments, and international market intelligence.
-        </p>
+        {doc.subtitle && (
+          <p className="text-sm sm:text-lg text-[#4A4843] leading-relaxed max-w-2xl">
+            {doc.subtitle}
+          </p>
+        )}
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
-        <div className="lg:col-span-7 min-w-0 space-y-5 sm:space-y-6 text-sm sm:text-base text-[#292825] leading-relaxed">
-          <h2 className="text-xl sm:text-2xl font-serif font-semibold text-[#141413]">Our Editorial &amp; Market Research Mission</h2>
-          <p>
-            The global property industry spans trillions of dollars in infrastructure, residential housing, commercial architecture, and building technology—yet public discourse is often fragmented between brokerage marketing and short-lived headlines.
-          </p>
-          <p>
-            AmaanEstate bridges that gap by uniting financial rigor, housing market research, architectural criticism, construction reporting, and global market intelligence under a single English-first international platform.
-          </p>
-
-          <h2 className="text-xl sm:text-2xl font-serif font-semibold text-[#141413] pt-2 sm:pt-4">Who Reads AMAAN ESTATE</h2>
-          <ul className="list-disc pl-5 space-y-2 text-[#4A4843]">
-            <li>Institutional and private real estate investors evaluating market fundamentals.</li>
-            <li>Architects, urban designers, and spatial planners exploring climate-responsive craft.</li>
-            <li>Structural engineers, contractors, and material scientists advancing low-carbon construction.</li>
-            <li>Homeowners seeking durable architectural renovations and smart energy systems.</li>
-            <li>Policy researchers and industry analysts tracking global zoning and regulatory shifts.</li>
-          </ul>
+        <div className="lg:col-span-7 min-w-0">
+          <TrustDocumentSections sections={ABOUT_CORE_MISSION_SECTIONS} />
         </div>
 
         <aside className="lg:col-span-5 min-w-0 space-y-5 sm:space-y-6">

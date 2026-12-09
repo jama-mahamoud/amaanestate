@@ -7,6 +7,7 @@ import {
   STATIC_ROUTE_SEO_META,
 } from '../lib/seoUtils';
 import { submitContactMessage } from '../services/editorialService';
+import { OFFICIAL_CONTACT_EMAIL, TRUST_DOCUMENTS } from '../lib/trustContent';
 import { toast } from 'sonner';
 
 export default function ContactPage() {
@@ -19,6 +20,7 @@ export default function ContactPage() {
 
   const origin = getCanonicalOrigin();
   const seoMeta = STATIC_ROUTE_SEO_META['/contact'];
+  const doc = TRUST_DOCUMENTS['/contact'];
   useSEO({
     title: seoMeta.title,
     description: seoMeta.description,
@@ -60,20 +62,24 @@ export default function ContactPage() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-12">
       <header className="space-y-3 sm:space-y-4 border-b border-[#E5E0D8] pb-6 sm:pb-8">
         <p className="text-xs uppercase tracking-widest font-semibold text-[#8C4A27]">
-          Contact &amp; Inquiries
+          {doc.eyebrow}
         </p>
         <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-semibold text-[#141413]">
-          Reach the AMAAN ESTATE Desk
+          {doc.title}
         </h1>
-        <p className="text-sm sm:text-base text-[#4A4843] max-w-2xl leading-relaxed">
-          For editorial pitches, architectural press kits, research inquiries, corrections, or sponsorship partnerships, please submit your message below.
-        </p>
+        {doc.subtitle && (
+          <p className="text-sm sm:text-base text-[#4A4843] max-w-2xl leading-relaxed">
+            {doc.subtitle}
+          </p>
+        )}
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
         <div className="lg:col-span-5 min-w-0 space-y-6">
           <div className="bg-white border border-[#E5E0D8] rounded p-4 sm:p-6 space-y-5">
-            <h2 className="text-xl font-serif font-semibold text-[#141413]">Direct Contact</h2>
+            <h2 className="text-xl font-serif font-semibold text-[#141413]">
+              Direct Official Contact Desk
+            </h2>
             <dl className="space-y-4 text-sm">
               <div>
                 <dt className="text-xs uppercase tracking-widest text-[#5C5A55] font-semibold">
@@ -81,21 +87,25 @@ export default function ContactPage() {
                 </dt>
                 <dd className="mt-1.5">
                   <a
-                    href="mailto:info@amaanestate.com"
+                    href={`mailto:${OFFICIAL_CONTACT_EMAIL}`}
                     className="inline-flex items-center min-h-[36px] text-[#1E3A5F] hover:text-[#141413] font-medium underline underline-offset-4 transition-colors break-all"
                   >
-                    info@amaanestate.com
+                    {OFFICIAL_CONTACT_EMAIL}
                   </a>
                 </dd>
                 <p className="text-xs text-[#5C5A55] mt-2 leading-relaxed">
-                  For editorial inquiries, housing research collaborations, advertising partnerships, and reader corrections.
+                  For editorial inquiries, housing research collaborations, advertising partnerships, privacy requests, and reader corrections.
                 </p>
               </div>
             </dl>
             <p className="text-xs text-[#5C5A55] leading-relaxed border-t border-[#E5E0D8] pt-4">
-              Before pitching an article, please review our{' '}
+              Before pitching an article or submitting factual evidence, please review our{' '}
               <Link to="/editorial-policy" className="text-[#1E3A5F] underline">
                 Editorial Policy
+              </Link>{' '}
+              and{' '}
+              <Link to="/corrections-policy" className="text-[#1E3A5F] underline">
+                Corrections Policy
               </Link>
               .
             </p>

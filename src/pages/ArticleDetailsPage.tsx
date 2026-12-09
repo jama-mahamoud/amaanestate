@@ -36,6 +36,8 @@ export default function ArticleDetailsPage() {
         return;
       }
       setLoading(true);
+      setArticle(null);
+      setRelated([]);
       const data = await getPublishedArticleBySlug(slug);
       if (!active) return;
 
@@ -111,7 +113,7 @@ export default function ArticleDetailsPage() {
   }, [article]);
 
   const articleLang = useMemo(() => {
-    if (!article) return 'en';
+    if (!article) return 'und';
     return detectContentLanguage({
       title: article.title,
       excerpt: article.excerpt,
@@ -123,7 +125,7 @@ export default function ArticleDetailsPage() {
   const alternateLinks = useMemo(() => {
     if (!article || !alternateArticle || !article.alternate_language) return undefined;
     const altLang = article.alternate_language.trim().toLowerCase();
-    const selfLang = articleLang === 'so' || altLang === 'en' ? 'so' : 'en';
+    const selfLang = articleLang !== altLang ? articleLang : altLang === 'en' ? 'so' : 'en';
     const altHref = `${getCanonicalOrigin()}/articles/${encodeURIComponent(alternateArticle.slug)}`;
     return [
       { hrefLang: selfLang, href: selfArticleUrl },
@@ -207,7 +209,7 @@ export default function ArticleDetailsPage() {
     };
 
     return [articleSchema, breadcrumbSchema];
-  }, [article, articleKeywords, selfArticleUrl]);
+  }, [article, articleKeywords, selfArticleUrl, articleLang]);
 
   useSEO({
     title: article
@@ -221,7 +223,7 @@ export default function ArticleDetailsPage() {
     image: article?.og_image || article?.featured_image || undefined,
     imageAlt: article?.featured_image_alt || article?.title || undefined,
     url: article ? articleUrl : undefined,
-    lang: articleLang,
+    lang: article ? articleLang : 'und',
     noIndex: !loading && !article,
     robotsDirective: article
       ? article.robots_directive || 'index, follow'
@@ -229,6 +231,7 @@ export default function ArticleDetailsPage() {
       ? 'noindex, nofollow'
       : undefined,
     omitCanonical: !loading && !article,
+    adSenseReady: !loading,
     type: article ? 'article' : 'website',
     keywords: articleKeywords,
     publishedTime: article?.published_at || article?.created_at || undefined,

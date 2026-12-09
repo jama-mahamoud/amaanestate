@@ -14,21 +14,12 @@ export interface SocialLink {
 
 export const DEFAULT_SEED_LINKS: SocialLink[] = [
   {
-    id: 'soc-twitter',
-    platform: 'twitter',
-    name: 'X (Twitter)',
-    url: 'https://x.com/amaanestate',
-    icon_name: 'twitter',
-    display_order: 1,
-    is_active: true,
-  },
-  {
     id: 'soc-linkedin',
     platform: 'linkedin',
     name: 'LinkedIn',
     url: 'https://linkedin.com/company/amaanestate',
     icon_name: 'linkedin',
-    display_order: 2,
+    display_order: 1,
     is_active: true,
   },
   {
@@ -37,7 +28,7 @@ export const DEFAULT_SEED_LINKS: SocialLink[] = [
     name: 'Instagram',
     url: 'https://instagram.com/amaanestate',
     icon_name: 'instagram',
-    display_order: 3,
+    display_order: 2,
     is_active: true,
   },
   {
@@ -46,7 +37,7 @@ export const DEFAULT_SEED_LINKS: SocialLink[] = [
     name: 'YouTube',
     url: 'https://youtube.com/@amaanestate',
     icon_name: 'youtube',
-    display_order: 4,
+    display_order: 3,
     is_active: true,
   },
   {
@@ -55,7 +46,7 @@ export const DEFAULT_SEED_LINKS: SocialLink[] = [
     name: 'Facebook',
     url: 'https://facebook.com/amaanestate',
     icon_name: 'facebook',
-    display_order: 5,
+    display_order: 4,
     is_active: true,
   },
   {
@@ -64,7 +55,7 @@ export const DEFAULT_SEED_LINKS: SocialLink[] = [
     name: 'Telegram',
     url: 'https://t.me/amaanestate',
     icon_name: 'telegram',
-    display_order: 6,
+    display_order: 5,
     is_active: true,
   },
   {
@@ -73,7 +64,7 @@ export const DEFAULT_SEED_LINKS: SocialLink[] = [
     name: 'TikTok',
     url: 'https://tiktok.com/@amaanestate',
     icon_name: 'tiktok',
-    display_order: 7,
+    display_order: 6,
     is_active: true,
   },
 ];

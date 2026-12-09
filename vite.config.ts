@@ -14,6 +14,11 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, './src'),
       },
     },
+    server: {
+      watch: {
+        ignored: ['**/dist/**', '**/supabase/**', '**/.aistudio/**'],
+      },
+    },
     build: {
       target: 'es2022',
       minify: 'esbuild',

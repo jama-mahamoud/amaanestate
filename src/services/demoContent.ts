@@ -111,7 +111,6 @@ const initialAuthors: Author[] = [
     bio: 'Architectural historian and critic covering civic pavilions, adaptive reuse, and climate-responsive urbanism across Europe, East Africa, and the Gulf.',
     avatar_url: 'author-portrait',
     email: 'eleanor.vance@amaanestate.com',
-    twitter_url: 'https://x.com/amaanestate',
     linkedin_url: 'https://linkedin.com/company/amaanestate',
     active: true,
     created_at: '2026-01-10T09:00:00Z',
@@ -294,7 +293,6 @@ const initialSiteSettings: SiteSettings = {
   default_og_image: 'hero-pavilion',
   editorial_email: 'info@amaanestate.com',
   social_links: {
-    twitter: 'https://x.com/amaanestate',
     linkedin: 'https://linkedin.com/company/amaanestate',
     instagram: 'https://instagram.com/amaanestate',
     youtube: 'https://youtube.com/@amaanestate',

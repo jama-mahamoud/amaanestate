@@ -55,6 +55,7 @@ export default function GlobalMarketsIndexPage() {
     description,
     url: pageUrl,
     noIndex: !loading && countries.length === 0 && comparisons.length === 0,
+    adSenseReady: !loading,
     structuredData: [
       {
         '@context': 'https://schema.org',
