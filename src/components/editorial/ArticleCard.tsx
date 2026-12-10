@@ -54,8 +54,8 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
             <OptimizedImage
               src={imageSrc}
               alt={article.featured_image_alt || article.title}
-              widths={[640, 960]}
-              sizes="(max-width: 1023px) 100vw, 680px"
+              widths={[480, 640, 960]}
+              sizes="(max-width: 1023px) calc(100vw - 2rem), 680px"
               width={1024}
               height={640}
               loading="eager"
@@ -169,8 +169,8 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
           <OptimizedImage
             src={imageSrc}
             alt={article.featured_image_alt || article.title}
-            widths={[480, 800]}
-            sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 380px"
+            widths={[320, 480, 640]}
+            sizes="(max-width: 639px) calc(100vw - 4rem), (max-width: 1023px) 46vw, 380px"
             width={1024}
             height={640}
             loading="lazy"

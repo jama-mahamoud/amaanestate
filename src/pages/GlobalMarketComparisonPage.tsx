@@ -65,8 +65,8 @@ function CityComparisonImage({
         <OptimizedImage
           src={city.image_url!}
           alt={city.image_alt || `${city.city_name}, ${city.country_name} — ${fallbackTitle}`}
-          widths={[480, 800]}
-          sizes="(max-width: 767px) 100vw, 560px"
+          widths={[320, 480, 640]}
+          sizes="(max-width: 767px) calc(100vw - 2rem), 560px"
           width={800}
           height={450}
           loading="eager"

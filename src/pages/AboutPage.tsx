@@ -6,6 +6,7 @@ import { resolveEditorialImage } from '../lib/editorialImages';
 import { ABOUT_CORE_MISSION_SECTIONS, TRUST_DOCUMENTS } from '../lib/trustContent';
 import TrustDocumentSections from '../components/legal/TrustDocumentSections';
 import NewsletterBox from '../components/editorial/NewsletterBox';
+import OptimizedImage from '../components/ui/OptimizedImage';
 
 export default function AboutPage() {
   const origin = getCanonicalOrigin();
@@ -58,14 +59,16 @@ export default function AboutPage() {
 
         <aside className="lg:col-span-5 min-w-0 space-y-5 sm:space-y-6">
           <div className="aspect-[4/3] overflow-hidden rounded bg-[#EBE6DF]">
-            <img
+            <OptimizedImage
               src={resolveEditorialImage('architecture-pavilion')}
               alt="Minimalist contemporary architectural residence"
-              width={960}
-              height={720}
-              loading="lazy"
+              widths={[480, 640]}
+              sizes="(max-width: 1023px) calc(100vw - 2rem), 420px"
+              width={640}
+              height={480}
+              loading="eager"
+              fetchPriority="high"
               decoding="async"
-              referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
           </div>

@@ -40,7 +40,7 @@ export default function OptimizedImage({
 
   const sources = getResponsiveImageSources(src, widths, quality);
 
-  if (!fallbackToOriginal && sources.isExternal) {
+  if (!fallbackToOriginal && sources.hasResponsiveSources) {
     return (
       <picture className={pictureClassName}>
         {sources.avifSrcSet && (
@@ -57,6 +57,7 @@ export default function OptimizedImage({
           loading={loading}
           decoding={decoding}
           fetchPriority={fetchPriority}
+          referrerPolicy="no-referrer"
           onError={() => setFallbackToOriginal(true)}
           className={className}
         />

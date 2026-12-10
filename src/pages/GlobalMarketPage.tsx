@@ -570,12 +570,15 @@ export default function GlobalMarketPage() {
                 >
                   {sub.cover_image && (
                     <div className="aspect-[16/10] bg-[#EBE6DF] overflow-hidden border-b border-[#E5E0D8]">
-                      <img
+                      <OptimizedImage
                         src={resolveEditorialImage(sub.cover_image)}
                         alt={sub.cover_image_alt || sub.title}
+                        widths={[320, 480, 640]}
+                        sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) 46vw, 380px"
+                        width={800}
+                        height={500}
                         loading="lazy"
                         decoding="async"
-                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                       />
                     </div>
@@ -773,8 +776,8 @@ export default function GlobalMarketPage() {
           <OptimizedImage
             src={resolveEditorialImage(activeReport.cover_image)}
             alt={activeReport.cover_image_alt || activeReport.title}
-            widths={[480, 800, 1200]}
-            sizes="(max-width: 767px) 100vw, 960px"
+            widths={[480, 640, 960]}
+            sizes="(max-width: 767px) calc(100vw - 2rem), 960px"
             width={1200}
             height={675}
             loading="eager"

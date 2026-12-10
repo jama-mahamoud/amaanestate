@@ -337,14 +337,16 @@ export default function ArticleDetailsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[#E5E0D8]">
             {article.author ? (
               <div className="flex items-center gap-3 min-w-0">
-                <img
+                <OptimizedImage
                   src={authorAvatar}
                   alt={article.author.name}
+                  widths={[96, 160]}
+                  sizes="40px"
                   width={40}
                   height={40}
                   loading="lazy"
                   decoding="async"
-                  referrerPolicy="no-referrer"
+                  pictureClassName="inline-block shrink-0"
                   className="w-10 h-10 rounded-full object-cover bg-[#EBE6DF] shrink-0"
                 />
                 <div className="min-w-0">
@@ -406,8 +408,8 @@ export default function ArticleDetailsPage() {
             <OptimizedImage
               src={featuredImageSrc}
               alt={article.featured_image_alt || article.title}
-              widths={[480, 800, 1200]}
-              sizes="(max-width: 767px) 100vw, 960px"
+              widths={[480, 640, 960]}
+              sizes="(max-width: 767px) calc(100vw - 2rem), 960px"
               width={960}
               height={540}
               loading="eager"
@@ -437,8 +439,8 @@ export default function ArticleDetailsPage() {
                     <OptimizedImage
                       src={resolveEditorialImage(img)}
                       alt={`${article.title} plate ${i + 1}`}
-                      widths={[480, 800]}
-                      sizes="(max-width: 639px) 100vw, 380px"
+                      widths={[320, 480, 640]}
+                      sizes="(max-width: 639px) calc(100vw - 2rem), 380px"
                       width={800}
                       height={600}
                       loading="lazy"
@@ -474,14 +476,16 @@ export default function ArticleDetailsPage() {
               aria-label="About the author"
               className="bg-white border border-[#E5E0D8] rounded p-4 sm:p-6 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start"
             >
-              <img
+              <OptimizedImage
                 src={authorAvatar}
                 alt={article.author.name}
+                widths={[96, 160]}
+                sizes="64px"
                 width={64}
                 height={64}
                 loading="lazy"
                 decoding="async"
-                referrerPolicy="no-referrer"
+                pictureClassName="inline-block shrink-0"
                 className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover bg-[#EBE6DF] shrink-0"
               />
               <div className="space-y-1.5 min-w-0">

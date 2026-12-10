@@ -1261,7 +1261,7 @@ app.get("/ads.txt", (req, res) => {
 });
 
 const IMG_ALLOWED_WIDTHS = new Set([320, 480, 640, 800, 960, 1200]);
-const IMG_CACHE_MAX_ENTRIES = 48;
+const IMG_CACHE_MAX_ENTRIES = 128;
 const IMG_OPTIMIZER_CACHE = new Map<string, { buffer: Buffer; contentType: string; expiresAt: number }>();
 
 function isDisallowedIpAddress(ip: string): boolean {
@@ -1413,7 +1413,8 @@ app.get("/api/img", async (req, res) => {
     let outBuffer: Buffer;
     let outContentType: string;
     if (format === "avif") {
-      outBuffer = await pipeline.avif({ quality, effort: 4 }).toBuffer();
+      const avifQuality = Math.max(50, Math.min(72, quality - 14));
+      outBuffer = await pipeline.avif({ quality: avifQuality, effort: 3 }).toBuffer();
       outContentType = "image/avif";
     } else if (format === "webp") {
       outBuffer = await pipeline.webp({ quality }).toBuffer();

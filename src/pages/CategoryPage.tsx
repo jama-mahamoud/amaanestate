@@ -126,8 +126,8 @@ export default function CategoryPage({ forcedSlug }: CategoryPageProps) {
             <OptimizedImage
               src={resolveEditorialImage(category?.image_url, 'hero-pavilion')}
               alt={category?.name || 'Category cover'}
-              widths={[480, 960]}
-              sizes="(max-width: 1023px) 100vw, 480px"
+              widths={[480, 640, 960]}
+              sizes="(max-width: 1023px) calc(100vw - 2rem), 480px"
               width={960}
               height={600}
               loading="eager"
