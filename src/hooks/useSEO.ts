@@ -22,6 +22,8 @@ export interface SEOProps {
   description?: string;
   image?: string;
   imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   url?: string;
   lang?: 'en' | 'so' | string;
   noIndex?: boolean;
@@ -67,6 +69,8 @@ export function useSEO({
   description,
   image,
   imageAlt,
+  imageWidth,
+  imageHeight,
   url,
   lang = 'en',
   noIndex = false,
@@ -146,6 +150,13 @@ export function useSEO({
     }
     if (absoluteImage) {
       setMetaTag('property', 'og:image', absoluteImage);
+      if (imageWidth && imageHeight) {
+        setMetaTag('property', 'og:image:width', String(imageWidth));
+        setMetaTag('property', 'og:image:height', String(imageHeight));
+      } else {
+        document.querySelector('meta[property="og:image:width"]')?.remove();
+        document.querySelector('meta[property="og:image:height"]')?.remove();
+      }
       setMetaTag('property', 'og:image:alt', resolvedImageAlt);
     }
 
@@ -272,6 +283,8 @@ export function useSEO({
     description,
     image,
     imageAlt,
+    imageWidth,
+    imageHeight,
     url,
     lang,
     noIndex,

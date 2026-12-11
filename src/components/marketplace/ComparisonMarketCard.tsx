@@ -13,6 +13,7 @@ import {
   formatMarketTrend,
   getComparisonMetricScope,
   isValidHttpsUrl,
+  resolveCityMarketBasis,
   resolveMarketTrendDirection,
 } from '../../lib/globalMarkets';
 import CountryFlag from '../ui/CountryFlag';
@@ -148,17 +149,18 @@ function CityCompactMetricCell({
   hasAnyMedianMonthlyRent: boolean;
 }) {
   const isMixed = showSale && showRent;
+  const basis = resolveCityMarketBasis(city);
 
   const medianSaleFormatted = formatCompactMarketCurrency(city.median_sale_price, city.currency);
   const avgSaleFormatted = formatCompactMarketCurrency(city.avg_sale_price, city.currency);
   const saleValue = medianSaleFormatted || avgSaleFormatted;
   const saleLabel = medianSaleFormatted
-    ? 'Median Sale Price'
+    ? basis.saleMedianLabel
     : avgSaleFormatted
-    ? 'Avg. Sale Price'
+    ? basis.saleAvgLabel
     : hasAnyMedianSalePrice
-    ? 'Median Sale Price'
-    : 'Avg. Sale Price';
+    ? basis.saleMedianLabel
+    : basis.saleAvgLabel;
 
   const medianRentFormatted = formatMarketCurrency(
     city.median_monthly_rent,
@@ -172,12 +174,12 @@ function CityCompactMetricCell({
   );
   const rentValue = medianRentFormatted || avgRentFormatted;
   const rentLabel = medianRentFormatted
-    ? 'Median Monthly Rent'
+    ? basis.rentMedianLabel
     : avgRentFormatted
-    ? 'Avg. Monthly Rent'
+    ? basis.rentAvgLabel
     : hasAnyMedianMonthlyRent
-    ? 'Median Monthly Rent'
-    : 'Monthly Rent';
+    ? basis.rentMedianLabel
+    : basis.rentAvgLabel;
 
   const cleanPeriod = (city.data_period || '').trim();
   const cleanCurrency = (city.currency || '').trim().toUpperCase();
