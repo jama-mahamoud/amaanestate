@@ -57,6 +57,7 @@ import {
   updateGlobalMarketStatus,
 } from '../../services/globalMarketsService';
 import { uploadMediaFile } from '../../services/adminService';
+import { optimizeImageForSocialOg } from '../../lib/socialImageOptimizer';
 import { resolveEditorialImage } from '../../lib/editorialImages';
 import ComparisonCityEditorSection from './ComparisonCityEditorSection';
 import MediaPickerModal from './MediaPickerModal';
@@ -663,34 +664,49 @@ export default function AdminGlobalMarketsSection({
     setCompSocialUploadError(null);
     setCompSocialUploading(true);
 
-    const existingAlt = (compForm.social_image_alt || '').trim();
-    const fallbackAlt =
-      compForm.city_a.city_name?.trim() && compForm.city_b.city_name?.trim()
-        ? buildComparisonSocialImageAlt(compForm)
-        : compForm.title?.trim() || file.name.replace(/\.[^.]+$/, '');
-    const resolvedAlt = existingAlt || fallbackAlt;
-    const uploadTitle = compForm.title?.trim()
-      ? `${compForm.title.trim()} — Social Preview`
-      : file.name;
+    try {
+      const optimized = await optimizeImageForSocialOg(
+        file,
+        compForm.slug || compForm.title || file.name
+      );
 
-    const res = await uploadMediaFile(file, resolvedAlt, uploadTitle);
-    setCompSocialUploading(false);
+      const existingAlt = (compForm.social_image_alt || '').trim();
+      const fallbackAlt =
+        compForm.city_a.city_name?.trim() && compForm.city_b.city_name?.trim()
+          ? buildComparisonSocialImageAlt(compForm)
+          : compForm.title?.trim()
+          ? `${compForm.title.trim()} — AMAAN ESTATE`
+          : file.name.replace(/\.[^.]+$/, '');
+      const resolvedAlt = existingAlt || fallbackAlt;
+      const uploadTitle = compForm.title?.trim()
+        ? `${compForm.title.trim()} — Social Preview (1200×630)`
+        : optimized.file.name;
 
-    if (!res.success || !res.item) {
-      const msg = res.error || 'Failed to upload social sharing image.';
+      const res = await uploadMediaFile(optimized.file, resolvedAlt, uploadTitle);
+      setCompSocialUploading(false);
+
+      if (!res.success || !res.item) {
+        const msg = res.error || 'Failed to upload social sharing image.';
+        setCompSocialUploadError(msg);
+        toast.error(msg);
+        return;
+      }
+
+      onMediaAdded(res.item);
+      setCompSocialPreviewError(false);
+      setCompForm((prev) => ({
+        ...prev,
+        social_image: res.item!.public_url,
+        social_image_alt: prev.social_image_alt?.trim() || resolvedAlt,
+      }));
+      toast.success('Optimized 1200×630 JPEG social sharing image uploaded.');
+    } catch (err) {
+      setCompSocialUploading(false);
+      const msg =
+        err instanceof Error ? err.message : 'Failed to optimize social sharing image.';
       setCompSocialUploadError(msg);
       toast.error(msg);
-      return;
     }
-
-    onMediaAdded(res.item);
-    setCompSocialPreviewError(false);
-    setCompForm((prev) => ({
-      ...prev,
-      social_image: res.item!.public_url,
-      social_image_alt: prev.social_image_alt?.trim() || resolvedAlt,
-    }));
-    toast.success('Social sharing image uploaded.');
   };
 
   const submitComparisonForm = async (overrideStatus?: PublicationStatus) => {
@@ -2836,7 +2852,7 @@ export default function AdminGlobalMarketsSection({
                             Open Graph &amp; Social Link Preview (1200 &times; 630 JPEG)
                           </p>
                           <p className="text-[11px] text-[#5C5A55]">
-                            Upload a 1200 &times; 630 screenshot from your computer or manage the saved social image URL and alt text below.
+                            Select an image from your computer — it will be automatically center-cropped, resized to 1200 &times; 630 JPEG, and saved to Supabase Storage.
                           </p>
                         </div>
 
@@ -2857,7 +2873,7 @@ export default function AdminGlobalMarketsSection({
                             <Upload size={14} />
                             <span>
                               {compSocialUploading
-                                ? 'Uploading Image...'
+                                ? 'Optimizing & Uploading...'
                                 : compForm.social_image?.trim()
                                 ? 'Upload New Image'
                                 : 'Upload Image'}
@@ -2898,15 +2914,15 @@ export default function AdminGlobalMarketsSection({
                             <Upload size={22} className="text-[#1E3A5F]" />
                             <span className="text-xs font-semibold text-[#141413]">
                               {compSocialUploading
-                                ? 'Uploading image...'
+                                ? 'Optimizing & uploading 1200 × 630 JPEG...'
                                 : compForm.social_image?.trim()
                                 ? !isValidComparisonSocialImageUrl(compForm.social_image)
                                   ? 'Invalid HTTPS URL — click to upload an image from your computer'
                                   : 'Preview could not be loaded — click to upload an image from your computer'
-                                : 'Click to select and upload a 1200 × 630 image from your computer'}
+                                : 'Click to select and upload an image from your computer'}
                             </span>
                             <span className="text-[11px] text-[#7A7770]">
-                              JPG, PNG, WebP, or AVIF · Max 5 MB
+                              JPG, PNG, WebP, or AVIF · Automatically optimized to 1200 × 630 JPEG (max 25 MB input)
                             </span>
                           </button>
                         )}

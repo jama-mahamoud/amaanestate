@@ -17,14 +17,6 @@ import type {
   MarketDataSourceType,
 } from "../src/types";
 import { getCountryMapSvg } from "./countryMapGenerator";
-import {
-  COMPARISON_OG_MIME,
-  generateComparisonOgImage,
-  readLocalComparisonOgFile,
-  uploadComparisonOgImageToStorage,
-  type ComparisonOgCityInput,
-  type ComparisonOgRenderInput,
-} from "./comparisonOgImage";
 
 interface SupabaseRuntimeConfig {
   url: string;
@@ -541,55 +533,6 @@ async function verifyAdminOrEditorBearer(req: express.Request): Promise<{
   }
 }
 
-function parseComparisonOgCityPayload(raw: any): ComparisonOgCityInput {
-  return {
-    city_name: String(raw?.city_name || "").trim(),
-    country_name: String(raw?.country_name || "").trim(),
-    country_code: raw?.country_code ? String(raw.country_code).trim().toUpperCase() : undefined,
-    image_url: raw?.image_url ? String(raw.image_url).trim() : null,
-    median_sale_price: raw?.median_sale_price ?? null,
-    avg_sale_price: raw?.avg_sale_price ?? null,
-    median_monthly_rent: raw?.median_monthly_rent ?? null,
-    avg_monthly_rent: raw?.avg_monthly_rent ?? null,
-    currency: String(raw?.currency || "USD").trim().toUpperCase() || "USD",
-    property_price_trend_pct: raw?.property_price_trend_pct ?? null,
-    property_price_trend_dir: raw?.property_price_trend_dir || null,
-    rental_price_trend_pct: raw?.rental_price_trend_pct ?? null,
-    rental_price_trend_dir: raw?.rental_price_trend_dir || null,
-    homes_sold: raw?.homes_sold ?? null,
-    data_period: raw?.data_period ? String(raw.data_period).trim() : "",
-    data_source_name: raw?.data_source_name ? String(raw.data_source_name).trim() : "",
-    market_overview: raw?.market_overview ? String(raw.market_overview) : "",
-    market_analysis: raw?.market_analysis ? String(raw.market_analysis) : "",
-    investment_insights: raw?.investment_insights ? String(raw.investment_insights) : "",
-  };
-}
-
-function parseComparisonOgRequestBody(body: any): {
-  ok: boolean;
-  error?: string;
-  input?: ComparisonOgRenderInput;
-} {
-  const cityA = parseComparisonOgCityPayload(body?.city_a);
-  const cityB = parseComparisonOgCityPayload(body?.city_b);
-  if (!cityA.city_name || !cityA.country_name) {
-    return { ok: false, error: "City A name and country are required to generate a comparison image." };
-  }
-  if (!cityB.city_name || !cityB.country_name) {
-    return { ok: false, error: "City B name and country are required to generate a comparison image." };
-  }
-  return {
-    ok: true,
-    input: {
-      title: body?.title ? String(body.title).trim() : `${cityA.city_name} vs ${cityB.city_name}`,
-      slug: body?.slug ? String(body.slug).trim() : "",
-      reporting_period: body?.reporting_period ? String(body.reporting_period).trim() : "",
-      city_a: cityA,
-      city_b: cityB,
-    },
-  };
-}
-
 async function tryFetchBisLatestYoY(isoCode: string): Promise<{
   period: string;
   yoyPct: number;
@@ -850,102 +793,5 @@ export function registerGlobalMarketsRoutes(app: express.Express) {
         ? `Live BIS RPPI series retrieved (${fetchedBis.period}: ${fetchedBis.yoyPct}% YoY) and staged as a Draft. Complete editorial market overview & verify before publishing.`
         : `Attributed Draft staged for ${sourceMeta.shortName}. Enter verified price/rental figures and editorial analysis before publishing.`,
     });
-  });
-
-  app.get("/api/global-markets/comparisons/og-file/:fileName", (req, res) => {
-    const fileBuf = readLocalComparisonOgFile(req.params.fileName);
-    if (!fileBuf) {
-      return res.status(404).type("text/plain").send("Comparison social image not found.");
-    }
-    res.setHeader("Content-Type", COMPARISON_OG_MIME);
-    res.setHeader("Cache-Control", "public, max-age=300");
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    return res.status(200).send(fileBuf);
-  });
-
-  app.post("/api/global-markets/comparisons/preview-og-image", async (req, res) => {
-    setNoCacheHeaders(res);
-    const auth = await verifyAdminOrEditorBearer(req);
-    if (!auth.ok) {
-      return res.status(auth.status || 401).json({ error: auth.error || "Unauthorized" });
-    }
-
-    const parsed = parseComparisonOgRequestBody(req.body || {});
-    if (!parsed.ok || !parsed.input) {
-      return res.status(400).json({ error: parsed.error || "Invalid comparison data." });
-    }
-
-    try {
-      const generated = await generateComparisonOgImage(parsed.input);
-      const dataUrl = `data:${generated.mimeType};base64,${generated.buffer.toString("base64")}`;
-      return res.status(200).json({
-        success: true,
-        dataUrl,
-        width: generated.width,
-        height: generated.height,
-        mimeType: generated.mimeType,
-        storagePath: generated.storagePath,
-        suggestedAlt: generated.suggestedAltText,
-        byteLength: generated.buffer.byteLength,
-      });
-    } catch (err) {
-      console.error("[ComparisonOG Preview] Generation error:", err);
-      return res.status(500).json({
-        error:
-          err instanceof Error
-            ? err.message
-            : "Unable to render comparison social preview image.",
-      });
-    }
-  });
-
-  app.post("/api/global-markets/comparisons/generate-og-image", async (req, res) => {
-    setNoCacheHeaders(res);
-    const auth = await verifyAdminOrEditorBearer(req);
-    if (!auth.ok) {
-      return res.status(auth.status || 401).json({ error: auth.error || "Unauthorized" });
-    }
-
-    const parsed = parseComparisonOgRequestBody(req.body || {});
-    if (!parsed.ok || !parsed.input) {
-      return res.status(400).json({ error: parsed.error || "Invalid comparison data." });
-    }
-
-    try {
-      const sb = getSupabaseRuntime();
-      const generated = await generateComparisonOgImage(parsed.input);
-      const host = (req.headers["x-forwarded-host"] || req.headers.host || "").toString().trim();
-      const proto = (req.headers["x-forwarded-proto"] || req.protocol || "http").toString().split(",")[0].trim();
-      const requestOrigin = host ? `${proto}://${host}` : "http://localhost:3000";
-
-      const uploaded = await uploadComparisonOgImageToStorage({
-        generated,
-        supabaseUrl: sb?.url,
-        supabaseAnonKey: sb?.anonKey,
-        serviceRoleKey: sb?.serviceRoleKey,
-        userBearerToken: auth.token,
-        requestOrigin,
-      });
-
-      return res.status(200).json({
-        success: true,
-        publicUrl: uploaded.publicUrl,
-        storagePath: uploaded.storagePath,
-        storageProvider: uploaded.storageProvider,
-        altText: generated.suggestedAltText,
-        width: generated.width,
-        height: generated.height,
-        mimeType: generated.mimeType,
-        byteLength: generated.buffer.byteLength,
-      });
-    } catch (err) {
-      console.error("[ComparisonOG Generate] Upload/generation error:", err);
-      return res.status(502).json({
-        error:
-          err instanceof Error
-            ? err.message
-            : "Unable to generate and upload comparison social preview image.",
-      });
-    }
   });
 }
