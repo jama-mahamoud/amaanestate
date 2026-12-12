@@ -66,11 +66,11 @@ export default function Home() {
       {/* Section 1 – Hero / Main Search */}
       <EditorialHero />
 
-      {/* Section 2 – Explore Global Markets */}
-      <GlobalMarketsSection maxCountries={4} />
-
-      {/* Section 3 – Head-to-Head Research */}
+      {/* Section 2 – Head-to-Head Research (City Market Comparisons) */}
       <HeadToHeadComparisonsSection maxComparisons={3} />
+
+      {/* Section 3 – Explore Global Markets */}
+      <GlobalMarketsSection maxCountries={4} />
 
       {/* Section 4 – Latest Real Estate Insights */}
       <section

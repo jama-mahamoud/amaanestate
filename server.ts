@@ -2475,23 +2475,23 @@ app.use(async (req, res, next) => {
           </div>
         </div>
         ${
-          countrySummaries.length > 0
-            ? `<h2>Explore Global Markets</h2><ul>${countrySummaries
-                .slice(0, 6)
-                .map(
-                  (c) =>
-                    `<li><a href="/global-markets/${encodeURIComponent(c.countrySlug)}">${escapeHtml(c.countryName)} Real Estate Market Overview</a></li>`
-                )
-                .join("")}</ul>`
-            : ""
-        }
-        ${
           comparisons.length > 0
             ? `<h2>City Market Comparisons</h2><ul>${comparisons
                 .slice(0, 4)
                 .map(
                   (comp) =>
                     `<li><a href="/global-markets/comparisons/${encodeURIComponent(comp.slug)}">${escapeHtml(comp.title)}</a></li>`
+                )
+                .join("")}</ul>`
+            : ""
+        }
+        ${
+          countrySummaries.length > 0
+            ? `<h2>Explore Global Markets</h2><ul>${countrySummaries
+                .slice(0, 6)
+                .map(
+                  (c) =>
+                    `<li><a href="/global-markets/${encodeURIComponent(c.countrySlug)}">${escapeHtml(c.countryName)} Real Estate Market Overview</a></li>`
                 )
                 .join("")}</ul>`
             : ""
