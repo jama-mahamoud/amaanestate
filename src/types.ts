@@ -460,3 +460,229 @@ export interface GlobalMarketComparisonReport {
   city_a: GlobalMarketComparisonCity;
   city_b: GlobalMarketComparisonCity;
 }
+
+export type SocialPlatform = 'facebook' | 'linkedin' | 'instagram' | 'x';
+export type SocialSourceType = 'article' | 'market_report' | 'comparison';
+export type SocialConnectionState =
+  | 'disconnected'
+  | 'profile_only'
+  | 'connected'
+  | 'expired'
+  | 'error';
+
+export interface SocialConnectionInfo {
+  platform: SocialPlatform;
+  status: SocialConnectionState;
+  accountName: string | null;
+  accountHandle: string | null;
+  profileUrl: string | null;
+  externalAccountId: string | null;
+  pageId: string | null;
+  pageName: string | null;
+  grantedScopes: string[];
+  canPublish: boolean;
+  hasStoredToken: boolean;
+  tokenExpiresAt: string | null;
+  metadata: Record<string, any>;
+  lastVerifiedAt: string | null;
+  lastError: string | null;
+  updatedAt: string | null;
+}
+
+export interface SocialConnectionsOverview {
+  connections: SocialConnectionInfo[];
+  readiness: {
+    geminiAi: 'connected' | 'needs_api_key';
+    facebook: 'manual_sharing_available' | 'connected';
+    linkedin: 'manual_sharing_available' | 'connected';
+    ga4Utm: 'available';
+    automaticPublishing: 'not_enabled' | 'enabled';
+    facebookDestinationUrl: string;
+    linkedinDestinationUrl: string;
+    ga4MeasurementId: string;
+  };
+  envStatus: {
+    geminiConfigured: boolean;
+    linkedinConfigured: boolean;
+    facebookConfigured: boolean;
+    encryptionConfigured: boolean;
+    ga4MeasurementId: string;
+    ga4PropertyIdConfigured: boolean;
+  };
+  schemaPending: boolean;
+  callbackUrls: {
+    linkedin: {
+      configured: string;
+      development: string;
+      sharedPreview: string;
+      production: string;
+    };
+    facebook: {
+      configured: string;
+      development: string;
+      sharedPreview: string;
+      production: string;
+    };
+  };
+  existingIntegrationAudit: {
+    existingSocialLinksTable: string;
+    facebookFooterUrl: string;
+    facebookGraphApiConnected: boolean;
+    linkedinTargetProfileUrl: string;
+    ga4MeasurementId: string;
+    ga4LoaderLocation: string;
+    note: string;
+  };
+}
+
+export interface SocialSourceItem {
+  sourceType: SocialSourceType;
+  id: string;
+  slug: string;
+  title: string;
+  status: string;
+  categoryOrRegion: string;
+  summary: string;
+  plainBody: string;
+  verifiedMetrics: string[];
+  canonicalUrl: string;
+  imageUrl: string | null;
+  imageAlt: string;
+  updatedAt: string | null;
+  publishedAt: string | null;
+  contentHash: string;
+}
+
+export type SocialVariantStatus =
+  | 'draft'
+  | 'ready_for_review'
+  | 'approved'
+  | 'scheduled_manually'
+  | 'shared_manually'
+  | 'published_manually'
+  | 'scheduled'
+  | 'publishing'
+  | 'published'
+  | 'failed'
+  | 'manual_ready'
+  | 'manual_shared'
+  | 'cancelled';
+
+export interface SocialPostVariant {
+  id: string;
+  post_id: string;
+  platform: SocialPlatform;
+  enabled: boolean;
+  headline: string;
+  body: string;
+  short_description: string;
+  verified_facts: string[];
+  hashtags: string[];
+  cta: string;
+  target_url: string;
+  image_url: string | null;
+  image_alt: string | null;
+  platform_status: SocialVariantStatus;
+  external_post_id: string | null;
+  external_post_url: string | null;
+  idempotency_key: string;
+  published_at: string | null;
+  manual_shared_at?: string | null;
+  last_error: string | null;
+  suggestedImageDescription?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type SocialPostOverallStatus =
+  | 'draft'
+  | 'ready_for_review'
+  | 'approved'
+  | 'scheduled_manually'
+  | 'shared_manually'
+  | 'published_manually'
+  | 'scheduled'
+  | 'publishing'
+  | 'published'
+  | 'partially_published'
+  | 'failed'
+  | 'cancelled';
+
+export interface SocialPostRecord {
+  id: string;
+  source_type: SocialSourceType;
+  source_id: string;
+  source_slug: string;
+  source_title: string;
+  source_url: string;
+  source_updated_at: string | null;
+  source_content_hash: string | null;
+  sourceUpdatedAfterDraft?: boolean;
+  latestSourceHash?: string | null;
+  utm_source: string;
+  utm_medium: string;
+  utm_campaign: string;
+  utm_content: string;
+  image_url: string | null;
+  image_alt: string | null;
+  status: SocialPostOverallStatus;
+  scheduled_for: string | null;
+  manual_shared_at?: string | null;
+  timezone: string;
+  approved_by: string | null;
+  approved_at: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  variants: SocialPostVariant[];
+}
+
+export interface SocialPublishLog {
+  id: string;
+  post_id: string | null;
+  variant_id: string | null;
+  platform: SocialPlatform | 'system';
+  action: string;
+  status: 'success' | 'failed' | 'skipped' | 'info';
+  request_summary: Record<string, any>;
+  response_summary: Record<string, any>;
+  error_message: string | null;
+  actor_id: string | null;
+  created_at: string;
+}
+
+export interface SocialAnalyticsOverview {
+  ga4MeasurementId: string;
+  ga4UtmAvailable: boolean;
+  ga4StatusMessage: string;
+  ga4DistinctionNotice: string;
+  counts: {
+    totalCampaigns: number;
+    draft: number;
+    readyForReview: number;
+    approved: number;
+    scheduledManually: number;
+    sharedManually: number;
+    publishedManually: number;
+    cancelled: number;
+    sharedVariants: number;
+    recentLogCount: number;
+  };
+  trackedCampaignLinks: Array<{
+    postId: string;
+    sourceType: SocialSourceType;
+    sourceTitle: string;
+    status: SocialPostOverallStatus;
+    utmCampaign: string;
+    utmContent: string;
+    variants: Array<{
+      platform: SocialPlatform;
+      platformStatus: SocialVariantStatus;
+      targetUrl: string;
+      externalPostUrl: string | null;
+      publishedAt: string | null;
+      manualSharedAt: string | null;
+    }>;
+  }>;
+}
+

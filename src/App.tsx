@@ -4,6 +4,7 @@ import { Toaster } from 'sonner';
 import ErrorBoundary from './components/ErrorBoundary';
 import Layout from './components/layout/Layout';
 import ScrollToTop from './components/layout/ScrollToTop';
+import AdminLoadingShell from './components/admin/AdminLoadingShell';
 import Home from './pages/Home';
 import { supabase } from './lib/supabase';
 import {
@@ -146,7 +147,7 @@ export default function App() {
         <Route
           path="/admin"
           element={
-            <Suspense fallback={<PageFallback />}>
+            <Suspense fallback={<AdminLoadingShell statusMessage="Loading Editorial CMS…" />}>
               <AdminDashboardPage />
             </Suspense>
           }

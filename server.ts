@@ -5,7 +5,6 @@ import fs from "fs";
 import zlib from "zlib";
 import dotenv from "dotenv";
 import sharp from "sharp";
-import { fileURLToPath } from "url";
 import type { ViteDevServer } from "vite";
 import {
   SEED_ARTICLE_BY_SLUG,
@@ -65,40 +64,18 @@ import {
   OFFICIAL_CONTACT_EMAIL,
   renderTrustPageSsrHtml,
 } from "./src/lib/trustContent";
+import {
+  registerSocialStudioRoutes,
+  runDueScheduledSocialPosts,
+} from "./server/socialStudioRoutes";
 
 dotenv.config();
 
 let devViteServer: ViteDevServer | null = null;
 
-let activeFilename = "";
-let activeDirname = "";
-
-try {
-  // @ts-ignore
-  if (typeof __filename !== "undefined") {
-    // @ts-ignore
-    activeFilename = __filename;
-  }
-} catch (e) {}
-
-try {
-  // @ts-ignore
-  if (typeof __dirname !== "undefined") {
-    // @ts-ignore
-    activeDirname = __dirname;
-  }
-} catch (e) {}
-
-if (!activeFilename && typeof import.meta !== "undefined" && import.meta.url) {
-  activeFilename = fileURLToPath(import.meta.url);
-}
-
-if (!activeDirname) {
-  activeDirname = activeFilename ? path.dirname(activeFilename) : process.cwd();
-}
-
 const PORT = 3000;
 export const app = express();
+app.set("trust proxy", 1);
 
 app.use((req, res, next) => {
   if (req.method === "HEAD") return next();
@@ -769,11 +746,146 @@ function injectSsrRootShell(
     </footer>
   </div></div>`;
 
+  return replaceSsrRootBlock(html, shell);
+}
+
+function replaceSsrRootBlock(html: string, rootElementHtml: string): string {
   const rootMarkerRegex = /<!--AMAAN_SSR_ROOT_START-->[\s\S]*?<!--AMAAN_SSR_ROOT_END-->/i;
   if (rootMarkerRegex.test(html)) {
-    return html.replace(rootMarkerRegex, `<!--AMAAN_SSR_ROOT_START-->${shell}<!--AMAAN_SSR_ROOT_END-->`);
+    return html.replace(rootMarkerRegex, `<!--AMAAN_SSR_ROOT_START-->${rootElementHtml}<!--AMAAN_SSR_ROOT_END-->`);
   }
-  return html.replace(/<div\s+id=["']root["']\s*>\s*<\/div>/i, shell);
+  return html.replace(/<div\s+id=["']root["']\s*>\s*<\/div>/i, rootElementHtml);
+}
+
+function buildAdminWorkspaceLoadingHtml(): string {
+  const navBarWidths = ["6rem", "7rem", "5rem", "8rem", "6rem", "4rem", "5rem", "7rem", "8rem", "7rem", "7rem", "8rem"];
+  const navRows = navBarWidths
+    .map((width, index) => {
+      const isFirst = index === 0;
+      return `<div style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 0.75rem;min-height:42px;border-radius:0.25rem;${
+        isFirst ? "background:#1E3A5F;" : ""
+      }">
+        <span style="width:1rem;height:1rem;border-radius:2px;flex-shrink:0;background:${
+          isFirst ? "rgba(255,255,255,0.35)" : "#EAE5DC"
+        };"></span>
+        <span style="height:0.75rem;width:${width};border-radius:0.25rem;background:${
+          isFirst ? "rgba(255,255,255,0.85)" : "#EFECE6"
+        };"></span>
+      </div>`;
+    })
+    .join("");
+
+  const statCards = Array.from({ length: 8 })
+    .map(
+      () => `<div style="background:#FFFFFF;border:1px solid #E5E0D8;border-radius:0.25rem;padding:0.875rem 1rem;min-height:92px;box-sizing:border-box;">
+        <div style="height:0.75rem;width:5.5rem;border-radius:0.25rem;background:#EFECE6;margin-bottom:0.75rem;"></div>
+        <div style="height:1.75rem;width:3.5rem;border-radius:0.25rem;background:#E7E2D8;"></div>
+      </div>`
+    )
+    .join("");
+
+  return `<div id="root"><div data-amaan-admin-shell="true" style="min-height:100vh;background:#FAF8F5;color:#141413;display:flex;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-sizing:border-box;">
+    <style>
+      body { margin: 0; background-color: #FAF8F5; color: #141413; }
+      [data-amaan-admin-shell="true"] * { box-sizing: border-box; }
+      .amaan-ssr-admin-aside { display: none; width: 16rem; flex-shrink: 0; background: #FFFFFF; border-right: 1px solid #E5E0D8; flex-direction: column; }
+      .amaan-ssr-admin-menu { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 0.25rem; background: #FAF8F5; border: 1px solid #E5E0D8; flex-shrink: 0; }
+      .amaan-ssr-admin-crumb { display: none; }
+      .amaan-ssr-admin-header { padding: 0.625rem 0.75rem; }
+      .amaan-ssr-admin-pad { padding: 0.875rem; }
+      .amaan-ssr-admin-banner { display: flex; flex-direction: column; gap: 1rem; }
+      .amaan-ssr-admin-cta { width: 100%; height: 44px; }
+      .amaan-ssr-admin-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+      .amaan-ssr-admin-panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+      @media (min-width: 640px) {
+        .amaan-ssr-admin-crumb { display: inline; }
+        .amaan-ssr-admin-header { padding: 0.875rem 1.5rem; }
+        .amaan-ssr-admin-pad { padding: 1.5rem; }
+        .amaan-ssr-admin-banner { flex-direction: row; align-items: center; justify-content: space-between; }
+        .amaan-ssr-admin-cta { width: 11rem; }
+        .amaan-ssr-admin-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+        .amaan-ssr-admin-panels { gap: 1.5rem; }
+      }
+      @media (min-width: 1024px) {
+        .amaan-ssr-admin-aside { display: flex; }
+        .amaan-ssr-admin-menu { display: none; }
+        .amaan-ssr-admin-pad { padding: 2rem; }
+        .amaan-ssr-admin-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+    </style>
+    <aside class="amaan-ssr-admin-aside">
+      <div style="padding:1.25rem 1rem;border-bottom:1px solid #E5E0D8;display:flex;align-items:center;justify-content:space-between;">
+        <div style="min-width:0;">
+          <img src="/images/amaanestate-logo.png" alt="AmaanEstate" width="150" height="48" style="display:block;height:2.75rem;width:auto;max-width:150px;object-fit:contain;" />
+          <p style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#8C4A27;font-weight:600;margin:0.25rem 0 0;">Editorial CMS</p>
+        </div>
+      </div>
+      <div style="padding:0.625rem;display:flex;flex-direction:column;gap:0.25rem;flex:1;">${navRows}</div>
+      <div style="padding:0.75rem;border-top:1px solid #E5E0D8;">
+        <div style="height:2.25rem;border-radius:0.25rem;background:#EFECE6;"></div>
+      </div>
+    </aside>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+      <header class="amaan-ssr-admin-header" style="background:#FFFFFF;border-bottom:1px solid #E5E0D8;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;position:sticky;top:0;z-index:30;">
+        <div style="display:flex;align-items:center;gap:0.625rem;min-width:0;">
+          <span class="amaan-ssr-admin-menu" aria-hidden="true">
+            <span style="width:1rem;height:0.625rem;border-top:2px solid rgba(92,90,85,0.45);border-bottom:2px solid rgba(92,90,85,0.45);display:block;"></span>
+          </span>
+          <div style="font-size:0.8125rem;color:#5C5A55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            <span class="amaan-ssr-admin-crumb">AMAAN ESTATE CMS / </span>
+            <strong style="color:#141413;font-weight:600;">Overview</strong>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.625rem;flex-shrink:0;">
+          <span style="font-size:0.75rem;font-weight:500;color:#5C5A55;white-space:nowrap;">Loading Editorial CMS…</span>
+          <span style="width:1.75rem;height:1.75rem;border-radius:9999px;background:#EBE6DF;display:inline-block;"></span>
+        </div>
+      </header>
+      <main class="amaan-ssr-admin-pad" style="max-width:1400px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:1.5rem;">
+        <div class="amaan-ssr-admin-banner" style="background:#FFFFFF;border:1px solid #E5E0D8;border-radius:0.25rem;padding:1.25rem 1.5rem;">
+          <div>
+            <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:600;color:#8C4A27;margin:0 0 0.35rem;">Editorial Operations</p>
+            <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:1.375rem;font-weight:600;color:#141413;margin:0 0 0.25rem;">AMAAN ESTATE Publishing Overview</h1>
+            <p style="font-size:0.875rem;color:#5C5A55;margin:0;">Preparing editorial workspace and verifying permissions…</p>
+          </div>
+          <div class="amaan-ssr-admin-cta" style="border-radius:0.25rem;background:rgba(30,58,95,0.14);flex-shrink:0;"></div>
+        </div>
+        <div class="amaan-ssr-admin-stats">${statCards}</div>
+        <div class="amaan-ssr-admin-panels">
+          <div style="background:#FFFFFF;border:1px solid #E5E0D8;border-radius:0.25rem;height:16rem;"></div>
+          <div style="background:#FFFFFF;border:1px solid #E5E0D8;border-radius:0.25rem;height:16rem;"></div>
+        </div>
+      </main>
+    </div>
+  </div></div>`;
+}
+
+function buildAuthUtilityLoadingHtml(heading: string, subtitle: string): string {
+  return `<div id="root"><div data-amaan-auth-shell="true" style="min-height:100vh;display:flex;flex-direction:column;background:#FAF8F5;color:#141413;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+    <style>
+      body { margin: 0; background-color: #FAF8F5; color: #141413; }
+      [data-amaan-auth-shell="true"] * { box-sizing: border-box; }
+    </style>
+    <header style="background:#FAF8F5;border-bottom:1px solid #E5E0D8;height:4.25rem;display:flex;align-items:center;padding:0 1.5rem;">
+      <div style="max-width:80rem;width:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between;">
+        <img src="/images/amaanestate-logo.png" alt="AmaanEstate" width="150" height="48" style="display:block;height:2.75rem;width:auto;max-width:150px;object-fit:contain;" />
+      </div>
+    </header>
+    <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;">
+      <div style="width:100%;max-width:28rem;background:#FFFFFF;border:1px solid #E5E0D8;border-radius:0.25rem;padding:2rem;">
+        <div style="border-bottom:1px solid #E5E0D8;padding-bottom:1.25rem;margin-bottom:1.25rem;">
+          <img src="/images/amaanestate-logo.png" alt="AmaanEstate" width="160" height="52" style="display:block;height:3.25rem;width:auto;max-width:160px;object-fit:contain;margin-bottom:0.75rem;" />
+          <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:1.375rem;font-weight:600;color:#141413;margin:0 0 0.35rem;">${escapeHtml(heading)}</h1>
+          <p style="font-size:0.875rem;color:#5C5A55;margin:0;line-height:1.5;">${escapeHtml(subtitle)}</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div style="height:2.5rem;border-radius:0.25rem;background:#F5F2EC;"></div>
+          <div style="height:2.5rem;border-radius:0.25rem;background:#F5F2EC;"></div>
+          <div style="height:2.5rem;border-radius:0.25rem;background:rgba(30,58,95,0.14);margin-top:0.25rem;"></div>
+        </div>
+      </div>
+    </main>
+  </div></div>`;
 }
 
 function stripSeoHeadTags(templateHtml: string): string {
@@ -1018,6 +1130,7 @@ async function injectSpaRouteMetadata(
     lang?: string;
     structuredData?: Array<Record<string, any>>;
     ssrMainHtml?: string;
+    ssrRootHtml?: string;
     baseUrl?: string;
     preloadHeroImage?: boolean;
   }
@@ -1108,7 +1221,9 @@ async function injectSpaRouteMetadata(
     clientId: adSenseSettings.clientId,
   });
 
-  if (options.ssrMainHtml) {
+  if (options.ssrRootHtml) {
+    html = replaceSsrRootBlock(html, options.ssrRootHtml);
+  } else if (options.ssrMainHtml) {
     html = injectSsrRootShell(html, { mainHtml: options.ssrMainHtml });
   }
   return html;
@@ -1218,6 +1333,9 @@ registerSeoRoutes(app);
 
 // Register Global Real Estate Market Intelligence API Routes
 registerGlobalMarketsRoutes(app);
+
+// Register Social Media Studio Routes (OAuth, Gemini Copy Generation, Publishing, Calendar & Analytics)
+registerSocialStudioRoutes(app);
 
 function setNoCacheSeoHeaders(res: express.Response) {
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=0, must-revalidate");
@@ -2624,19 +2742,63 @@ app.use(async (req, res, next) => {
 
     // 4. Private / Search Utility Pages (noindex, nofollow — never run AdSense)
     if (NOINDEX_SPA_ROUTES.has(cleanPath)) {
-      const utilityHeading =
-        cleanPath === "/search"
-          ? "Search AMAAN ESTATE Archive"
-          : cleanPath.startsWith("/admin")
-          ? "Editorial Administration"
-          : "AMAAN ESTATE Account";
+      if (cleanPath === "/admin") {
+        const html = await injectSpaRouteMetadata(templateHtml, {
+          pathname: cleanPath,
+          noIndex: true,
+          robotsDirective: "noindex, nofollow",
+          title: "Editorial CMS Dashboard | AmaanEstate",
+          description: "AMAAN ESTATE editorial content and research workspace.",
+          baseUrl,
+          ssrRootHtml: buildAdminWorkspaceLoadingHtml(),
+        });
+        return sendHtmlPage(req, res, 200, html);
+      }
+
+      if (
+        cleanPath === "/admin/login" ||
+        cleanPath === "/login" ||
+        cleanPath === "/register" ||
+        cleanPath === "/account"
+      ) {
+        const routeTitle =
+          cleanPath === "/admin/login"
+            ? "Editorial Sign In | AmaanEstate"
+            : cleanPath === "/register"
+            ? "Create Account | AmaanEstate"
+            : cleanPath === "/login"
+            ? "Sign In | AmaanEstate"
+            : "My Account | AmaanEstate";
+        const heading =
+          cleanPath === "/admin/login"
+            ? "Editorial Sign In"
+            : cleanPath === "/register"
+            ? "Create Your Account"
+            : cleanPath === "/account"
+            ? "AMAAN ESTATE Account"
+            : "Sign In to AMAAN ESTATE";
+        const subtitle =
+          cleanPath === "/account"
+            ? "Loading your reader and account settings…"
+            : "Loading AMAAN ESTATE authentication…";
+        const html = await injectSpaRouteMetadata(templateHtml, {
+          pathname: cleanPath,
+          noIndex: true,
+          robotsDirective: "noindex, nofollow",
+          title: routeTitle,
+          baseUrl,
+          ssrRootHtml: buildAuthUtilityLoadingHtml(heading, subtitle),
+        });
+        return sendHtmlPage(req, res, 200, html);
+      }
+
       const html = await injectSpaRouteMetadata(templateHtml, {
         pathname: cleanPath,
         noIndex: true,
         robotsDirective: "noindex, nofollow",
-        title: cleanPath === "/search" ? "Search Archive | AmaanEstate" : "AmaanEstate Account",
+        title: "Search Archive | AmaanEstate",
         baseUrl,
-        ssrMainHtml: `<section><h1>${escapeHtml(utilityHeading)}</h1><p>This utility page is excluded from search indexing and advertising scripts.</p></section>`,
+        ssrMainHtml: `<section><h1>Search AMAAN ESTATE Archive</h1><p>Search international real estate research, market intelligence, and editorial reporting.</p></section>`,
       });
       return sendHtmlPage(req, res, 200, html);
     }
@@ -2728,10 +2890,28 @@ async function startServer() {
       server: {
         middlewareMode: true,
         hmr: disableHmr ? false : { server: httpServer },
+        ...(disableHmr ? { ws: false } : {}),
       },
       appType: "spa",
     });
     devViteServer = vite;
+    if (disableHmr) {
+      app.get("/@vite/client", async (req, res, next) => {
+        try {
+          const transformed = await vite.transformRequest("/@vite/client");
+          if (!transformed?.code) return next();
+          const code = transformed.code.replace(
+            /transport\.connect\(createHMRHandler\(handleMessage\)\);?/g,
+            "/* HMR WebSocket disabled in this environment */"
+          );
+          res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+          res.setHeader("Cache-Control", "no-store");
+          return res.status(200).send(code);
+        } catch {
+          return next();
+        }
+      });
+    }
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), "dist");
@@ -2759,10 +2939,15 @@ async function startServer() {
     });
   }
 
+  const schedulerInterval = setInterval(() => {
+    void runDueScheduledSocialPosts();
+  }, 60_000);
+
   let shuttingDown = false;
   const shutdown = async (signal: string) => {
     if (shuttingDown) return;
     shuttingDown = true;
+    clearInterval(schedulerInterval);
     try {
       await Promise.allSettled([
         devViteServer ? devViteServer.close() : Promise.resolve(),

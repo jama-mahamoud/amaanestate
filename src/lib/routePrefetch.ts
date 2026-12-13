@@ -1,3 +1,13 @@
+import {
+  getCategoryBySlug,
+  getPublishedArticles,
+  prefetchArticleBySlug,
+} from '../services/editorialService';
+import {
+  getGlobalMarketComparisonBySlug,
+  getGlobalMarketCountryPageData,
+} from '../services/globalMarketsService';
+
 const CATEGORY_SLUGS = new Set([
   'investment',
   'architecture',
@@ -7,7 +17,6 @@ const CATEGORY_SLUGS = new Set([
 ]);
 
 export const pageLoaders = {
-  home: () => import('../pages/Home'),
   globalMarketsIndex: () => import('../pages/GlobalMarketsIndexPage'),
   globalMarket: () => import('../pages/GlobalMarketPage'),
   globalMarketComparison: () => import('../pages/GlobalMarketComparisonPage'),
@@ -46,7 +55,7 @@ export function prefetchRoute(rawHref?: string | null): void {
   const cleanPath = (rawHref.split('#')[0].split('?')[0] || '/').replace(/\/+$/, '') || '/';
 
   if (cleanPath === '/') {
-    runOnce('home', pageLoaders.home);
+    // Home is statically bundled with the app shell.
     return;
   }
 
@@ -60,9 +69,7 @@ export function prefetchRoute(rawHref?: string | null): void {
     const slug = cleanPath.slice('/global-markets/comparisons/'.length);
     if (slug && !prefetchedDataKeys.has(`comp:${slug}`)) {
       prefetchedDataKeys.add(`comp:${slug}`);
-      import('../services/globalMarketsService')
-        .then((m) => m.getGlobalMarketComparisonBySlug(decodeURIComponent(slug)))
-        .catch(() => {});
+      getGlobalMarketComparisonBySlug(decodeURIComponent(slug)).catch(() => {});
     }
     return;
   }
@@ -72,9 +79,7 @@ export function prefetchRoute(rawHref?: string | null): void {
     const parts = cleanPath.slice('/global-markets/'.length).split('/').filter(Boolean);
     if (parts[0] && !prefetchedDataKeys.has(`country:${parts[0]}`)) {
       prefetchedDataKeys.add(`country:${parts[0]}`);
-      import('../services/globalMarketsService')
-        .then((m) => m.getGlobalMarketCountryPageData(decodeURIComponent(parts[0])))
-        .catch(() => {});
+      getGlobalMarketCountryPageData(decodeURIComponent(parts[0])).catch(() => {});
     }
     return;
   }
@@ -84,9 +89,7 @@ export function prefetchRoute(rawHref?: string | null): void {
     const slug = cleanPath.slice('/articles/'.length);
     if (slug && !prefetchedDataKeys.has(`art:${slug}`)) {
       prefetchedDataKeys.add(`art:${slug}`);
-      import('../services/editorialService')
-        .then((m) => m.prefetchArticleBySlug(decodeURIComponent(slug)))
-        .catch(() => {});
+      prefetchArticleBySlug(decodeURIComponent(slug)).catch(() => {});
     }
     return;
   }
@@ -104,12 +107,8 @@ export function prefetchRoute(rawHref?: string | null): void {
       : singleSegment;
     if (catSlug && !prefetchedDataKeys.has(`cat:${catSlug}`)) {
       prefetchedDataKeys.add(`cat:${catSlug}`);
-      import('../services/editorialService')
-        .then((m) => {
-          m.getCategoryBySlug(catSlug).catch(() => {});
-          m.getPublishedArticles({ categorySlug: catSlug, sortBy: 'latest' }).catch(() => {});
-        })
-        .catch(() => {});
+      getCategoryBySlug(catSlug).catch(() => {});
+      getPublishedArticles({ categorySlug: catSlug, sortBy: 'latest' }).catch(() => {});
     }
     return;
   }

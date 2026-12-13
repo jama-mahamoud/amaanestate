@@ -42,6 +42,12 @@ export default defineConfig(() => {
             if (/\/node_modules\/lucide-react\//.test(normalized)) {
               return 'vendor-icons';
             }
+            if (/\/node_modules\/(?:recharts|victory-vendor|d3-[^/]+)\//.test(normalized)) {
+              return 'vendor-charts';
+            }
+            if (/\/node_modules\/(?:@tiptap|prosemirror[^/]*)\//.test(normalized)) {
+              return 'vendor-editor';
+            }
             return undefined;
           },
         },

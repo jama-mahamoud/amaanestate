@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
@@ -20,6 +20,7 @@ import {
   PanelLeftOpen,
   Plus,
   Settings,
+  Share2,
   ShieldCheck,
   Tags as TagsIcon,
   UserCircle,
@@ -47,7 +48,6 @@ import {
   getAdminCategories,
   getContactMessages,
   getCurrentAdminProfile,
-  getCurrentUserProfile,
   getDashboardMetrics,
   getMediaLibrary,
   getSubscribers,
@@ -61,6 +61,7 @@ import {
   getAdminGlobalMarkets,
 } from '../../services/globalMarketsService';
 import { supabase } from '../../lib/supabase';
+import { getSharedUserProfile } from '../../lib/authSession';
 import { resolveEditorialImage } from '../../lib/editorialImages';
 import {
   clearInternalTrafficMarker,
@@ -71,28 +72,80 @@ import {
 } from '../../lib/internalTraffic';
 import { useSEO } from '../../hooks/useSEO';
 import BrandLogo from '../../components/layout/BrandLogo';
+import AdminLoadingShell from '../../components/admin/AdminLoadingShell';
 import AdminOverviewSection from '../../components/admin/AdminOverviewSection';
-import AdminArticlesSection from '../../components/admin/AdminArticlesSection';
-import ArticleEditorView from '../../components/admin/ArticleEditorView';
-import AdminGlobalMarketsSection from '../../components/admin/AdminGlobalMarketsSection';
-import {
-  AuthorsSection,
-  CategoriesSection,
-  TagsSection,
-} from '../../components/admin/AdminTaxonomiesSection';
-import AdminMediaSection from '../../components/admin/AdminMediaSection';
-import {
-  MessagesSection,
-  SubscribersSection,
-} from '../../components/admin/AdminAudienceSection';
-import {
-  EditorialSettingsSection,
-  MyAccountSection,
-  SeoSettingsSection,
-} from '../../components/admin/AdminSettingsSection';
-import SeoDashboardSection from '../../components/admin/SeoDashboardSection';
-import ArticlePreviewModal from '../../components/admin/ArticlePreviewModal';
 import { toast } from 'sonner';
+
+const AdminArticlesSection = React.lazy(
+  () => import('../../components/admin/AdminArticlesSection')
+);
+const ArticleEditorView = React.lazy(
+  () => import('../../components/admin/ArticleEditorView')
+);
+const AdminGlobalMarketsSection = React.lazy(
+  () => import('../../components/admin/AdminGlobalMarketsSection')
+);
+const CategoriesSection = React.lazy(() =>
+  import('../../components/admin/AdminTaxonomiesSection').then((m) => ({
+    default: m.CategoriesSection,
+  }))
+);
+const TagsSection = React.lazy(() =>
+  import('../../components/admin/AdminTaxonomiesSection').then((m) => ({
+    default: m.TagsSection,
+  }))
+);
+const AuthorsSection = React.lazy(() =>
+  import('../../components/admin/AdminTaxonomiesSection').then((m) => ({
+    default: m.AuthorsSection,
+  }))
+);
+const AdminMediaSection = React.lazy(
+  () => import('../../components/admin/AdminMediaSection')
+);
+const SubscribersSection = React.lazy(() =>
+  import('../../components/admin/AdminAudienceSection').then((m) => ({
+    default: m.SubscribersSection,
+  }))
+);
+const MessagesSection = React.lazy(() =>
+  import('../../components/admin/AdminAudienceSection').then((m) => ({
+    default: m.MessagesSection,
+  }))
+);
+const SeoDashboardSection = React.lazy(
+  () => import('../../components/admin/SeoDashboardSection')
+);
+const SocialMediaStudioSection = React.lazy(
+  () => import('../../components/admin/SocialMediaStudioSection')
+);
+const SeoSettingsSection = React.lazy(() =>
+  import('../../components/admin/AdminSettingsSection').then((m) => ({
+    default: m.SeoSettingsSection,
+  }))
+);
+const EditorialSettingsSection = React.lazy(() =>
+  import('../../components/admin/AdminSettingsSection').then((m) => ({
+    default: m.EditorialSettingsSection,
+  }))
+);
+const MyAccountSection = React.lazy(() =>
+  import('../../components/admin/AdminSettingsSection').then((m) => ({
+    default: m.MyAccountSection,
+  }))
+);
+const ArticlePreviewModal = React.lazy(
+  () => import('../../components/admin/ArticlePreviewModal')
+);
+
+function AdminTabFallback() {
+  return (
+    <div className="space-y-4" aria-busy="true" aria-label="Loading editorial section">
+      <div className="bg-white border border-[#E5E0D8] rounded p-6 h-28 animate-pulse" />
+      <div className="bg-white border border-[#E5E0D8] rounded p-6 h-72 animate-pulse" />
+    </div>
+  );
+}
 
 type AdminTab =
   | 'overview'
@@ -106,6 +159,7 @@ type AdminTab =
   | 'subscribers'
   | 'messages'
   | 'seo-dashboard'
+  | 'social-studio'
   | 'seo-settings'
   | 'editorial-settings'
   | 'account';
@@ -226,7 +280,7 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     let active = true;
     async function verifySession() {
-      const userProf = await getCurrentUserProfile();
+      const userProf = await getSharedUserProfile();
       if (!active) return;
       if (!userProf) {
         navigate('/login', { replace: true });
@@ -298,11 +352,7 @@ export default function AdminDashboardPage() {
   };
 
   if (checkingAuth) {
-    return (
-      <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center text-sm text-[#5C5A55]">
-        Verifying editorial session and role permissions...
-      </div>
-    );
+    return <AdminLoadingShell statusMessage="Verifying editorial session…" />;
   }
 
   const isAdmin = profile?.role?.name === 'admin';
@@ -329,6 +379,7 @@ export default function AdminDashboardPage() {
       count: metrics.unreadMessages > 0 ? metrics.unreadMessages : undefined,
     },
     { id: 'seo-dashboard', label: 'SEO Intelligence', icon: <LineChart size={16} /> },
+    { id: 'social-studio', label: 'Social Media Studio', icon: <Share2 size={16} /> },
     ...(isAdmin
       ? [
           { id: 'seo-settings' as AdminTab, label: 'SEO & Website Settings', icon: <Globe size={16} /> },
@@ -619,7 +670,7 @@ export default function AdminDashboardPage() {
               ))}
             </div>
           ) : (
-            <>
+            <Suspense fallback={<AdminTabFallback />}>
               {activeTab === 'overview' && (
                 <AdminOverviewSection
                   metrics={metrics}
@@ -731,6 +782,16 @@ export default function AdminDashboardPage() {
                 />
               )}
 
+              {activeTab === 'social-studio' && (
+                <SocialMediaStudioSection
+                  articles={articles}
+                  globalMarkets={globalMarkets}
+                  comparisons={globalMarketComparisons}
+                  media={media}
+                  onMediaAdded={(item) => setMedia((prev) => [item, ...prev])}
+                />
+              )}
+
               {activeTab === 'seo-settings' && isAdmin && (
                 <SeoSettingsSection
                   siteSettings={siteSettings}
@@ -763,22 +824,24 @@ export default function AdminDashboardPage() {
                   onSignOut={handleSignOut}
                 />
               )}
-            </>
+            </Suspense>
           )}
         </main>
       </div>
 
       {/* Article Preview Modal */}
       {previewArticle && (
-        <ArticlePreviewModal
-          open={Boolean(previewArticle)}
-          onClose={() => setPreviewArticle(null)}
-          article={{
-            ...previewArticle,
-            featured_image_alt:
-              media.find((m) => m.public_url === previewArticle.featured_image)?.alt_text || '',
-          }}
-        />
+        <Suspense fallback={null}>
+          <ArticlePreviewModal
+            open={Boolean(previewArticle)}
+            onClose={() => setPreviewArticle(null)}
+            article={{
+              ...previewArticle,
+              featured_image_alt:
+                media.find((m) => m.public_url === previewArticle.featured_image)?.alt_text || '',
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );
