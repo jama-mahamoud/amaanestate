@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Copy, Share2 } from 'lucide-react';
 import { Article } from '../types';
 import { getPublishedArticleBySlug, getRelatedArticles } from '../services/editorialService';
+import { isEditorialDeskAuthor } from '../lib/authorAttribution';
 import { resolveEditorialImage } from '../lib/editorialImages';
 import { getCanonicalOrigin, useSEO } from '../hooks/useSEO';
 import {
@@ -157,17 +158,18 @@ export default function ArticleDetailsPage() {
       wordCount,
       ...(absoluteImg ? { image: [absoluteImg] } : {}),
       ...(articleKeywords && articleKeywords.length > 0 ? { keywords: articleKeywords.join(', ') } : {}),
-      author: article.author?.name
-        ? {
-            '@type': 'Person',
-            name: article.author.name,
-          }
-        : {
-            '@type': 'Organization',
-            '@id': 'https://www.amaanestate.com/#organization',
-            name: 'AmaanEstate',
-            url: 'https://www.amaanestate.com/',
-          },
+      author:
+        article.author?.name && !isEditorialDeskAuthor(article.author)
+          ? {
+              '@type': 'Person',
+              name: article.author.name,
+            }
+          : {
+              '@type': 'Organization',
+              '@id': 'https://www.amaanestate.com/#organization',
+              name: article.author?.name || 'AmaanEstate',
+              url: 'https://www.amaanestate.com/',
+            },
       publisher: {
         '@type': 'Organization',
         '@id': 'https://www.amaanestate.com/#organization',
@@ -471,7 +473,8 @@ export default function ArticleDetailsPage() {
 
 
           {/* Author Bio Card */}
-          {article.author && (
+          {article.author &&
+            (!isEditorialDeskAuthor(article.author) || Boolean(article.author.bio?.trim())) && (
             <section
               aria-label="About the author"
               className="bg-white border border-[#E5E0D8] rounded p-4 sm:p-6 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start"

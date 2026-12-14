@@ -68,6 +68,8 @@ import {
   registerSocialStudioRoutes,
   runDueScheduledSocialPosts,
 } from "./server/socialStudioRoutes";
+import { registerAdvertisingRoutes } from "./server/advertisingRoutes";
+import { isEditorialDeskAuthor } from "./src/lib/authorAttribution";
 
 dotenv.config();
 
@@ -991,14 +993,15 @@ async function injectArticleOgMetadata(
           wordCount,
           image: [absoluteImageUrl],
           ...(tagNames.length > 0 ? { keywords: tagNames.join(", ") } : {}),
-          author: article.author?.name
-            ? { "@type": "Person", name: article.author.name }
-            : {
-                "@type": "Organization",
-                "@id": `${baseUrl}/#organization`,
-                name: "AmaanEstate",
-                url: `${baseUrl}/`,
-              },
+          author:
+            article.author?.name && !isEditorialDeskAuthor(article.author)
+              ? { "@type": "Person", name: article.author.name }
+              : {
+                  "@type": "Organization",
+                  "@id": `${baseUrl}/#organization`,
+                  name: article.author?.name || "AmaanEstate",
+                  url: `${baseUrl}/`,
+                },
           publisher: {
             "@type": "Organization",
             "@id": `${baseUrl}/#organization`,
@@ -1315,6 +1318,8 @@ app.get("/api/health", async (req, res) => {
         checkEndpoint("seo_audit_runs", "seo_audit_runs?select=id&limit=0"),
         checkEndpoint("gsc_connections", "gsc_connections?select=id&limit=0"),
         checkEndpoint("gsc_analytics_cache", "gsc_analytics_cache?select=id&limit=0"),
+        checkEndpoint("contact_messages", "contact_messages?select=id,name,email,subject,message,status,admin_notes&limit=0"),
+        checkEndpoint("advertising_inquiries", "advertising_inquiries?select=id&limit=0"),
       ]);
     }
 
@@ -1336,6 +1341,9 @@ registerGlobalMarketsRoutes(app);
 
 // Register Social Media Studio Routes (OAuth, Gemini Copy Generation, Publishing, Calendar & Analytics)
 registerSocialStudioRoutes(app);
+
+// Register Commercial Advertising Inquiry Routes
+registerAdvertisingRoutes(app);
 
 function setNoCacheSeoHeaders(res: express.Response) {
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=0, must-revalidate");
@@ -1696,6 +1704,7 @@ export async function collectSitemapEntries(baseUrl = SITE_URL): Promise<Sitemap
   const reservedStaticSlugs = new Set([
     "global-markets",
     "about",
+    "advertise",
     "contact",
     "editorial-policy",
     "corrections-policy",
@@ -1727,6 +1736,7 @@ export async function collectSitemapEntries(baseUrl = SITE_URL): Promise<Sitemap
   // 3. Indexable Static Editorial & Policy Pages
   const publicEditorialPaths = [
     "/about",
+    "/advertise",
     "/contact",
     "/editorial-policy",
     "/corrections-policy",
@@ -2712,8 +2722,13 @@ app.use(async (req, res, next) => {
     if (staticMeta) {
       const canonicalUrl = `${baseUrl}${cleanPath}`;
       const trustHtml = renderTrustPageSsrHtml(cleanPath);
+      const advertiseSsrHtml =
+        cleanPath === "/advertise"
+          ? `<section><h1>Reach a Global Real Estate Audience.</h1><p>Promote your brand, showcase your projects, and connect with readers interested in international property markets, investment, architecture, and construction.</p><h2>Commercial Services</h2><ul><li>Featured Business Promotion — Introductory starting price: $50</li><li>Sponsored Articles (clearly labeled and disclosed) — Introductory starting price: $100</li><li>Featured Property &amp; Development Promotion — Introductory starting price: $50</li><li>Market Research Partnerships — Introductory starting price: $150</li></ul><p>Direct contact: <a href="mailto:${escapeHtml(OFFICIAL_CONTACT_EMAIL)}">${escapeHtml(OFFICIAL_CONTACT_EMAIL)}</a></p></section>`
+          : null;
       const ssrMainHtml =
         trustHtml ||
+        advertiseSsrHtml ||
         `<section><h1>${escapeHtml(staticMeta.pageName)}</h1><p>${escapeHtml(staticMeta.description)}</p></section>`;
       const html = await injectSpaRouteMetadata(templateHtml, {
         pathname: cleanPath,

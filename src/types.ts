@@ -288,6 +288,40 @@ export interface ContactMessage {
   updated_at?: string;
 }
 
+export type AdvertisingServiceType =
+  | 'featured_business'
+  | 'sponsored_article'
+  | 'featured_property'
+  | 'market_research'
+  | 'custom_partnership';
+
+export type AdvertisingInquiryStatus =
+  | 'new'
+  | 'reviewing'
+  | 'quoted'
+  | 'accepted'
+  | 'declined'
+  | 'archived';
+
+export interface AdvertisingInquiry {
+  id: string;
+  full_name: string;
+  company_name: string;
+  business_email: string;
+  website_url?: string | null;
+  country: string;
+  service_interest: AdvertisingServiceType;
+  estimated_budget: string;
+  campaign_details: string;
+  status: AdvertisingInquiryStatus;
+  quoted_amount?: string;
+  admin_notes?: string;
+  source_path?: string;
+  storage_mode?: 'advertising_inquiries' | 'contact_messages_fallback' | 'local_demo';
+  created_at: string;
+  updated_at?: string;
+}
+
 export interface SiteSettings {
   id: number;
   site_name: string;
@@ -319,6 +353,7 @@ export interface DashboardMetrics {
   totalViews: number;
   unreadMessages: number;
   totalMessages: number;
+  newAdvertisingInquiries?: number;
 }
 
 export type PublicationStatus = 'draft' | 'published' | 'archived';

@@ -24,6 +24,7 @@ export const pageLoaders = {
   search: () => import('../pages/SearchPage'),
   articleDetails: () => import('../pages/ArticleDetailsPage'),
   about: () => import('../pages/AboutPage'),
+  advertise: () => import('../pages/AdvertisePage'),
   contact: () => import('../pages/ContactPage'),
   editorialPolicy: () => import('../pages/EditorialPolicyPage'),
   privacyPolicy: () => import('../pages/PrivacyPolicyPage'),
@@ -115,6 +116,7 @@ export function prefetchRoute(rawHref?: string | null): void {
 
   if (cleanPath === '/search') return runOnce('search', pageLoaders.search);
   if (cleanPath === '/about') return runOnce('about', pageLoaders.about);
+  if (cleanPath === '/advertise') return runOnce('advertise', pageLoaders.advertise);
   if (cleanPath === '/contact') return runOnce('contact', pageLoaders.contact);
   if (cleanPath === '/editorial-policy') return runOnce('editorialPolicy', pageLoaders.editorialPolicy);
   if (cleanPath === '/corrections-policy') return runOnce('correctionsPolicy', pageLoaders.correctionsPolicy);

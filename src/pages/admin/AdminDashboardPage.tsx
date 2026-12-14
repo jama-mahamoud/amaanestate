@@ -14,6 +14,7 @@ import {
   LineChart,
   LogOut,
   Mail,
+  Megaphone,
   Menu,
   MessageSquare,
   PanelLeftClose,
@@ -28,6 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  AdvertisingInquiry,
   Article,
   Author,
   Category,
@@ -60,6 +62,7 @@ import {
   getAdminGlobalMarketComparisons,
   getAdminGlobalMarkets,
 } from '../../services/globalMarketsService';
+import { getAdminAdvertisingInquiries } from '../../services/advertisingService';
 import { supabase } from '../../lib/supabase';
 import { getSharedUserProfile } from '../../lib/authSession';
 import { resolveEditorialImage } from '../../lib/editorialImages';
@@ -119,6 +122,9 @@ const SeoDashboardSection = React.lazy(
 const SocialMediaStudioSection = React.lazy(
   () => import('../../components/admin/SocialMediaStudioSection')
 );
+const AdminAdvertisingInquiriesSection = React.lazy(
+  () => import('../../components/admin/AdminAdvertisingInquiriesSection')
+);
 const SeoSettingsSection = React.lazy(() =>
   import('../../components/admin/AdminSettingsSection').then((m) => ({
     default: m.SeoSettingsSection,
@@ -158,6 +164,7 @@ type AdminTab =
   | 'media'
   | 'subscribers'
   | 'messages'
+  | 'advertising-inquiries'
   | 'seo-dashboard'
   | 'social-studio'
   | 'seo-settings'
@@ -211,6 +218,8 @@ export default function AdminDashboardPage() {
     GlobalMarketComparisonReport[]
   >([]);
   const [comparisonsSchemaPending, setComparisonsSchemaPending] = useState(false);
+  const [advertisingInquiries, setAdvertisingInquiries] = useState<AdvertisingInquiry[]>([]);
+  const [advertisingSchemaPending, setAdvertisingSchemaPending] = useState(false);
 
   const [editingArticle, setEditingArticle] = useState<Article | null>(null);
   const [editorInstanceKey, setEditorInstanceKey] = useState(0);
@@ -238,6 +247,7 @@ export default function AdminDashboardPage() {
         usersData,
         marketsRes,
         comparisonsRes,
+        adInquiriesRes,
       ] = await Promise.all([
         getDashboardMetrics(),
         getAdminArticles(),
@@ -252,6 +262,10 @@ export default function AdminDashboardPage() {
         getAdminGlobalMarkets().catch(() => ({ reports: [], schemaPending: true })),
         getAdminGlobalMarketComparisons().catch(() => ({
           comparisons: [],
+          schemaPending: true,
+        })),
+        getAdminAdvertisingInquiries().catch(() => ({
+          inquiries: [],
           schemaPending: true,
         })),
       ]);
@@ -270,6 +284,8 @@ export default function AdminDashboardPage() {
       setGlobalMarketsSchemaPending(marketsRes.schemaPending);
       setGlobalMarketComparisons(comparisonsRes.comparisons);
       setComparisonsSchemaPending(comparisonsRes.schemaPending);
+      setAdvertisingInquiries(adInquiriesRes.inquiries);
+      setAdvertisingSchemaPending(adInquiriesRes.schemaPending);
     } catch (err: any) {
       setLoadError(err?.message || 'Unable to synchronize editorial data from Supabase.');
     } finally {
@@ -377,6 +393,12 @@ export default function AdminDashboardPage() {
       label: 'Contact Messages',
       icon: <MessageSquare size={16} />,
       count: metrics.unreadMessages > 0 ? metrics.unreadMessages : undefined,
+    },
+    {
+      id: 'advertising-inquiries',
+      label: 'Advertising Inquiries',
+      icon: <Megaphone size={16} />,
+      count: advertisingInquiries.filter((i) => i.status === 'new').length || undefined,
     },
     { id: 'seo-dashboard', label: 'SEO Intelligence', icon: <LineChart size={16} /> },
     { id: 'social-studio', label: 'Social Media Studio', icon: <Share2 size={16} /> },
@@ -716,6 +738,7 @@ export default function AdminDashboardPage() {
                   authors={authors}
                   tags={tags}
                   media={media}
+                  currentUserProfile={profile}
                   onMediaAdded={(item) => setMedia((prev) => [item, ...prev])}
                   onTagAdded={(tag) =>
                     setTags((prev) =>
@@ -769,6 +792,15 @@ export default function AdminDashboardPage() {
               {activeTab === 'messages' && (
                 <MessagesSection
                   messages={messages}
+                  canDelete={isAdmin}
+                  onRefresh={loadAllData}
+                />
+              )}
+
+              {activeTab === 'advertising-inquiries' && (
+                <AdminAdvertisingInquiriesSection
+                  inquiries={advertisingInquiries}
+                  schemaPending={advertisingSchemaPending}
                   canDelete={isAdmin}
                   onRefresh={loadAllData}
                 />

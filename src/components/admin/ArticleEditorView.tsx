@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Calendar,
@@ -18,11 +18,19 @@ import {
   Author,
   Category,
   MediaItem,
+  Profile,
   RobotsDirective,
   SearchIntent,
   Tag,
 } from '../../types';
 import { createTag, updateMediaItem, upsertArticle } from '../../services/adminService';
+import {
+  findEditorialDeskAuthor,
+  findMappedAuthorForUser,
+  isEditorialDeskAuthor,
+  profileToAuthorIdentity,
+  resolveValidAuthor,
+} from '../../lib/authorAttribution';
 import { resolveEditorialImage } from '../../lib/editorialImages';
 import { analyzeArticleSeo } from '../../lib/seoAnalyzer';
 import { recommendInternalLinks } from '../../lib/internalLinker';
@@ -40,6 +48,7 @@ interface ArticleEditorViewProps {
   authors: Author[];
   tags: Tag[];
   media: MediaItem[];
+  currentUserProfile?: Profile | null;
   onMediaAdded: (item: MediaItem) => void;
   onTagAdded: (tag: Tag) => void;
   onBack: () => void;
@@ -71,13 +80,50 @@ export default function ArticleEditorView({
   authors,
   tags,
   media,
+  currentUserProfile = null,
   onMediaAdded,
   onTagAdded,
   onBack,
   onSaved,
 }: ArticleEditorViewProps) {
+  const userIdentity = useMemo(
+    () => profileToAuthorIdentity(currentUserProfile),
+    [currentUserProfile]
+  );
+
+  const selectableAuthors = useMemo(() => {
+    const active = authors.filter((a) => a.active !== false);
+    if (article?.author_id) {
+      const current = authors.find((a) => a.id === article.author_id);
+      if (current && !active.some((a) => a.id === current.id)) {
+        return [current, ...active];
+      }
+    }
+    return active.length > 0 ? active : authors;
+  }, [authors, article?.author_id]);
+
+  const mappedUserAuthor = useMemo(
+    () => findMappedAuthorForUser(selectableAuthors, userIdentity),
+    [selectableAuthors, userIdentity]
+  );
+
+  const editorialDeskAuthor = useMemo(
+    () => findEditorialDeskAuthor(selectableAuthors),
+    [selectableAuthors]
+  );
+
+  const resolvedDefaultAuthor = useMemo(
+    () =>
+      resolveValidAuthor({
+        requestedAuthorId: article?.author_id,
+        authors: selectableAuthors,
+        user: userIdentity,
+      }),
+    [article?.author_id, selectableAuthors, userIdentity]
+  );
+
   const initialCategoryId = article?.category_id || categories[0]?.id || '';
-  const initialAuthorId = article?.author_id || '';
+  const initialAuthorId = resolvedDefaultAuthor?.id || '';
   const initialFeaturedMedia = media.find((m) => m.public_url === article?.featured_image);
 
   const [title, setTitle] = useState(article?.title || '');
@@ -158,8 +204,19 @@ export default function ArticleEditorView({
     ? readingTimeOverride
     : computedReadingTime;
 
+  useEffect(() => {
+    if (selectableAuthors.length === 0) return;
+    const isValidSelection = Boolean(authorId && selectableAuthors.some((a) => a.id === authorId));
+    if (!isValidSelection && resolvedDefaultAuthor?.id) {
+      setAuthorId(resolvedDefaultAuthor.id);
+    }
+  }, [authorId, selectableAuthors, resolvedDefaultAuthor]);
+
   const activeCategory = categories.find((c) => c.id === categoryId) || null;
-  const activeAuthor = authors.find((a) => a.id === authorId) || null;
+  const activeAuthor =
+    authors.find((a) => a.id === authorId) ||
+    selectableAuthors.find((a) => a.id === authorId) ||
+    null;
   const selectedTagObjects = tags.filter((t) => selectedTagIds.includes(t.id));
 
   const seoAnalysis = useMemo(
@@ -173,6 +230,7 @@ export default function ArticleEditorView({
           content,
           categoryId,
           authorId,
+          authorIsOrganization: isEditorialDeskAuthor(activeAuthor),
           seoTitle,
           seoDescription,
           ogImage,
@@ -203,6 +261,7 @@ export default function ArticleEditorView({
       content,
       categoryId,
       authorId,
+      activeAuthor,
       seoTitle,
       seoDescription,
       ogImage,
@@ -357,6 +416,20 @@ export default function ArticleEditorView({
       toast.error('Please select one of the editorial categories.');
       return;
     }
+    const resolvedAuthor = resolveValidAuthor({
+      requestedAuthorId: authorId,
+      authors: selectableAuthors.length > 0 ? selectableAuthors : authors,
+      user: userIdentity,
+    });
+    if (!resolvedAuthor?.id) {
+      toast.error(
+        'A valid database author record is required. Please add an active author in the Authors tab first.'
+      );
+      return;
+    }
+    if (resolvedAuthor.id !== authorId) {
+      setAuthorId(resolvedAuthor.id);
+    }
     if (!content.trim()) {
       toast.error('Main article content cannot be empty.');
       return;
@@ -383,7 +456,7 @@ export default function ArticleEditorView({
       featured_image_alt: featuredImageAlt.trim() || null,
       gallery_images: galleryImages,
       category_id: categoryId,
-      author_id: authorId || null,
+      author_id: resolvedAuthor.id,
       status: targetStatus,
       is_featured: isFeatured,
       reading_time: effectiveReadingTime,
@@ -798,19 +871,38 @@ export default function ArticleEditorView({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#5C5A55] block">Editorial Attribution</label>
+              <label htmlFor="article-author-select" className="text-xs font-semibold text-[#5C5A55] block">
+                Editorial Attribution (Required)
+              </label>
               <select
+                id="article-author-select"
                 value={authorId}
                 onChange={(e) => setAuthorId(e.target.value)}
                 className="w-full h-10 px-3 bg-[#FAF8F5] border border-[#D6CEBE] rounded text-sm font-medium text-[#141413]"
               >
-                <option value="">AMAAN ESTATE Editorial Desk (Organizational Byline)</option>
-                {authors.map((auth) => (
-                  <option key={auth.id} value={auth.id}>
-                    {auth.name} ({auth.title})
-                  </option>
-                ))}
+                {selectableAuthors.length === 0 ? (
+                  <option value="">No database authors found — add an author first</option>
+                ) : (
+                  selectableAuthors.map((auth) => (
+                    <option key={auth.id} value={auth.id}>
+                      {isEditorialDeskAuthor(auth)
+                        ? `${auth.name} (Organizational Byline)`
+                        : `${auth.name} (${auth.title})`}
+                    </option>
+                  ))
+                )}
               </select>
+              {activeAuthor && (
+                <p className="text-[11px] text-[#7A7770] leading-snug">
+                  {mappedUserAuthor?.id === activeAuthor.id
+                    ? 'Matched to your editorial user profile.'
+                    : editorialDeskAuthor?.id === activeAuthor.id
+                    ? 'Using the AMAAN ESTATE Editorial Desk database author record.'
+                    : !editorialDeskAuthor
+                    ? 'Assigned to an active database author record (required).'
+                    : 'Assigned to selected database author record.'}
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">

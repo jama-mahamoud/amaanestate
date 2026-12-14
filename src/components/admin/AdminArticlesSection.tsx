@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Edit3, Eye, Plus, Search, Star, Trash2 } fro
 import { Article, Category } from '../../types';
 import { deleteArticle, upsertArticle } from '../../services/adminService';
 import { resolveEditorialImage } from '../../lib/editorialImages';
+import { isEditorialDeskAuthor } from '../../lib/authorAttribution';
 import { analyzeArticleSeo } from '../../lib/seoAnalyzer';
 import ConfirmDialog from './ConfirmDialog';
 import { toast } from 'sonner';
@@ -229,6 +230,7 @@ export default function AdminArticlesSection({
                           content: art.content,
                           categoryId: art.category_id,
                           authorId: art.author_id,
+                          authorIsOrganization: isEditorialDeskAuthor(art.author),
                           seoTitle: art.seo_title || undefined,
                           seoDescription: art.seo_description || undefined,
                           ogImage: art.og_image || undefined,
@@ -442,6 +444,7 @@ export default function AdminArticlesSection({
                                     content: art.content,
                                     categoryId: art.category_id,
                                     authorId: art.author_id,
+                                    authorIsOrganization: isEditorialDeskAuthor(art.author),
                                     seoTitle: art.seo_title || undefined,
                                     seoDescription: art.seo_description || undefined,
                                     ogImage: art.og_image || undefined,

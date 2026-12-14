@@ -16,6 +16,7 @@ import {
   Tag,
 } from '../types';
 import { syncInternalTrafficWithProfile } from '../lib/internalTraffic';
+import { resolveValidAuthor } from '../lib/authorAttribution';
 
 async function getDemoHelpers() {
   return import('./demoContent');
@@ -340,9 +341,57 @@ export async function upsertArticle(
       data: { user },
     } = await supabase.auth.getUser();
 
+    let profileFullName =
+      typeof user?.user_metadata?.full_name === 'string'
+        ? user.user_metadata.full_name
+        : null;
+
+    if (user?.id && !profileFullName) {
+      const { data: profileRow } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (profileRow?.full_name) {
+        profileFullName = profileRow.full_name;
+      }
+    }
+
+    const { data: dbAuthors, error: authorsError } = await supabase
+      .from('authors')
+      .select('id, profile_id, name, slug, title, bio, avatar_url, email, active, created_at')
+      .order('name', { ascending: true });
+
+    if (authorsError) {
+      return {
+        success: false,
+        error: authorsError.message || 'Unable to verify editorial author records.',
+      };
+    }
+
+    const resolvedAuthor = resolveValidAuthor({
+      requestedAuthorId: fields.author_id,
+      authors: (dbAuthors || []) as Author[],
+      user: user
+        ? {
+            id: user.id,
+            email: user.email || null,
+            fullName: profileFullName,
+          }
+        : null,
+    });
+
+    if (!resolvedAuthor?.id) {
+      return {
+        success: false,
+        error:
+          'Cannot save article: no valid author record exists in the Authors directory. Create an active author first.',
+      };
+    }
+
     const record: Record<string, any> = {
       ...fields,
-      author_id: fields.author_id || null,
+      author_id: resolvedAuthor.id,
       published_at: computedPublishedAt,
       scheduled_for: fields.status === 'scheduled' ? fields.scheduled_for || null : null,
       ...(id ? {} : { created_by: user?.id || null }),
@@ -400,6 +449,22 @@ export async function upsertArticle(
 
   const { loadDemoDb, saveDemoDb, hydrateDemoArticle } = await getDemoHelpers();
   const db = loadDemoDb();
+  const demoUser = db.profiles[0] || null;
+  const resolvedDemoAuthor = resolveValidAuthor({
+    requestedAuthorId: fields.author_id,
+    authors: db.authors,
+    user: demoUser
+      ? { id: demoUser.id, email: demoUser.email, fullName: demoUser.full_name }
+      : null,
+  });
+
+  if (!resolvedDemoAuthor?.id) {
+    return {
+      success: false,
+      error: 'Cannot save article: no valid author record exists in the Authors directory.',
+    };
+  }
+
   const now = new Date().toISOString();
   const resolvedTags = db.tags.filter((t) => tagIds.includes(t.id));
 
@@ -409,7 +474,7 @@ export async function upsertArticle(
     db.articles[idx] = {
       ...db.articles[idx],
       ...fields,
-      author_id: fields.author_id || null,
+      author_id: resolvedDemoAuthor.id,
       published_at: computedPublishedAt,
       scheduled_for: fields.status === 'scheduled' ? fields.scheduled_for || null : null,
       tags: resolvedTags,
@@ -422,7 +487,7 @@ export async function upsertArticle(
   const created: Article = {
     id: `art-${Date.now()}`,
     ...fields,
-    author_id: fields.author_id || null,
+    author_id: resolvedDemoAuthor.id,
     view_count: 0,
     published_at: computedPublishedAt,
     scheduled_for: fields.status === 'scheduled' ? fields.scheduled_for || null : null,

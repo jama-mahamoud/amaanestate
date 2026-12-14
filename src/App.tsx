@@ -43,6 +43,7 @@ const CategoryPage = lazyRetry(pageLoaders.category);
 const SearchPage = lazyRetry(pageLoaders.search);
 const ArticleDetailsPage = lazyRetry(pageLoaders.articleDetails);
 const AboutPage = lazyRetry(pageLoaders.about);
+const AdvertisePage = lazyRetry(pageLoaders.advertise);
 const ContactPage = lazyRetry(pageLoaders.contact);
 const EditorialPolicyPage = lazyRetry(pageLoaders.editorialPolicy);
 const PrivacyPolicyPage = lazyRetry(pageLoaders.privacyPolicy);
@@ -177,6 +178,7 @@ export default function App() {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/articles/:slug" element={<ArticleDetailsPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/advertise" element={<AdvertisePage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/editorial-policy" element={<EditorialPolicyPage />} />
           <Route path="/corrections-policy" element={<CorrectionsPolicyPage />} />

@@ -234,6 +234,13 @@ export const STATIC_ROUTE_SEO_META: Record<string, StaticRouteSeoMeta> = {
     pageName: 'Newsletter',
     schemaType: 'WebPage',
   },
+  '/advertise': {
+    title: 'Advertise With Us | AmaanEstate Commercial Partnerships',
+    description:
+      'Promote your brand, commission sponsored articles, showcase property developments, and collaborate on global real estate market research with AmaanEstate.',
+    pageName: 'Advertise With Us',
+    schemaType: 'WebPage',
+  },
 };
 
 export const CATEGORY_FALLBACK_SEO_META: Record<

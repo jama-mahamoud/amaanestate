@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Download, Search, Trash2 } from 'lucide-react';
+import { Download, ExternalLink, Mail, Search, Trash2 } from 'lucide-react';
 import { ContactMessage, ContactMessageStatus, NewsletterSubscriber } from '../../types';
 import {
   deleteContactMessage,
@@ -9,6 +9,145 @@ import {
 } from '../../services/adminService';
 import ConfirmDialog from './ConfirmDialog';
 import { toast } from 'sonner';
+
+const AD_SERVICE_LABELS: Record<string, string> = {
+  featured_business: 'Featured Business Promotion (Starting at $50)',
+  sponsored_article: 'Sponsored Articles (Starting at $100)',
+  featured_property: 'Featured Property & Development Promotion (Starting at $50)',
+  market_research: 'Market Research Partnerships (Starting at $150)',
+  custom_partnership: 'Multi-Service Campaign / Custom Partnership',
+};
+
+export interface ParsedContactAdvertisingInquiry {
+  contactName: string;
+  email: string;
+  companyName: string;
+  websiteUrl: string | null;
+  country: string;
+  serviceLabel: string;
+  estimatedBudget: string;
+  campaignDetails: string;
+  submissionDate: string;
+}
+
+function sanitizeHttpUrl(raw?: string | null): string | null {
+  const trimmed = (raw || '').trim();
+  if (!trimmed || /^(javascript|data|vbscript|file):/i.test(trimmed)) {
+    return null;
+  }
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (!['http:', 'https:'].includes(parsed.protocol) || !parsed.hostname.includes('.')) {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+function formatSubmissionDate(iso?: string | null): string {
+  if (!iso) return '—';
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return parsed.toLocaleString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function parseContactAdvertisingInquiry(
+  msg: ContactMessage
+): ParsedContactAdvertisingInquiry | null {
+  const subject = String(msg.subject || '');
+  const message = String(msg.message || '');
+  const markerMatch = message.match(
+    /\[AMAAN_AD_INQUIRY_V1\]([\s\S]*?)\[\/AMAAN_AD_INQUIRY_V1\]/
+  );
+
+  if (!markerMatch && !subject.startsWith('Advertising Inquiry —')) {
+    return null;
+  }
+
+  let meta: Record<string, any> = {};
+  if (markerMatch) {
+    try {
+      const parsed = JSON.parse(markerMatch[1]);
+      if (parsed && typeof parsed === 'object') {
+        meta = parsed;
+      }
+    } catch {
+      meta = {};
+    }
+  }
+
+  const stripped = message
+    .replace(/\[AMAAN_AD_INQUIRY_V1\][\s\S]*?\[\/AMAAN_AD_INQUIRY_V1\]\s*/g, '')
+    .trim();
+
+  const extractLineValue = (label: string): string => {
+    const lineRegex = new RegExp(`^${label}:\\s*(.+)$`, 'im');
+    const match = stripped.match(lineRegex);
+    return match ? match[1].trim() : '';
+  };
+
+  const detailsMatch = stripped.match(/Campaign Details:\s*\r?\n?([\s\S]*)$/i);
+  const campaignDetails = detailsMatch
+    ? detailsMatch[1].trim()
+    : stripped
+        .replace(/^(Company|Country|Website|Service|Estimated Budget):.*$/gim, '')
+        .trim();
+
+  const rawService = String(meta.service_interest || '').trim();
+  const serviceLabel =
+    (rawService && AD_SERVICE_LABELS[rawService]) ||
+    extractLineValue('Service') ||
+    subject.replace(/^Advertising Inquiry\s*—\s*/i, '').trim() ||
+    'Commercial Advertising Inquiry';
+
+  return {
+    contactName: String(msg.name || '').trim() || '—',
+    email: String(msg.email || '').trim(),
+    companyName: String(meta.company_name || extractLineValue('Company') || '—').trim(),
+    websiteUrl: sanitizeHttpUrl(
+      typeof meta.website_url === 'string' ? meta.website_url : extractLineValue('Website')
+    ),
+    country: String(meta.country || extractLineValue('Country') || '—').trim(),
+    serviceLabel,
+    estimatedBudget: String(
+      meta.estimated_budget || extractLineValue('Estimated Budget') || '—'
+    ).trim(),
+    campaignDetails: campaignDetails || '—',
+    submissionDate: formatSubmissionDate(msg.created_at),
+  };
+}
+
+function parseAdminNotesField(raw?: string | null): {
+  isStructured: boolean;
+  notesText: string;
+  wrapper?: Record<string, any>;
+} {
+  const trimmed = (raw || '').trim();
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed === 'object' && ('ad_status' in parsed || 'notes' in parsed)) {
+        return {
+          isStructured: true,
+          notesText: typeof parsed.notes === 'string' ? parsed.notes : '',
+          wrapper: parsed,
+        };
+      }
+    } catch {
+      // Fall through to plain text notes
+    }
+  }
+  return { isStructured: false, notesText: raw || '' };
+}
 
 interface SubscribersSectionProps {
   subscribers: NewsletterSubscriber[];
@@ -279,13 +418,23 @@ export function MessagesSection({ messages, canDelete = true, onRefresh }: Messa
       ) : (
         <div className="space-y-4">
           {filtered.map((msg) => {
-            const currentNotes = notesDraft[msg.id] ?? msg.admin_notes ?? '';
+            const parsedNotes = parseAdminNotesField(msg.admin_notes);
+            const currentNotes = notesDraft[msg.id] ?? parsedNotes.notesText;
+            const adInquiry = parseContactAdvertisingInquiry(msg);
+
             return (
               <div key={msg.id} className="bg-white border border-[#E5E0D8] rounded p-4 sm:p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-base font-serif font-semibold text-[#141413] break-words [overflow-wrap:anywhere]">{msg.subject}</h2>
+                      <h2 className="text-base font-serif font-semibold text-[#141413] break-words [overflow-wrap:anywhere]">
+                        {adInquiry ? `Advertising Inquiry — ${adInquiry.serviceLabel}` : msg.subject}
+                      </h2>
+                      {adInquiry && (
+                        <span className="px-2 py-0.5 rounded bg-[#EBF2FA] border border-[#C6D8EC] text-[#1E3A5F] text-[10px] font-semibold uppercase tracking-wider">
+                          Advertising Inquiry
+                        </span>
+                      )}
                       <span
                         className={`text-xs font-semibold capitalize ${
                           msg.status === 'unread' ? 'text-[#8C4A27]' : 'text-[#5C5A55]'
@@ -295,7 +444,14 @@ export function MessagesSection({ messages, canDelete = true, onRefresh }: Messa
                       </span>
                     </div>
                     <div className="text-xs text-[#5C5A55] break-words [overflow-wrap:anywhere]">
-                      From <strong className="text-[#141413]">{msg.name}</strong> ({msg.email}) ·{' '}
+                      From <strong className="text-[#141413]">{msg.name}</strong> (
+                      <a
+                        href={`mailto:${msg.email}`}
+                        className="text-[#1E3A5F] hover:underline font-medium"
+                      >
+                        {msg.email}
+                      </a>
+                      ) ·{' '}
                       <span className="font-mono tabular-nums">{msg.created_at.split('T')[0]}</span>
                     </div>
                   </div>
@@ -332,9 +488,114 @@ export function MessagesSection({ messages, canDelete = true, onRefresh }: Messa
                   </div>
                 </div>
 
-                <p className="text-sm text-[#2A2927] leading-relaxed bg-[#FAF8F5] p-3.5 sm:p-4 rounded border border-[#E5E0D8] break-words [overflow-wrap:anywhere]">
-                  {msg.message}
-                </p>
+                {adInquiry ? (
+                  <div className="bg-[#FAF8F5] p-4 sm:p-5 rounded border border-[#E5E0D8] space-y-4">
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-3.5 text-xs">
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5C5A55]">
+                          Contact Name
+                        </dt>
+                        <dd className="text-sm font-medium text-[#141413] mt-0.5 break-words [overflow-wrap:anywhere]">
+                          {adInquiry.contactName}
+                        </dd>
+                      </div>
+
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5C5A55]">
+                          Email Address
+                        </dt>
+                        <dd className="text-sm mt-0.5 break-all">
+                          <a
+                            href={`mailto:${adInquiry.email}`}
+                            className="inline-flex items-center gap-1.5 text-[#1E3A5F] hover:underline font-medium"
+                          >
+                            <Mail size={12} className="shrink-0" aria-hidden="true" />
+                            <span>{adInquiry.email}</span>
+                          </a>
+                        </dd>
+                      </div>
+
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5C5A55]">
+                          Company / Organization
+                        </dt>
+                        <dd className="text-sm font-medium text-[#141413] mt-0.5 break-words [overflow-wrap:anywhere]">
+                          {adInquiry.companyName}
+                        </dd>
+                      </div>
+
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5C5A55]">
+                          Website
+                        </dt>
+                        <dd className="text-sm mt-0.5 break-all">
+                          {adInquiry.websiteUrl ? (
+                            <a
+                              href={adInquiry.websiteUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[#1E3A5F] hover:underline"
+                            >
+                              <span>{adInquiry.websiteUrl}</span>
+                              <ExternalLink size={12} className="shrink-0" aria-hidden="true" />
+                            </a>
+                          ) : (
+                            <span className="text-[#7A7770]">Not provided</span>
+                          )}
+                        </dd>
+                      </div>
+
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5C5A55]">
+                          Country
+                        </dt>
+                        <dd className="text-sm text-[#141413] mt-0.5 break-words [overflow-wrap:anywhere]">
+                          {adInquiry.country}
+                        </dd>
+                      </div>
+
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5C5A55]">
+                          Service Interested In
+                        </dt>
+                        <dd className="text-sm font-medium text-[#141413] mt-0.5 break-words [overflow-wrap:anywhere]">
+                          {adInquiry.serviceLabel}
+                        </dd>
+                      </div>
+
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5C5A55]">
+                          Estimated Budget
+                        </dt>
+                        <dd className="text-sm font-semibold text-[#141413] mt-0.5 tabular-nums">
+                          {adInquiry.estimatedBudget}
+                        </dd>
+                      </div>
+
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5C5A55]">
+                          Submission Date
+                        </dt>
+                        <dd className="text-sm text-[#141413] mt-0.5 font-mono tabular-nums">
+                          {adInquiry.submissionDate}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="pt-3 border-t border-[#E5E0D8] space-y-1">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5C5A55]">
+                        Campaign Details
+                      </p>
+                      <p className="text-sm text-[#2A2927] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                        {adInquiry.campaignDetails}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-[#2A2927] leading-relaxed bg-[#FAF8F5] p-3.5 sm:p-4 rounded border border-[#E5E0D8] whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                    {msg.message}
+                  </p>
+                )}
 
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
@@ -347,8 +608,14 @@ export function MessagesSection({ messages, canDelete = true, onRefresh }: Messa
                   <button
                     type="button"
                     onClick={async () => {
+                      const nextAdminNotes = parsedNotes.isStructured
+                        ? JSON.stringify({
+                            ...(parsedNotes.wrapper || {}),
+                            notes: currentNotes,
+                          })
+                        : currentNotes;
                       const ok = await updateContactMessage(msg.id, {
-                        admin_notes: currentNotes,
+                        admin_notes: nextAdminNotes,
                       });
                       if (ok) {
                         toast.success('Admin notes saved.');

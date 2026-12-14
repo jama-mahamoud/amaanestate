@@ -49,6 +49,7 @@ export interface ArticleSeoAnalysisInput {
   content: string;
   categoryId?: string;
   authorId?: string;
+  authorIsOrganization?: boolean;
   seoTitle?: string;
   seoDescription?: string;
   ogImage?: string;
@@ -707,7 +708,7 @@ export function analyzeArticleSeo(
 
   // 17. Structured Data & Classification readiness (6 pts)
   const hasCategory = Boolean(input.categoryId);
-  const hasIndividualAuthor = Boolean(input.authorId);
+  const hasIndividualAuthor = Boolean(input.authorId) && !input.authorIsOrganization;
   const hasExcerptOrDesc = Boolean(excerpt || effectiveMetaDesc);
   const schemaOk = hasCategory && hasExcerptOrDesc;
   checks.push({
