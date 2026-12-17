@@ -188,6 +188,14 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  next();
+});
+
 app.use((req, res, next) => {
   const rawHost = (req.headers["x-forwarded-host"] || req.headers.host || "").toString().split(",")[0].trim();
   const hostname = rawHost.split(":")[0].toLowerCase();
@@ -299,6 +307,48 @@ function escapeXml(str?: string | null): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
+}
+
+function formatSsrInlineBold(raw: string): string {
+  return escapeHtml(raw).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+}
+
+function renderMarketProseSsrHtml(
+  text?: string | null,
+  headingTag: "h3" | "h4" = "h4"
+): string {
+  const cleaned = (text || "").replace(/\r\n?/g, "\n").trim();
+  if (!cleaned) return "";
+  return cleaned
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block) => {
+      const lines = block
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+      if (lines.length === 1 && lines[0].startsWith("### ")) {
+        return `<${headingTag}>${escapeHtml(lines[0].slice(4).trim())}</${headingTag}>`;
+      }
+      if (lines.length === 1 && lines[0].startsWith("## ")) {
+        return `<${headingTag}>${escapeHtml(lines[0].slice(3).trim())}</${headingTag}>`;
+      }
+      if (lines.length > 1 && (lines[0].startsWith("## ") || lines[0].startsWith("### "))) {
+        const title = lines[0].replace(/^#{2,3}\s+/, "").trim();
+        const rest = lines.slice(1);
+        const allBullets = rest.every((l) => /^[-*]\s+/.test(l));
+        const bodyHtml = allBullets
+          ? `<ul>${rest.map((l) => `<li>${formatSsrInlineBold(l.replace(/^[-*]\s+/, "").trim())}</li>`).join("")}</ul>`
+          : `<p>${formatSsrInlineBold(rest.join(" "))}</p>`;
+        return `<${headingTag}>${escapeHtml(title)}</${headingTag}>${bodyHtml}`;
+      }
+      if (lines.every((l) => /^[-*]\s+/.test(l))) {
+        return `<ul>${lines.map((l) => `<li>${formatSsrInlineBold(l.replace(/^[-*]\s+/, "").trim())}</li>`).join("")}</ul>`;
+      }
+      return `<p>${lines.map((l) => formatSsrInlineBold(l)).join("<br />")}</p>`;
+    })
+    .join("");
 }
 
 function stripHtml(html?: string | null): string {
@@ -2248,9 +2298,9 @@ app.get("/global-markets/comparisons/:comparisonSlug", async (req, res) => {
       ${basis.geographicScopeLabel ? `<p><strong>Scope:</strong> ${escapeHtml(basis.geographicScopeLabel)}</p>` : ""}
       <p><strong>Methodology:</strong> ${escapeHtml(basis.methodologyLabel)}</p>
       ${city.data_source_name ? `<p><strong>Source:</strong> ${escapeHtml(city.data_source_name)} (${escapeHtml(city.currency)})</p>` : ""}
-      ${city.market_overview ? `<h3>Market Overview</h3><p>${escapeHtml(city.market_overview)}</p>` : ""}
-      ${city.market_analysis ? `<h3>Market Analysis</h3><p>${escapeHtml(city.market_analysis)}</p>` : ""}
-      ${city.investment_insights ? `<h3>Investment Insights</h3><p>${escapeHtml(city.investment_insights)}</p>` : ""}
+      ${city.market_overview ? `<h3>Market Overview</h3>${renderMarketProseSsrHtml(city.market_overview, "h4")}` : ""}
+      ${city.market_analysis ? `<h3>Market Analysis</h3>${renderMarketProseSsrHtml(city.market_analysis, "h4")}` : ""}
+      ${city.investment_insights ? `<h3>Investment Insights</h3>${renderMarketProseSsrHtml(city.investment_insights, "h4")}` : ""}
     </section>`;
 
   const ssrMainHtml = `<article>
@@ -2371,7 +2421,7 @@ app.get("/global-markets/:countrySlug", async (req, res) => {
           }</ul>`
         : ""
     }
-    ${countrySummary.primaryOverview ? `<h2>Executive Overview</h2><p>${escapeHtml(countrySummary.primaryOverview)}</p>` : ""}
+    ${countrySummary.primaryOverview ? `<h2>Executive Overview</h2>${renderMarketProseSsrHtml(countrySummary.primaryOverview, "h3")}` : ""}
     ${
       allReports.length > 0
         ? `<h2>Published Market Intelligence Reports</h2><ul>${allReports
@@ -2480,9 +2530,9 @@ app.get("/global-markets/:countrySlug/:reportSlug", async (req, res) => {
           }</ul>`
         : ""
     }
-    ${report.market_overview ? `<h2>Market Overview</h2><p>${escapeHtml(report.market_overview)}</p>` : ""}
-    ${report.market_analysis ? `<h2>Market Analysis</h2><p>${escapeHtml(report.market_analysis)}</p>` : ""}
-    ${report.investment_insights ? `<h2>Investment Insights</h2><p>${escapeHtml(report.investment_insights)}</p>` : ""}
+    ${report.market_overview ? `<h2>Market Overview</h2>${renderMarketProseSsrHtml(report.market_overview, "h3")}` : ""}
+    ${report.market_analysis ? `<h2>Market Analysis</h2>${renderMarketProseSsrHtml(report.market_analysis, "h3")}` : ""}
+    ${report.investment_insights ? `<h2>Investment Insights</h2>${renderMarketProseSsrHtml(report.investment_insights, "h3")}` : ""}
   </article>`;
 
   const html = await injectSpaRouteMetadata(templateHtml, {

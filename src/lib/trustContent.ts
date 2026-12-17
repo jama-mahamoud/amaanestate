@@ -902,7 +902,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
           {
             type: 'p',
             parts: [
-              'Visitors in jurisdictions with regional privacy or electronic-communications frameworks—such as the European Economic Area (EEA), the United Kingdom, Switzerland, or applicable US states—can exercise direct browser-level controls and Google Ad personalization settings described above at any time. Where required for personalized advertising in the EEA, UK, or Switzerland, AmaanEstate aligns consent collection with Google-certified Transparency & Consent Framework (TCF) requirements.',
+              'Visitors in jurisdictions with regional privacy or electronic-communications frameworks—such as the European Economic Area (EEA), the United Kingdom, Switzerland, or applicable US states—can manage consent anytime through the AmaanEstate Cookie Preferences banner or footer control, as well as the browser-level controls and Google Ad personalization settings described above. For visitors in the EEA, the United Kingdom, and Switzerland, non-essential analytics and advertising storage defaults to denied via Google Consent Mode v2 until explicit consent is granted.',
             ],
           },
         ],

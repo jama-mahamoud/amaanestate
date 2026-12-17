@@ -20,6 +20,11 @@ import {
   deriveSafeImageAltText,
   enhanceEditorialHtmlAccessibility,
 } from '../src/lib/editorialAccessibility';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { renderMarketProseBlocks } from '../src/lib/marketProse';
+import { ALL_SEED_EDITORIAL_ARTICLES } from '../src/data/allArticles';
+import { resolveLegacyArticleRedirectSlug } from '../src/lib/legacyRedirects';
 
 const ROOT_DIR = process.cwd();
 
@@ -36,6 +41,14 @@ describe('Phase 3: AdSense eligibility & route suppression', () => {
       '/contact/',
       '/advertise',
       '/advertise/',
+      '/privacy-policy',
+      '/privacy-policy/',
+      '/terms',
+      '/terms/',
+      '/cookie-policy',
+      '/cookie-policy/',
+      '/advertising-disclosure',
+      '/advertising-disclosure/',
       '/global-markets',
       '/global-markets/',
       '/global-markets/canada',
@@ -582,6 +595,14 @@ describe('Phase 3: SSR HTML integration (AdSense suppression, indexing, Monetag 
       '/contact/',
       '/advertise',
       '/advertise/',
+      '/privacy-policy',
+      '/privacy-policy/',
+      '/terms',
+      '/terms/',
+      '/cookie-policy',
+      '/cookie-policy/',
+      '/advertising-disclosure',
+      '/advertising-disclosure/',
       '/global-markets',
       '/global-markets/',
       '/global-markets/canada',
@@ -591,6 +612,13 @@ describe('Phase 3: SSR HTML integration (AdSense suppression, indexing, Monetag 
     for (const route of routes) {
       const res = await originalFetch(`${baseUrl}${route}`);
       assert.equal(res.status, 200, `Expected HTTP 200 for ${route}`);
+      assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+      assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN');
+      assert.equal(
+        res.headers.get('permissions-policy'),
+        'camera=(), microphone=(), geolocation=()'
+      );
       const html = await res.text();
       assert.equal(
         html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),
@@ -705,12 +733,16 @@ describe('Batch 2: Pending SQL patch & local visual asset integrity', () => {
       'https://www.jll.com/en-us/insights/market-perspectives/global',
       'https://www.royallepage.ca/en/realestate/info-and-advice/market-reports-and-surveys/housing-price-market-report-greater-toronto-area-q3-2026/',
       'https://www.brightmls.com/press-release/bright-mls-october-2026-housing-market-report',
-      'https://dcrealtors.org/resources/market-and-housing-statistics/',
+      'https://www.gcaar.com/',
+      'https://regles-urbanisme.paris.fr/plu-bioclimatique/',
       'https://otr.cfo.dc.gov/publication/rod-11-reduced-recordation-tax-rate-first-time-homebuyers-fy2027',
     ];
     for (const url of requiredPrimaryUrls) {
       assert.equal(sectionB.includes(url), true, `Missing verified primary source URL: ${url}`);
     }
+    assert.equal(sectionB.includes("('Housing Affordability', 'housing-affordability')"), true);
+    assert.equal(/reading_time\s*=\s*4/.test(sectionB), true);
+    assert.equal(/reading_time\s*=\s*5/.test(sectionB), true);
 
     // Check PostgreSQL dollar-quote tag balance and transaction safety
     const tags = sectionB.match(/\$b2_art_\d+_[a-z]+\$/g) || [];
@@ -726,5 +758,116 @@ describe('Batch 2: Pending SQL patch & local visual asset integrity', () => {
     assert.equal(/^\s*(DELETE|DROP|TRUNCATE)\b/im.test(sectionB), false, 'Patch 005 must contain zero destructive DDL/DML statements');
   });
 });
+
+describe('Final Remediation: Consent Mode v2, Security Headers, Market Prose, Seed Articles & Patch 006', () => {
+  it('initializes Google Consent Mode v2 before GTM in index.html and exposes Cookie Preferences in Layout & trust docs', () => {
+    const indexHtml = readWorkspaceFile('index.html');
+    const consentIdx = indexHtml.indexOf("gtag('consent', 'default'");
+    const gtmIdx = indexHtml.indexOf('https://www.googletagmanager.com/gtm.js?id=GTM-TGGX2LR5');
+    assert.equal(consentIdx > 0, true, 'Expected Consent Mode v2 default script in index.html');
+    assert.equal(gtmIdx > consentIdx, true, 'Consent Mode default must execute before GTM loads');
+    assert.equal(indexHtml.includes('ad_user_data'), true);
+    assert.equal(indexHtml.includes('ad_personalization'), true);
+
+    const layoutSrc = readWorkspaceFile('src/components/layout/Layout.tsx');
+    assert.equal(layoutSrc.includes('CookieConsentBanner'), true);
+    assert.equal(layoutSrc.includes('openCookiePreferences'), true);
+
+    const vercelJson = JSON.parse(readWorkspaceFile('vercel.json'));
+    const catchAllHeaders = vercelJson.headers.find((h: any) => h.source === '/(.*)');
+    assert.ok(catchAllHeaders, 'Missing catch-all security headers rule in vercel.json');
+    const headerKeys = new Set(catchAllHeaders.headers.map((h: any) => h.key));
+    for (const key of ['X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Permissions-Policy']) {
+      assert.equal(headerKeys.has(key), true, `Missing ${key} in vercel.json`);
+    }
+  });
+
+  it('renders clean HTML headings and bold emphasis via renderMarketProseBlocks without leaking raw markdown', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(
+        'div',
+        null,
+        renderMarketProseBlocks(
+          '## Residential Market Overview\n\n**Price Movement:** Prices rose 2.4% year-on-year across urban corridors.\n\n- Strong prime demand\n- Tight rental vacancy'
+        )
+      )
+    );
+    assert.equal(/<h[23]\b/.test(html), true);
+    assert.equal(html.includes('<strong'), true);
+    assert.equal(html.includes('<ul'), true);
+    assert.equal(html.includes('## '), false);
+    assert.equal(html.includes('**'), false);
+  });
+
+  it('ensures all 25 seed articles pass reading_time, URL quality, unique internal link, and asset existence checks', () => {
+    assert.equal(ALL_SEED_EDITORIAL_ARTICLES.length, 25, 'Expected 25 seed editorial articles');
+
+    const backupRaw = readWorkspaceFile('supabase/backups/articles_live_backup_2026-12-15.json');
+    const liveSlugs = new Set<string>(JSON.parse(backupRaw).map((a: any) => a.slug));
+    liveSlugs.add('10-best-cheap-places-to-buy-a-house-in-the-us-for-2027');
+
+    for (const article of ALL_SEED_EDITORIAL_ARTICLES) {
+      assert.equal(typeof article.reading_time, 'number', `Missing reading_time on ${article.slug}`);
+      assert.equal((article.reading_time || 0) >= 4, true, `Expected realistic reading_time on ${article.slug}`);
+      assert.equal(/images\.openai\.com/i.test(article.content), false, `OpenAI URL in ${article.slug}`);
+      assert.equal(/<h1\b/i.test(article.content), false, `<h1> tag in body of ${article.slug}`);
+      assert.equal(/nrel\.gov|ctbuh\.org|planning-and-infrastructure-bill|dcrealtors\.org/i.test(article.content), false, `Stale external/broken link in ${article.slug}`);
+
+      const imgDiskPath = path.join(ROOT_DIR, 'public', article.featured_image.replace(/^\//, ''));
+      assert.equal(fs.existsSync(imgDiskPath), true, `Missing seed featured_image ${imgDiskPath}`);
+
+      const internalLinks = [...article.content.matchAll(/href="\/articles\/([^"#?]+)"/g)].map((m) => m[1]);
+      assert.equal(
+        internalLinks.length,
+        new Set(internalLinks).size,
+        `Duplicate internal article link detected inside ${article.slug}`
+      );
+      for (const targetSlug of internalLinks) {
+        const isKnown = liveSlugs.has(targetSlug) || Boolean(resolveLegacyArticleRedirectSlug(targetSlug));
+        assert.equal(isKnown, true, `Unknown internal article target /articles/${targetSlug} inside ${article.slug}`);
+      }
+    }
+  });
+
+  it('ensures 006_batch3_remaining_articles_and_global_markets_pending_approval.sql covers all 4 markets, 5 comparisons, 10 cities, and 21 remaining articles cleanly', () => {
+    const patchSql = readWorkspaceFile(
+      'supabase/manual_patches/006_batch3_remaining_articles_and_global_markets_pending_approval.sql'
+    );
+    const sectionB = patchSql.split(/^begin;/m)[1] || '';
+    assert.equal(sectionB.length > 0, true);
+    assert.equal(/^\s*commit;/im.test(sectionB), true);
+    assert.equal(/^\s*(DELETE|DROP|TRUNCATE)\b/im.test(sectionB), false);
+    assert.equal(/images\.openai\.com/i.test(sectionB), false);
+    assert.equal(/<h1\b/i.test(sectionB), false);
+    assert.equal(/nrel\.gov|ctbuh\.org|planning-and-infrastructure-bill|dcrealtors\.org/i.test(sectionB), false);
+
+    const tags = sectionB.match(/\$b3_[a-z0-9_]+\$/g) || [];
+    const tagCounts = new Map<string, number>();
+    for (const t of tags) {
+      tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+    }
+    assert.equal(tagCounts.size, 90, `Expected 90 balanced $b3_...$ value pairs, got ${tagCounts.size}`);
+    for (const [tag, count] of tagCounts.entries()) {
+      assert.equal(count, 2, `Unbalanced tag ${tag} (${count})`);
+    }
+
+    const gmUpdates = sectionB.match(/update public\.global_markets\b/g) || [];
+    const cmpUpdates = sectionB.match(/update public\.global_market_comparisons\b/g) || [];
+    const cityUpdates = sectionB.match(/update public\.global_market_comparison_cities\b/g) || [];
+    const artUpdates = sectionB.match(/update public\.articles\b/g) || [];
+    assert.equal(gmUpdates.length, 4);
+    assert.equal(cmpUpdates.length, 5);
+    assert.equal(cityUpdates.length, 10);
+    assert.equal(artUpdates.length, 21);
+
+    const localRefs = sectionB.match(/\/images\/(?:articles|charts|markets|properties)\/[a-z0-9._-]+\.(?:jpg|jpeg|png|webp)/gi) || [];
+    assert.equal(localRefs.length >= 14, true);
+    for (const relUrl of new Set(localRefs)) {
+      const diskPath = path.join(ROOT_DIR, 'public', relUrl.replace(/^\//, ''));
+      assert.equal(fs.existsSync(diskPath), true, `Missing Batch 3 asset on disk: ${diskPath}`);
+    }
+  });
+});
+
 
 

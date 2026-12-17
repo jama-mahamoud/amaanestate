@@ -33,22 +33,13 @@ import { formatSeoTitle, truncateAtWordBoundary } from '../lib/seoUtils';
 import ArticleCard from '../components/editorial/ArticleCard';
 import MarketTrendIndicator from '../components/marketplace/MarketTrendIndicator';
 import NotFoundPage from './NotFoundPage';
+import { renderMarketProseBlocks } from '../lib/marketProse';
 
 function renderParagraphs(text?: string | null) {
-  const cleaned = (text || '').replace(/\r\n?/g, '\n').trim();
-  if (!cleaned) return null;
-  return cleaned
-    .split(/\n{2,}/)
-    .map((block) => block.trim())
-    .filter(Boolean)
-    .map((paragraph, idx) => (
-      <p
-        key={idx}
-        className="text-base text-[#363532] leading-[1.75] whitespace-pre-line break-words [overflow-wrap:anywhere]"
-      >
-        {paragraph}
-      </p>
-    ));
+  return renderMarketProseBlocks(
+    text,
+    'text-base text-[#363532] leading-[1.75] break-words [overflow-wrap:anywhere]'
+  );
 }
 
 export default function GlobalMarketPage() {

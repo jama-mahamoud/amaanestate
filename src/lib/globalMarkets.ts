@@ -377,7 +377,7 @@ export function resolveMarketSocialImageMetadata(params: {
   const dedicatedSocialUrl = (report?.social_image || '').trim();
   const coverImageUrl = (report?.cover_image || '').trim();
 
-  if (dedicatedSocialUrl && isValidHttpsUrl(dedicatedSocialUrl)) {
+  if (dedicatedSocialUrl && isValidComparisonSocialImageUrl(dedicatedSocialUrl)) {
     return {
       image: dedicatedSocialUrl,
       imageAlt:
@@ -615,8 +615,12 @@ export function getMarketPublishReadiness(
     issues.push('Data source URL must be a valid http:// or https:// link.');
   }
 
-  if (report.social_image && report.social_image.trim() && !isValidHttpsUrl(report.social_image)) {
-    issues.push('Social Sharing Image URL must be a valid public https:// URL.');
+  if (
+    report.social_image &&
+    report.social_image.trim() &&
+    !isValidComparisonSocialImageUrl(report.social_image)
+  ) {
+    issues.push('Social Sharing Image URL must be a valid https:// URL or safe /images/... path.');
   }
 
   if (report.canonical_url && report.canonical_url.trim() && !isValidHttpUrl(report.canonical_url)) {

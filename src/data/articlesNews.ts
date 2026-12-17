@@ -33,6 +33,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
       'green lease valuation impact',
     ],
     published_at: '2026-10-11T07:45:00Z',
+    reading_time: 5,
     content: `<p>Following the expiration of the national transposition deadline on May 29, 2026, the implementation of the revised <strong>EU Energy Performance of Buildings Directive (EPBD)</strong>—formally enacted as <a href="https://eur-lex.europa.eu/eli/dir/2024/1275/oj/eng" target="_blank" rel="noopener noreferrer">Directive (EU) 2024/1275</a>—has entered a decisive legal phase across Europe. On July 15, 2026, the European Commission announced the formal opening of infringement procedures by issuing letters of formal notice to all 27 EU Member States for failing to fully transpose the directive and submit complete National Building Renovation Plans.</p>
 
 <p>For commercial landlords, corporate real estate occupiers, and lenders operating across major European property markets, the transition from legislative negotiation to legal enforcement underscores that building decarbonization is an enforceable legal requirement backed by asset valuation discipline.</p>
@@ -146,6 +147,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
       'Nature Restoration Fund',
     ],
     published_at: '2026-09-26T09:15:00Z',
+    reading_time: 8,
     content: `<p>Following its parliamentary introduction in March 2025 and Royal Assent on December 18, 2025 as <strong>Planning and Infrastructure Act 2025 (c. 34)</strong>, the United Kingdom is implementing one of the most consequential structural overhauls of English land-use planning, compulsory land assembly, and energy grid consenting in decades. Engineered explicitly to support Westminster's target of delivering 1.5 million new homes alongside accelerated clean energy infrastructure across the current Parliament, the Act tackles the chronic procedural bottlenecks that pushed UK housing approvals to multi-year lows.</p>
 
 <p>For international pension funds backing <a href="/articles/build-to-rent-multifamily-underwriting-global-cities">UK build-to-rent residential portfolios</a>, infrastructure developers advancing <a href="/articles/data-center-real-estate-power-land-underwriting">grid-connected data centers</a>, and regional housebuilders navigating council planning delays, the legislation fundamentally reshapes site feasibility, planning timeline certainty, and municipal land assembly economics throughout England.</p>
@@ -197,7 +199,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>Editorial Analysis: Separating Paper Entitlements From Build Delivery</h2>
 
-<blockquote><p>"Streamlining local committee vetoes and lifting nutrient neutrality blockades unlocks paper permissions swiftly—yet physical housing completions still face hard bottlenecks across bricklayers, municipal wastewater capacity, and mortgage affordability."</p></blockquote>
+<blockquote><p><strong>Policy Analysis:</strong> Streamlining local committee refusals and catchment mitigation pathways accelerates planning consents, while actual housing completions still depend on trade labor capacity, utility connections, and buyer financing conditions.</p></blockquote>
 
 <p>Institutional land buyers welcome legal predictability, particularly the Nature Restoration Fund replacing paralyzed bespoke ecological mitigation studies across river catchments like the Solent and Tees Valley. Similarly, curtailing speculative "hope value" awards inside Compulsory Purchase Orders grants city development corporations and urban regeneration authorities stronger leverage when assembling fragmented brownfield parcels around major transit stations.</p>
 
@@ -226,7 +228,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
 
 <h3>Unlocking Clean Energy Transmission and Data Campus Bottlenecks</h3>
 
-<p>Equally consequential for international real estate capital is Part 3 and Part 4 infrastructure streamlining embedded inside the 2025 Act. For years, multi-gigawatt offshore wind farms, battery storage arrays, and hyperscale <a href="/articles/data-center-real-estate-power-land-underwriting">data center developments</a> languished in five-to-ten-year National Grid connection backlogs alongside speculative "zombie" queue applications lacking real capital backing or planning permissions. By shifting grid operators legally toward a "first-ready, first-connected" gatekeeping architecture while pairing clean transmission pylon corridors with local electricity bill discount schemes for host communities, Westminster aims to unlock stalled industrial and digital land parcels across Britain—addressing one of UK commercial real estate's sharpest competitiveness handicaps.</p>
+<p>Equally consequential for international real estate capital is Part 3 and Part 4 infrastructure streamlining embedded inside the 2025 Act. For years, multi-gigawatt offshore wind farms, battery storage arrays, and hyperscale data center developments languished in five-to-ten-year National Grid connection backlogs alongside speculative "zombie" queue applications lacking real capital backing or planning permissions. By shifting grid operators legally toward a "first-ready, first-connected" gatekeeping architecture while pairing clean transmission pylon corridors with local electricity bill discount schemes for host communities, Westminster aims to unlock stalled industrial and digital land parcels across Britain—addressing one of UK commercial real estate's sharpest competitiveness handicaps.</p>
 
 <h3>Balancing Nature Recovery With Predictable Developer Timelines</h3>
 
@@ -278,7 +280,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
 <h2>References and Official Sources</h2>
 <ul>
   <li><a href="https://www.legislation.gov.uk/ukpga/2025/34/contents" target="_blank" rel="noopener noreferrer">UK Legislation — Planning and Infrastructure Act 2025 (c. 34) Official Statute</a></li>
-  <li><a href="https://www.gov.uk/government/collections/planning-and-infrastructure-bill" target="_blank" rel="noopener noreferrer">UK Government (MHCLG) — Planning and Infrastructure Policy Papers &amp; Factsheets</a></li>
+  <li><a href="https://www.gov.uk/government/publications/planning-committees-and-the-national-scheme-of-delegation-of-planning-functions-guidance-for-local-planning-authorities-in-england" target="_blank" rel="noopener noreferrer">UK Government (MHCLG) — Planning Committees &amp; National Scheme of Delegation Guidance</a></li>
   <li><a href="https://commonslibrary.parliament.uk/" target="_blank" rel="noopener noreferrer">House of Commons Library — Planning Reform &amp; Housing Supply Research Briefings</a></li>
 </ul>`,
   },
@@ -314,6 +316,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
       'high-density biophilic urbanism',
     ],
     published_at: '2026-09-22T08:00:00Z',
+    reading_time: 8,
     content: `<p>Singapore's Urban Redevelopment Authority (URA) officially gazetted <strong>Master Plan 2025</strong> on December 1, 2025, locking in the statutory land-use, permissible plot-ratio, and infrastructure blueprint governing the island city-state over the next ten to fifteen years. Unveiled initially for public exhibition in June 2025 before formal gazetting, the updated plan confronts two intertwined urban challenges on a land-scarce 735-square-kilometer island: expanding central-region residential supply close to workplaces while deepening polycentric regional business centers so daily commutes shrink across outer neighborhoods.</p>
 
 <p>For international real estate allocators, institutional REIT managers, and urban architects watching Asia-Pacific gateway cities, Singapore's synchronized approach—combining ambitious central state land releases in Marina South and Bukit Timah Turf City with strict macroprudential demand cooling—offers one of global real estate's clearest benchmarks for balancing housing affordability against urban livability.</p>
@@ -365,7 +368,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>Editorial Analysis: Land Supply Discipline Meets Macroprudential Cooling</h2>
 
-<blockquote><p>"Singapore suppresses speculative real estate bubbles not through chaotic rent freezes, but by pairing generous multi-decade state land releases with unapologetic transaction stamp duties favoring owner-occupiers over leveraged speculators."</p></blockquote>
+<blockquote><p><strong>Policy Analysis:</strong> Singapore pairs multi-decade Government Land Sales housing supply releases with targeted transaction stamp duties and debt-servicing limits to restrain speculative leverage while supporting owner-occupier stability.</p></blockquote>
 
 <p>International property funds studying Singapore's resilience frequently note why prime land prices remain disciplined even while global capital flows heavily into the city-state as an Asian wealth and institutional headquarters hub:</p>
 
@@ -484,6 +487,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
       'Gulf property regulation',
     ],
     published_at: '2026-09-19T10:00:00Z',
+    reading_time: 8,
     content: `<p>Unveiled officially in October 2024 by the <strong>Dubai Land Department (DLD)</strong>, <em>Dubai Real Estate Strategy 2033</em> sets out an explicit multi-year regulatory and capital-markets blueprint designed to double the real estate sector's contribution to Dubai's Gross Domestic Product while transitioning the emirate's property market from a high-velocity off-plan retail trading hub into a mature institutional asset center. Aligned directly alongside the Dubai Economic Agenda (D33) and the Dubai 2040 Urban Master Plan, the 2033 strategy anchors quantitative 10-year KPIs covering transaction volumes, homeownership stability, digital escrow transparency, and sustainable urban growth.</p>
 
 <p>As global family offices, sovereign logistics operators, and residential buyers weigh post-2024 supply deliveries across Dubai's rapidly expanding southern and coastal corridors, examining DLD's official targets alongside structural off-plan delivery risks clarifies where genuine long-term institutional value is compounding.</p>
@@ -537,13 +541,13 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>Editorial Analysis: Navigating Supply Pipelines vs. Institutional Maturity</h2>
 
-<blockquote><p>"Achieving DLD's AED 20 billion institutional portfolio goal requires shifting developer focus from fast high-rise villa/condo pre-sales toward disciplined asset durability, chilled-water efficiency, and single-owner build-to-rent operations."</p></blockquote>
+<blockquote><p><strong>Market Analysis:</strong> Scaling institutional real estate portfolios toward DLD’s AED 20 billion target shifts long-term competitiveness from rapid off-plan pre-sales toward building durability, cooling efficiency, and single-owner rental operations.</p></blockquote>
 
 <p>Analysts monitoring Dubai property cycles stress a sharp distinction between headline transaction records and granular submarket fundamentals entering 2026–2028:</p>
 
 <ul>
   <li><strong>Managing Off-Plan Delivery Waves:</strong> Record 2023–2025 off-plan launches across peripheral suburban corridors translate into substantial residential apartment handovers between 2026 and 2028. Properties delivered by top-tier master developers inside established transit-linked communities with lush shade parks and retail schools historically absorb handovers smoothly, whereas isolated mid-market concrete blocks built far from metro lines face sharper rental yield compression once multiple towers complete simultaneously.</li>
-  <li><strong>Institutional Demand for Grade-A Logistics &amp; Data Infrastructure:</strong> As Dubai expands Al Maktoum International Airport (DWC) and Jebel Ali multimodal port integration under D33, institutional sovereign and pension allocators find compelling risk-adjusted yields inside <a href="/articles/sovereign-capital-logistics-europe-east-africa-2026">modern cold-chain logistics hubs</a> and solar-cooled data centers where supply trails corporate regional expansion.</li>
+  <li><strong>Institutional Demand for Grade-A Logistics &amp; Data Infrastructure:</strong> As Dubai expands Al Maktoum International Airport (DWC) and Jebel Ali multimodal port integration under D33, institutional sovereign and pension allocators find compelling risk-adjusted yields inside <a href="/articles/sovereign-wealth-funds-logistics-real-estate">modern cold-chain logistics hubs</a> and solar-cooled data centers where supply trails corporate regional expansion.</li>
   <li><strong>Arid Climate Urbanism Imperative:</strong> With summer ambient heat intensifying across the Gulf, future resale resilience shifts decisively toward communities prioritizing shaded pedestrian colonnades, reflective urban materials, district cooling efficiency, and <a href="/articles/rammed-earth-thermal-mass-arid-architecture">passive thermal mass architecture</a> over unshaded glass facades.</li>
 </ul>
 
@@ -655,6 +659,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
       'green public procurement EU',
     ],
     published_at: '2026-09-14T08:45:00Z',
+    reading_time: 8,
     content: `<p>Every structural beam, ready-mix concrete pour, window frame, and thermal insulation board placed inside the European single market is entering a new era of digital accountability under <strong>Regulation (EU) 2024/3110</strong>—the revised <em>Construction Products Regulation (CPR)</em> repealing the decade-old 305/2011 framework. Published in the Official Journal in late 2024, formally entering into force on January 7, 2025, and beginning core phased operational rollout from January 8, 2026 onward, the regulation transforms CE marking from a paper structural safety check into a unified circular-economy and embodied-carbon tracking engine.</p>
 
 <p>For structural engineers specifying <a href="/articles/geopolymer-low-carbon-concrete-site-trials">low-clinker geopolymer concretes</a>, mass-timber fabricators, steel mills, and developers preparing for <a href="/articles/eu-building-energy-performance-mandate-commercial-retrofits">EPBD whole-life carbon reporting</a> starting in 2028, CPR 2024/3110 creates the standardized product data backbone required across the entire building supply chain.</p>
@@ -701,7 +706,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>Editorial Analysis: Connecting Embodied Carbon Data Straight to BIM &amp; Procurement</h2>
 
-<blockquote><p>"Without standardized, machine-readable material carbon data flowing directly off steel coils and concrete delivery tickets into building digital twins, citywide whole-life carbon laws remain unenforceable guesswork."</p></blockquote>
+<blockquote><p><strong>Regulatory Analysis:</strong> Binding whole-life carbon regulations depend on standardized, machine-readable material disclosures flowing from factory declarations directly into building digital twins and procurement records.</p></blockquote>
 
 <p>From an engineering and contracting perspective, CPR 2024/3110 bridges three chronic industry gaps that previously stalled sustainable building adoption:</p>
 
@@ -724,11 +729,11 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>Interoperability With National Building Codes and Carbon Registries</h2>
 
-<p>Across Europe and international export corridors, industry associations emphasize that Regulation (EU) 2024/3110 achieves full impact precisely because it interlocks seamlessly alongside sibling EU Green Deal legislation—notably the Ecodesign for Sustainable Products Regulation (ESPR), the revised <a href="/articles/eu-building-energy-performance-mandate-commercial-retrofits">EPBD 2024/1275 whole-life GWP disclosures</a>, and corporate CSRD scope-3 supply-chain carbon reporting. When a commercial developer in Munich or Stockholm pulls ready-mix concrete, structural steel, and facade glass onto a building site, verified EN 15804 product carbon figures flow cleanly from CPR Digital Product Passports straight into national whole-building LCA compliance calculators without manual spreadsheet re-entry.</p>
+<p>Across Europe and international export corridors, industry associations emphasize that Regulation (EU) 2024/3110 achieves full impact precisely because it interlocks seamlessly alongside sibling EU Green Deal legislation—notably the Ecodesign for Sustainable Products Regulation (ESPR), the revised EPBD 2024/1275 whole-life GWP disclosures, and corporate CSRD scope-3 supply-chain carbon reporting. When a commercial developer in Munich or Stockholm pulls ready-mix concrete, structural steel, and facade glass onto a building site, verified EN 15804 product carbon figures flow cleanly from CPR Digital Product Passports straight into national whole-building LCA compliance calculators without manual spreadsheet re-entry.</p>
 
 <h3>Reshaping Manufacturer Competitiveness: Low-Clinker Concrete and Electric-Arc Steel</h3>
 
-<p>Historically, innovative material startups developing <a href="/articles/geopolymer-low-carbon-concrete-site-trials">alkali-activated geopolymer cements</a>, bio-based hempcrete blocks, or hydrogen-reduced green steel faced slow market uptake whenever legacy public tenders evaluated bids exclusively on upfront per-ton price. Once harmonized CPR product standards mandate side-by-side carbon transparency inside public procurement and institutional green loans, low-carbon manufacturers gain immediate commercial differentiation across the entire 450-million-consumer European single market.</p>
+<p>Historically, innovative material startups developing alkali-activated geopolymer cements, bio-based hempcrete blocks, or hydrogen-reduced green steel faced slow market uptake whenever legacy public tenders evaluated bids exclusively on upfront per-ton price. Once harmonized CPR product standards mandate side-by-side carbon transparency inside public procurement and institutional green loans, low-carbon manufacturers gain immediate commercial differentiation across the entire 450-million-consumer European single market.</p>
 
 <h3>Practical Transition Guidance for Non-EU Exporters and Local Quarries</h3>
 
@@ -736,7 +741,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>Software Tooling, BIM Integration, and Site Inspection Enforcement</h2>
 
-<p>Translating Regulation (EU) 2024/3110 smoothly from Brussels legal articles down onto muddy urban jobsites relies heavily on seamless construction-software interoperability. Major European general contractors and BIM software platforms are updating procurement portals so structural steel delivery manifests, precast concrete batch tickets, and window-frame compliance QR tags stream directly into shared Common Data Environments upon truck gate check-in. Instead of hunting missing paper compliance binders during municipal fire or structural sign-offs, site quality engineers scan pallet tags once with handheld tablets—populating permanent building Digital Product Logbooks linked directly onto the completed <a href="/articles/digital-twin-lidar-robotics-construction-productivity">operational building digital twin</a>.</p>
+<p>Translating Regulation (EU) 2024/3110 smoothly from Brussels legal articles down onto muddy urban jobsites relies heavily on seamless construction-software interoperability. Major European general contractors and BIM software platforms are updating procurement portals so structural steel delivery manifests, precast concrete batch tickets, and window-frame compliance QR tags stream directly into shared Common Data Environments upon truck gate check-in. Instead of hunting missing paper compliance binders during municipal fire or structural sign-offs, site quality engineers scan pallet tags once with handheld tablets—populating permanent building Digital Product Logbooks linked directly onto the completed operational building digital twin.</p>
 
 <h3>Market Surveillance and Policing Fraudulent Carbon Claims</h3>
 

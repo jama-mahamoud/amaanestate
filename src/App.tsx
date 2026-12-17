@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from 'react';
-import { Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import ErrorBoundary from './components/ErrorBoundary';
 import Layout from './components/layout/Layout';
@@ -165,6 +165,7 @@ export default function App() {
           {/* Public Research & Editorial Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/global-markets" element={<GlobalMarketsIndexPage />} />
+          <Route path="/global-markets/comparisons" element={<Navigate to="/global-markets#city-comparisons" replace />} />
           <Route path="/global-markets/comparisons/:comparisonSlug" element={<GlobalMarketComparisonPage />} />
           <Route path="/global-markets/:countrySlug" element={<GlobalMarketPage />} />
           <Route path="/global-markets/:countrySlug/:reportSlug" element={<GlobalMarketPage />} />

@@ -69,7 +69,8 @@ values
   ('Development Viability', 'development-viability'),
   ('Toronto Real Estate', 'toronto-real-estate'),
   ('Washington DC Real Estate', 'washington-dc-real-estate'),
-  ('Cross-Border Housing', 'cross-border-housing')
+  ('Cross-Border Housing', 'cross-border-housing'),
+  ('Housing Affordability', 'housing-affordability')
 on conflict do nothing;
 
 -- ----------------------------------------------------------------------------
@@ -151,7 +152,7 @@ set
 
 <h2>Environmental Standards &amp; Permitting Chronology in Paris</h2>
 
-<p>As detailed in our briefing on the <a href="/articles/eu-building-energy-performance-mandate-commercial-retrofits">EU Energy Performance of Buildings Directive (EPBD)</a>, commercial projects across European capitals face tightening energy and carbon rules. Chronology matters when assessing Austerlitz A7A8: the mixed-use block was designed and permitted well <strong>before</strong> the Council of Paris adopted the city’s <a href="https://regles-urbanisme.paris.fr/plu-bioclimatique/jsp/site/Portal.jsp?document_id=198&portlet_id=457" target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2"><em>PLU bioclimatique</em></a> on <strong>20 November 2024</strong>—with construction commencing in early 2023 and the Pestana VEFA acquisition announced in April 2023.</p>
+<p>As detailed in our briefing on the <a href="/articles/eu-building-energy-performance-mandate-commercial-retrofits">EU Energy Performance of Buildings Directive (EPBD)</a>, commercial projects across European capitals face tightening energy and carbon rules. Chronology matters when assessing Austerlitz A7A8: the mixed-use block was designed and permitted well <strong>before</strong> the Council of Paris adopted the city’s <a href="https://regles-urbanisme.paris.fr/plu-bioclimatique/" target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2"><em>PLU bioclimatique</em></a> on <strong>20 November 2024</strong>—with construction commencing in early 2023 and the Pestana VEFA acquisition announced in April 2023.</p>
 
 <p>Consequently, Austerlitz A7A8’s technical sustainability features—targeting NF HQE Commercial Excellent certification alongside connection to Paris’s urban district heating network, greywater heat-recovery loops, landscaped rooftop water-retention, and solar photovoltaic panels—stem from the earlier <strong>ZAC Paris Rive Gauche</strong> urban concession and <strong>Paris Climate Plan</strong> energy specifications rather than post-2024 <em>PLU bioclimatique</em> rules. For newer Paris developments permitted after 2024, France’s RE2020 standards and the <em>PLU bioclimatique</em> push embodied-carbon and green-surface thresholds higher still.</p>
 
@@ -173,7 +174,7 @@ set
   <li><p><strong>Kaufman &amp; Broad — Official VEFA Acquisition Announcement: Pestana Buys a Hotel in Austerlitz A7A8</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://corporate.kaufmanbroad.fr/en/pestana-buys-a-hotel-from-austerlitz-a7-a8-in-kaufman-broad/">https://corporate.kaufmanbroad.fr/en/pestana-buys-a-hotel-from-austerlitz-a7-a8-in-kaufman-broad/</a></p></li>
   <li><p><strong>Pestana Hotel Group — Official Release: Pestana Hotel Group and Cristiano Ronaldo Open Hotel in Paris</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://www.pestanagroup.com/en/pestana-hotel-group-and-cristiano-ronaldo-open-hotel-in-paris/">https://www.pestanagroup.com/en/pestana-hotel-group-and-cristiano-ronaldo-open-hotel-in-paris/</a></p></li>
   <li><p><strong>Pestana CR7 Lifestyle Hotels — Official Brand Portfolio</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://www.pestanacr7.com/en">https://www.pestanacr7.com/en</a></p></li>
-  <li><p><strong>Ville de Paris — Plan Local d’Urbanisme (PLU) Bioclimatique Official Portal (Adopted November 20, 2024)</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://regles-urbanisme.paris.fr/plu-bioclimatique/jsp/site/Portal.jsp?document_id=198&portlet_id=457">https://regles-urbanisme.paris.fr/plu-bioclimatique/jsp/site/Portal.jsp?document_id=198&amp;portlet_id=457</a></p></li>
+  <li><p><strong>Ville de Paris — Plan Local d’Urbanisme (PLU) Bioclimatique Official Portal (Adopted November 20, 2024)</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://regles-urbanisme.paris.fr/plu-bioclimatique/">https://regles-urbanisme.paris.fr/plu-bioclimatique/</a></p></li>
 </ol>$b2_art_1_body$,
   featured_image = $b2_art_1_img$/images/articles/pestana-cr7-paris-hotel-2027.jpg$b2_art_1_img$,
   og_image = $b2_art_1_og$/images/articles/pestana-cr7-paris-hotel-2027.jpg$b2_art_1_og$,
@@ -184,7 +185,7 @@ set
   seo_description = $b2_art_1_sd$Verified research briefing on the 210-room Pestana CR7 Paris hotel in Kaufman & Broad’s Austerlitz A7A8 Left Bank development targeting a 2027 opening.$b2_art_1_sd$,
   focus_keyword = $b2_art_1_fk$Pestana CR7 Paris hotel$b2_art_1_fk$,
   target_country = $b2_art_1_tc$France$b2_art_1_tc$,
-  reading_time = 10,
+  reading_time = 4,
   updated_at = now()
 where id = '01da9bb3-9663-42ef-bc6c-17332800a7fc'
   and status = 'published';
@@ -284,7 +285,7 @@ set
   seo_description = $b2_art_2_sd$Falanqayn ku saabsan nidaamka Cluster-ka Deegaanka Soomaalida: guryaha, adeegyada bulshada, waddooyinka ganacsiga iyo khataraha maalgashiga.$b2_art_2_sd$,
   focus_keyword = $b2_art_2_fk$Nidaamka Cluster-ka Deegaanka Soomaalida$b2_art_2_fk$,
   target_country = null,
-  reading_time = 11,
+  reading_time = 4,
   updated_at = now()
 where id = '9da08072-87bd-4466-9b44-e3307ca4d818'
   and status = 'published';
@@ -345,7 +346,7 @@ set
       <td>Distinguishes enacted statutory deadlines from early legislative proposals.</td>
     </tr>
     <tr>
-      <td><a href="/global-markets/comparisons" class="text-[#1E3A5F] underline underline-offset-2">Global Market Comparisons</a></td>
+      <td><a href="/global-markets#city-comparisons" class="text-[#1E3A5F] underline underline-offset-2">Global Market Comparisons</a></td>
       <td>Side-by-side two-city property benchmarks kept in verified local currencies with named official sources.</td>
       <td>Prevents misleading apples-to-oranges cross-border price comparisons.</td>
     </tr>
@@ -382,7 +383,7 @@ set
   seo_description = $b2_art_3_sd$Learn what AmaanEstate covers across global housing, investment, architecture, and construction—plus our editorial independence and sourcing rules.$b2_art_3_sd$,
   focus_keyword = $b2_art_3_fk$AmaanEstate$b2_art_3_fk$,
   target_country = null,
-  reading_time = 8,
+  reading_time = 3,
   updated_at = now()
 where id = '91b71e17-211b-4b49-aafb-6389faa6fc1b'
   and status = 'published';
@@ -521,7 +522,7 @@ set
   seo_description = $b2_art_4_sd$Compare late-2026 ETBota regional rental examples across 7 Ethiopian cities against Ethiopia Property Centre’s national rent index, plus lease checks.$b2_art_4_sd$,
   focus_keyword = $b2_art_4_fk$affordable cities to rent in Ethiopia$b2_art_4_fk$,
   target_country = null,
-  reading_time = 12,
+  reading_time = 5,
   updated_at = now()
 where id = 'a866a75b-ce64-4720-a937-9dfacdda65eb'
   and status = 'published';
@@ -620,7 +621,7 @@ set
   seo_description = $b2_art_5_sd$Molior, UK Land Registry, and JLL 2026 data reveal ~1,400 unsold Zone 1 London flats, -75% starts, flat price stagnation since 2016, and build-cost strain.$b2_art_5_sd$,
   focus_keyword = $b2_art_5_fk$London luxury flat glut$b2_art_5_fk$,
   target_country = $b2_art_5_tc$United Kingdom$b2_art_5_tc$,
-  reading_time = 14,
+  reading_time = 4,
   updated_at = now()
 where id = '04e24f67-cb7f-43ad-8d24-f1da9e69d57b'
   and status = 'published';
@@ -642,7 +643,7 @@ set
 
 <p>Cross-border real estate comparisons frequently mislead readers when writers blend single-family detached houses with all-residential medians (which include condominiums and rowhouses) or convert currencies using volatile spot exchange rates. Comparing <strong>Toronto</strong> and <strong>Washington, D.C.</strong> accurately in late 2026 requires isolating both property type and municipal boundary—while enforcing strict primary-source verification before publishing segmented figures.</p>
 
-<p>In Canada, <a href="https://www.royallepage.ca/en/realestate/info-and-advice/market-reports-and-surveys/housing-price-market-report-greater-toronto-area-q3-2026/" target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2">Royal LePage’s Q3 2026 House Price Survey</a> confirmed that the median single-family detached home in the <strong>City of Toronto</strong> stood at <strong>CAD 1,457,300 (-5.9% YoY)</strong>, while the wider <strong>Greater Toronto Area (GTA)</strong> detached median stood at <strong>CAD 1,364,400 (-2.8% YoY)</strong>. In Washington, D.C., the <a href="https://www.brightmls.com/press-release/bright-mls-october-2026-housing-market-report" target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2">Bright MLS October 2026 Housing Market Report</a> recorded an all-residential median sold price of <strong>USD 699,500 (+3.6% YoY across 462 closed sales, -6.9% YoY)</strong> in Washington, D.C. proper and <strong>USD 625,000 (-0.8% YoY across 3,411 closed sales)</strong> across the wider D.C. metro area—while a like-for-like D.C. single-family detached-only October 2026 figure remains <strong>Pending primary-source verification</strong> due to conflicting secondary summaries in public circulation.</p>
+<p>In Canada, <a href="https://www.royallepage.ca/en/realestate/info-and-advice/market-reports-and-surveys/housing-price-market-report-greater-toronto-area-q3-2026/" target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2">Royal LePage’s Q3 2026 House Price Survey</a> confirmed that the median single-family detached home in the <strong>City of Toronto</strong> stood at <strong>CAD 1,457,300 (-5.9% YoY)</strong>, while the wider <strong>Greater Toronto Area (GTA)</strong> detached median stood at <strong>CAD 1,364,400 (-2.8% YoY)</strong>. In Washington, D.C., the <a href="https://www.brightmls.com/press-release/bright-mls-october-2026-housing-market-report" target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2">Bright MLS October 2026 Housing Market Report</a> recorded an all-residential median sold price of <strong>USD 699,500 (+3.6% YoY)</strong> across <strong>462 closed sales (-6.9% YoY)</strong> in Washington, D.C. proper and <strong>USD 625,000 (-0.8% YoY)</strong> across <strong>3,411 closed sales (-19.2% YoY)</strong> in the wider D.C. metro area—while a like-for-like D.C. single-family detached-only October 2026 figure remains <strong>Pending primary-source verification</strong> due to conflicting secondary summaries in public circulation.</p>
 
 <figure class="my-8"><img src="/images/charts/toronto-dc-detached-2026.webp" alt="Side-by-side comparison chart of Toronto and GTA Q3 2026 Royal LePage detached medians in CAD versus Washington, D.C. October 2026 detached verification status and Bright MLS all-residential medians in USD" class="w-full h-auto rounded border border-[#E5E0D8]" /><figcaption class="text-xs font-serif italic text-[#5C5A55] mt-2 text-center">Figure 1: Native-currency housing benchmarks across Toronto (Royal LePage Q3 2026, CAD) and Washington, D.C. (Bright MLS October 2026, USD), highlighting the detached verification guardrail.</figcaption></figure>
 
@@ -725,7 +726,7 @@ set
   <li><p><strong>Royal LePage — Q3 2026 House Price Survey &amp; Market Report (Greater Toronto Area &amp; City of Toronto)</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://www.royallepage.ca/en/realestate/info-and-advice/market-reports-and-surveys/housing-price-market-report-greater-toronto-area-q3-2026/">https://www.royallepage.ca/en/realestate/info-and-advice/market-reports-and-surveys/housing-price-market-report-greater-toronto-area-q3-2026/</a></p></li>
   <li><p><strong>Toronto Regional Real Estate Board (TRREB) — Market Watch Housing Statistics</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://public.trreb.ca/market-data/market-watch/">https://public.trreb.ca/market-data/market-watch/</a></p></li>
   <li><p><strong>Bright MLS — October 2026 Housing Market Report (Washington, D.C. &amp; Metro)</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://www.brightmls.com/press-release/bright-mls-october-2026-housing-market-report">https://www.brightmls.com/press-release/bright-mls-october-2026-housing-market-report</a></p></li>
-  <li><p><strong>District of Columbia Association of REALTORS® (DCAR) — Market &amp; Housing Statistics</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://dcrealtors.org/resources/market-and-housing-statistics/">https://dcrealtors.org/resources/market-and-housing-statistics/</a></p></li>
+  <li><p><strong>Greater Capital Area Association of REALTORS® (GCAAR, formerly DCAR) — Market &amp; Housing Statistics</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://www.gcaar.com/">https://www.gcaar.com/</a></p></li>
   <li><p><strong>D.C. Office of Tax and Revenue (OTR) — Form ROD 11 Reduced Recordation Tax Rate Guidance</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://otr.cfo.dc.gov/publication/rod-11-reduced-recordation-tax-rate-first-time-homebuyers-fy2027">https://otr.cfo.dc.gov/publication/rod-11-reduced-recordation-tax-rate-first-time-homebuyers-fy2027</a></p></li>
   <li><p><strong>City of Toronto — Municipal Land Transfer Tax (MLTT) Schedules</strong><br><a target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] underline underline-offset-2" href="https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/">https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/</a></p></li>
 </ol>$b2_art_6_body$,
@@ -738,7 +739,7 @@ set
   seo_description = $b2_art_6_sd$Compare Q3 2026 Toronto single-family detached medians (CAD 1,457,300) with October 2026 Bright MLS D.C. market data, tax tiers, and segment caveats.$b2_art_6_sd$,
   focus_keyword = $b2_art_6_fk$Toronto vs Washington DC detached home prices$b2_art_6_fk$,
   target_country = null,
-  reading_time = 14,
+  reading_time = 5,
   updated_at = now()
 where id = 'c880ed66-f505-4185-880f-c90dc0d1f93a'
   and status = 'published';

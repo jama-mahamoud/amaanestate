@@ -12,6 +12,8 @@ import { subscribeNewsletter } from '../../services/editorialService';
 import { SocialIcon } from './SocialIcons';
 import BrandLogo from './BrandLogo';
 import { prefetchRoute } from '../../lib/routePrefetch';
+import { openCookiePreferences } from '../../lib/consentMode';
+import CookieConsentBanner from '../legal/CookieConsentBanner';
 import { Profile } from '../../types';
 import { toast } from 'sonner';
 
@@ -585,7 +587,15 @@ export default function Layout({ children }: LayoutProps) {
         <div className="border-t border-[#E5E0D8] bg-[#FAF8F5]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5C5A55] text-center sm:text-left">
             <span>&copy; {new Date().getFullYear()} AMAAN ESTATE. All rights reserved.</span>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={openCookiePreferences}
+                className="inline-flex items-center min-h-[36px] sm:min-h-0 hover:text-[#141413] transition-colors cursor-pointer"
+              >
+                Cookie Preferences
+              </button>
+              <span aria-hidden="true">·</span>
               <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[36px] sm:min-h-0 hover:text-[#141413] transition-colors">
                 Sitemap
               </a>
@@ -597,6 +607,7 @@ export default function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </footer>
+      <CookieConsentBanner />
     </div>
   );
 }
