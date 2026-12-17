@@ -144,6 +144,39 @@ export function isValidHttpsUrl(rawUrl?: string | null): boolean {
   }
 }
 
+export function isSafeRootRelativeImagePath(rawUrl?: string | null): boolean {
+  const cleaned = (rawUrl || '').trim();
+  if (!cleaned.startsWith('/images/')) return false;
+  if (cleaned.startsWith('//') || cleaned.length <= '/images/'.length) return false;
+  if (/[\s\\<>'"]/.test(cleaned) || /[\u0000-\u001F\u007F]/.test(cleaned)) return false;
+
+  const withoutQuery = cleaned.split(/[?#]/)[0];
+  let decoded = withoutQuery;
+  try {
+    decoded = decodeURIComponent(withoutQuery);
+  } catch {
+    return false;
+  }
+  if (/\\/.test(decoded) || /\/\.\.?(\/|$)/.test(decoded) || !decoded.startsWith('/images/')) {
+    return false;
+  }
+
+  try {
+    const parsed = new URL(cleaned, 'https://www.amaanestate.com');
+    return (
+      parsed.origin === 'https://www.amaanestate.com' &&
+      parsed.pathname.startsWith('/images/') &&
+      parsed.pathname.length > '/images/'.length
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function isValidComparisonImageUrl(rawUrl?: string | null): boolean {
+  return isValidHttpsUrl(rawUrl) || isSafeRootRelativeImagePath(rawUrl);
+}
+
 export function hasFixedComparisonOgDimensions(rawUrl?: string | null): boolean {
   const cleaned = (rawUrl || '').trim();
   if (!cleaned) return false;
@@ -161,7 +194,8 @@ export function hasFixedComparisonOgDimensions(rawUrl?: string | null): boolean 
 }
 
 export function isValidComparisonSocialImageUrl(rawUrl?: string | null): boolean {
-  if (!isValidHttpsUrl(rawUrl)) return false;
+  if (!isValidComparisonImageUrl(rawUrl)) return false;
+  if (isSafeRootRelativeImagePath(rawUrl)) return true;
   try {
     const parsed = new URL(String(rawUrl).trim());
     return !parsed.pathname.startsWith('/api/global-markets/comparisons/og-file/');
@@ -174,14 +208,22 @@ export interface CityMarketLabelBasis {
   saleBasis: 'asking' | 'sale';
   rentBasis: 'asking' | 'market';
   saleMedianLabel: string;
+  saleBenchmarkLabel: string;
   saleAvgLabel: string;
   rentMedianLabel: string;
   rentAvgLabel: string;
+  methodologyLabel: string;
+  geographicScopeLabel: string | null;
 }
 
 export interface ComparisonMarketBasisInput {
   city_name?: string | null;
   country_name?: string | null;
+  median_sale_price?: number | string | null;
+  benchmark_sale_price?: number | string | null;
+  avg_sale_price?: number | string | null;
+  median_monthly_rent?: number | string | null;
+  avg_monthly_rent?: number | string | null;
   homes_sold?: number | string | null;
   data_period?: string | null;
   data_source_name?: string | null;
@@ -211,7 +253,8 @@ export function resolveCityMarketBasis(
 
   const hasConfirmedSales =
     normalizeNullableNumber(city?.homes_sold) !== null &&
-    /\bcompleted\s+transaction\s+values?\b/i.test(sanitized);
+    (/\bcompleted\s+transaction\s+values?\b/i.test(sanitized) ||
+      /\b(?:TRREB|GVR|Greater Vancouver REALTORS|Redfin)\b/i.test(sanitized));
 
   const isAskingSale =
     !hasConfirmedSales &&
@@ -220,17 +263,71 @@ export function resolveCityMarketBasis(
     );
 
   const isAskingRent =
-    /\b(?:(?:median|average|avg\.?|monthly)?\s*(?:monthly\s+)?asking\s+rents?|advertised\s+(?:monthly\s+)?asking\s+rents?|not\s+confirmed\s+transaction\s+prices\s+or\s+contracted\s+rents)\b/i.test(
+    /\b(?:(?:median|average|avg\.?|monthly)?\s*(?:monthly\s+)?asking\s+rents?|advertised\s+(?:monthly\s+)?(?:net\s+cold\s+)?rents?|newly\s+advertised\s+rental|not\s+confirmed\s+transaction\s+prices\s+or\s+contracted\s+rents)\b/i.test(
       sanitized
     );
+
+  const hasBenchmark = normalizeNullableNumber(city?.benchmark_sale_price) !== null;
+  const hasSaleVal =
+    normalizeNullableNumber(city?.median_sale_price) !== null ||
+    hasBenchmark ||
+    normalizeNullableNumber(city?.avg_sale_price) !== null;
+  const hasRentVal =
+    normalizeNullableNumber(city?.median_monthly_rent) !== null ||
+    normalizeNullableNumber(city?.avg_monthly_rent) !== null;
+
+  let methodologyLabel = 'Verified Market Indicators';
+  if (isAskingSale && isAskingRent) {
+    methodologyLabel = 'Advertised Listing / Asking Indicators (Not Completed Transactions)';
+  } else if (hasConfirmedSales && hasBenchmark && isAskingRent) {
+    methodologyLabel = 'Completed Sales & HPI Benchmark + Advertised Asking Rent';
+  } else if (hasConfirmedSales && !hasRentVal) {
+    methodologyLabel = 'Completed Residential Transactions';
+  } else if (/\bOffice for National Statistics\b|\bONS\b/i.test(city?.data_source_name || '')) {
+    methodologyLabel = 'Official Contracted Private Rent Series (ONS)';
+  } else if (/\bGREIX\b/i.test(city?.data_source_name || '')) {
+    methodologyLabel = 'Advertised New-Lease Rent Index (Per-m² Growth)';
+  } else if (/\bApartment List\b/i.test(city?.data_source_name || '')) {
+    methodologyLabel = 'Citywide Median Rent Estimates';
+  } else if (isAskingSale) {
+    methodologyLabel = 'Advertised Listing / Asking Sale Indicators';
+  } else if (isAskingRent && !hasSaleVal) {
+    methodologyLabel = 'Advertised Asking Rent Indicators';
+  } else if (!hasSaleVal && !hasRentVal) {
+    methodologyLabel = 'Qualitative & Index Trend Indicators';
+  }
+
+  let geographicScopeLabel: string | null = null;
+  if (/\bGreater Toronto Area\b|\bTRREB\b/i.test(rawCombined)) {
+    geographicScopeLabel = /\bRentals\.ca\b/i.test(rawCombined)
+      ? 'Sales: Greater Toronto Area (TRREB) · Rent: City of Toronto (Rentals.ca)'
+      : 'Greater Toronto Area (TRREB)';
+  } else if (/\bMetro Vancouver\b|\bGVR\b|\bGreater Vancouver REALTORS\b/i.test(rawCombined)) {
+    geographicScopeLabel = /\bRentals\.ca\b/i.test(rawCombined)
+      ? 'Sales: Metro Vancouver (GVR) · Rent: City of Vancouver (Rentals.ca)'
+      : 'Metro Vancouver (GVR)';
+  } else if (/\bBorough of Manhattan\b|\bManhattan\b/i.test(city?.city_name || '')) {
+    geographicScopeLabel = 'Borough of Manhattan, New York City';
+  } else if (/\bCity and County of San Francisco\b|\bSan Francisco\b/i.test(city?.city_name || '')) {
+    geographicScopeLabel = 'City and County of San Francisco';
+  } else if (/\bNational Capital Territory\b|\bnot be confused with wider Delhi NCR\b/i.test(rawCombined)) {
+    geographicScopeLabel = 'New Delhi / NCT 2-BHK Listing Scope (Excludes Wider NCR)';
+  } else if (/\bGreater London\b|\bOffice for National Statistics\b/i.test(rawCombined)) {
+    geographicScopeLabel = 'London Region (ONS Private Rent Statistics)';
+  } else if (/\bCity of Berlin\b|\bBerlin\b/i.test(city?.city_name || '') && /\bGREIX\b/i.test(rawCombined)) {
+    geographicScopeLabel = 'City of Berlin (GREIX New-Lease Index)';
+  }
 
   return {
     saleBasis: isAskingSale ? 'asking' : 'sale',
     rentBasis: isAskingRent ? 'asking' : 'market',
     saleMedianLabel: isAskingSale ? 'Median Asking Price' : 'Median Sale Price',
+    saleBenchmarkLabel: 'Composite Benchmark Price',
     saleAvgLabel: isAskingSale ? 'Avg. Asking Price' : 'Avg. Sale Price',
     rentMedianLabel: isAskingRent ? 'Median Asking Rent' : 'Median Monthly Rent',
     rentAvgLabel: isAskingRent ? 'Avg. Asking Rent' : 'Avg. Monthly Rent',
+    methodologyLabel,
+    geographicScopeLabel,
   };
 }
 
@@ -809,7 +906,7 @@ export function resolveComparisonSocialImageMetadata(params: {
   }
 
   const cityAImg = (comp.city_a?.image_url || '').trim();
-  if (cityAImg && isValidHttpsUrl(cityAImg)) {
+  if (cityAImg && isValidComparisonImageUrl(cityAImg)) {
     return {
       image: cityAImg,
       imageAlt:
@@ -820,7 +917,7 @@ export function resolveComparisonSocialImageMetadata(params: {
   }
 
   const cityBImg = (comp.city_b?.image_url || '').trim();
-  if (cityBImg && isValidHttpsUrl(cityBImg)) {
+  if (cityBImg && isValidComparisonImageUrl(cityBImg)) {
     return {
       image: cityBImg,
       imageAlt:
@@ -862,8 +959,10 @@ function validateComparisonCityPublish(
   if (!currency || !/^[A-Za-z]{3,8}$/.test(currency)) {
     issues.push(`${slotLabel}: Valid Currency ISO code is required (e.g., GBP, AED, USD).`);
   }
-  if (imageUrl && !isValidHttpsUrl(imageUrl)) {
-    issues.push(`${slotLabel}: City Image URL must be a valid public https:// URL.`);
+  if (imageUrl && !isValidComparisonImageUrl(imageUrl)) {
+    issues.push(
+      `${slotLabel}: City Image URL must be a valid public https:// URL or root-relative /images/... path.`
+    );
   }
   if (!sourceName) {
     issues.push(`${slotLabel}: Data Source Name is required before publishing.`);
@@ -956,6 +1055,7 @@ export function isMeaningfulComparison(
 
 export interface CityMetricAvailability {
   hasMedianSalePrice: boolean;
+  hasBenchmarkSalePrice: boolean;
   hasAvgSalePrice: boolean;
   hasSalePrice: boolean;
   hasSaleTrend: boolean;
@@ -973,6 +1073,7 @@ export interface ComparisonMetricScope {
   hasAnySaleData: boolean;
   hasAnyRentalData: boolean;
   hasAnyMedianSalePrice: boolean;
+  hasAnyBenchmarkSalePrice: boolean;
   hasAnyAvgSalePrice: boolean;
   hasAnySaleTrend: boolean;
   hasAnyMedianMonthlyRent: boolean;
@@ -988,8 +1089,9 @@ export function getCityMetricAvailability(
   city?: Partial<GlobalMarketComparisonCity> | null
 ): CityMetricAvailability {
   const hasMedianSalePrice = normalizeNullableNumber(city?.median_sale_price) !== null;
+  const hasBenchmarkSalePrice = normalizeNullableNumber(city?.benchmark_sale_price) !== null;
   const hasAvgSalePrice = normalizeNullableNumber(city?.avg_sale_price) !== null;
-  const hasSalePrice = hasMedianSalePrice || hasAvgSalePrice;
+  const hasSalePrice = hasMedianSalePrice || hasBenchmarkSalePrice || hasAvgSalePrice;
   const hasSaleTrend =
     normalizeNullableNumber(city?.property_price_trend_pct) !== null ||
     Boolean(city?.property_price_trend_dir);
@@ -1007,6 +1109,7 @@ export function getCityMetricAvailability(
 
   return {
     hasMedianSalePrice,
+    hasBenchmarkSalePrice,
     hasAvgSalePrice,
     hasSalePrice,
     hasSaleTrend,
@@ -1031,6 +1134,7 @@ export function getComparisonMetricScope(
     hasAnySaleData: cityA.hasAnySaleData || cityB.hasAnySaleData,
     hasAnyRentalData: cityA.hasAnyRentalData || cityB.hasAnyRentalData,
     hasAnyMedianSalePrice: cityA.hasMedianSalePrice || cityB.hasMedianSalePrice,
+    hasAnyBenchmarkSalePrice: cityA.hasBenchmarkSalePrice || cityB.hasBenchmarkSalePrice,
     hasAnyAvgSalePrice: cityA.hasAvgSalePrice || cityB.hasAvgSalePrice,
     hasAnySaleTrend: cityA.hasSaleTrend || cityB.hasSaleTrend,
     hasAnyMedianMonthlyRent: cityA.hasMedianMonthlyRent || cityB.hasMedianMonthlyRent,
@@ -1043,3 +1147,81 @@ export function getComparisonMetricScope(
   };
 }
 
+export interface ComparisonTableMetricLabels {
+  saleMedianLabel: string;
+  saleBenchmarkLabel: string;
+  saleAvgLabel: string;
+  rentMedianLabel: string;
+  rentAvgLabel: string;
+}
+
+export function resolveComparisonTableMetricLabels(
+  cityA: ComparisonMarketBasisInput | null | undefined,
+  cityB: ComparisonMarketBasisInput | null | undefined,
+  scope: ComparisonMetricScope
+): ComparisonTableMetricLabels {
+  const basisA = resolveCityMarketBasis(cityA);
+  const basisB = resolveCityMarketBasis(cityB);
+
+  const pickLabel = (
+    hasA: boolean,
+    hasB: boolean,
+    valA: 'asking' | 'sale' | 'market',
+    valB: 'asking' | 'sale' | 'market',
+    askingLabel: string,
+    mixedLabel: string,
+    standardLabel: string
+  ) => {
+    const activeBases: Array<'asking' | 'sale' | 'market'> = [];
+    if (hasA) activeBases.push(valA);
+    if (hasB) activeBases.push(valB);
+    if (activeBases.length === 0) {
+      activeBases.push(valA, valB);
+    }
+    const allAsking = activeBases.every((b) => b === 'asking');
+    const anyAsking = activeBases.some((b) => b === 'asking');
+    if (allAsking) return askingLabel;
+    if (anyAsking) return mixedLabel;
+    return standardLabel;
+  };
+
+  return {
+    saleMedianLabel: pickLabel(
+      scope.cityA.hasMedianSalePrice,
+      scope.cityB.hasMedianSalePrice,
+      basisA.saleBasis,
+      basisB.saleBasis,
+      'Median Asking Price',
+      'Median Asking / Sale Price',
+      'Median Sale Price'
+    ),
+    saleBenchmarkLabel: 'Composite Benchmark Price',
+    saleAvgLabel: pickLabel(
+      scope.cityA.hasAvgSalePrice,
+      scope.cityB.hasAvgSalePrice,
+      basisA.saleBasis,
+      basisB.saleBasis,
+      'Average Asking Price',
+      'Average Asking / Sale Price',
+      'Average Property Sale Price'
+    ),
+    rentMedianLabel: pickLabel(
+      scope.cityA.hasMedianMonthlyRent,
+      scope.cityB.hasMedianMonthlyRent,
+      basisA.rentBasis,
+      basisB.rentBasis,
+      'Median Asking Rent',
+      'Median Asking / Monthly Rent',
+      'Median Monthly Rent'
+    ),
+    rentAvgLabel: pickLabel(
+      scope.cityA.hasAvgMonthlyRent,
+      scope.cityB.hasAvgMonthlyRent,
+      basisA.rentBasis,
+      basisB.rentBasis,
+      'Average Asking Rent',
+      'Average Asking / Monthly Rent',
+      'Average Monthly Rent'
+    ),
+  };
+}

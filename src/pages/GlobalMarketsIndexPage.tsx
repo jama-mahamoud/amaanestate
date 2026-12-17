@@ -193,7 +193,7 @@ export default function GlobalMarketsIndexPage() {
                     </div>
                     {avgSale && (
                       <div className="min-w-0">
-                        <span className="block text-[10px] uppercase tracking-wider text-[#7A7770]">
+                        <span className="block text-[10px] uppercase tracking-wider text-[#5C5A55]">
                           Avg. Sale Price
                         </span>
                         <span className="font-mono font-semibold tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
@@ -203,7 +203,7 @@ export default function GlobalMarketsIndexPage() {
                     )}
                     {avgRent && (
                       <div className="min-w-0">
-                        <span className="block text-[10px] uppercase tracking-wider text-[#7A7770]">
+                        <span className="block text-[10px] uppercase tracking-wider text-[#5C5A55]">
                           Avg. Monthly Rent
                         </span>
                         <span className="font-mono font-semibold tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
@@ -215,7 +215,7 @@ export default function GlobalMarketsIndexPage() {
                 </div>
 
                 <div className="pt-2.5 border-t border-[#F0ECE1] flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[11px] text-[#7A7770] truncate">
+                  <span className="text-[11px] text-[#5C5A55] truncate">
                     Market Outlook
                   </span>
                   <span className="font-semibold text-[#1E3A5F] group-hover:text-[#8C4A27] shrink-0">

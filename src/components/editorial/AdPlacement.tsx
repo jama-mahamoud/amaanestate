@@ -64,7 +64,7 @@ export default function AdPlacement({ slotName, format = 'leaderboard' }: AdPlac
         format === 'leaderboard' ? 'min-h-[116px]' : 'min-h-[126px]'
       } flex flex-col items-center justify-center`}
     >
-      <span className="text-[11px] uppercase tracking-widest text-[#7A7770] font-medium mb-1">
+      <span className="text-[11px] uppercase tracking-widest text-[#5C5A55] font-medium mb-1">
         Advertisement
       </span>
       <div

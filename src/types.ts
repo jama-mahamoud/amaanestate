@@ -453,6 +453,7 @@ export interface GlobalMarketComparisonCity {
   image_url?: string | null;
   image_alt?: string | null;
   median_sale_price?: number | null;
+  benchmark_sale_price?: number | null;
   avg_sale_price?: number | null;
   median_monthly_rent?: number | null;
   avg_monthly_rent?: number | null;

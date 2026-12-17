@@ -3,6 +3,10 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import DOMPurify from 'dompurify';
 import { resolveEditorialImage } from '../../lib/editorialImages';
+import {
+  deriveSafeImageAltText,
+  enhanceEditorialHtmlAccessibility,
+} from '../../lib/editorialAccessibility';
 
 interface EditorialContentProps {
   content: string;
@@ -69,45 +73,13 @@ export default function EditorialContent({ content }: EditorialContentProps) {
         'title',
         'src',
         'href',
+        'scope',
+        'aria-hidden',
       ],
     });
 
-    let processed = clean;
-
-    // Prevent duplicate H1 tags inside article body HTML by downgrading them to H2
-    processed = processed
-      .replace(/<h1(\b[^>]*)>/gi, '<h2$1>')
-      .replace(/<\/h1>/gi, '</h2>');
-
-    // Strip target="_blank" and rel="nofollow" from internal amaanestate.com or relative links
-    processed = processed.replace(
-      /<a\s+([^>]*?)href=["']([^"']+)["']([^>]*)>/gi,
-      (_match, before: string, href: string, after: string) => {
-        const isInternal =
-          href.startsWith('/') ||
-          /^https?:\/\/(www\.)?amaanestate\.com(\/|$|#|\?)/i.test(href.trim());
-        if (!isInternal) {
-          return `<a ${before}href="${href}"${after}>`;
-        }
-        const cleanedBefore = before
-          .replace(/\s*target=["']_blank["']/gi, '')
-          .replace(/\s*rel=["'][^"']*["']/gi, '');
-        const cleanedAfter = after
-          .replace(/\s*target=["']_blank["']/gi, '')
-          .replace(/\s*rel=["'][^"']*["']/gi, '');
-        return `<a ${cleanedBefore}href="${href}"${cleanedAfter}>`.replace(/\s+>/g, '>');
-      }
-    );
-
-    // Resolve relative image URLs safely and enforce lazy/async decoding
-    return processed.replace(/<img\s+([^>]*?)src=["']([^"']+)["']([^>]*?)>/gi, (_match, p1, src, p2) => {
-      const resolved = resolveEditorialImage(src);
-      const attrs = `${p1}src="${resolved}" ${p2}`;
-      const withLoading = /\bloading\s*=/i.test(attrs) ? attrs : `${attrs} loading="lazy"`;
-      const withDecoding = /\bdecoding\s*=/i.test(withLoading)
-        ? withLoading
-        : `${withLoading} decoding="async"`;
-      return `<img ${withDecoding}>`;
+    return enhanceEditorialHtmlAccessibility(clean, {
+      resolveImageSrc: (src) => resolveEditorialImage(src),
     });
   }, [content, isHtml]);
 
@@ -127,13 +99,14 @@ export default function EditorialContent({ content }: EditorialContentProps) {
         components={{
           img({ src, alt, title }) {
             const resolved = resolveEditorialImage(src || '');
-            const caption = title || alt || '';
+            const safeAlt = deriveSafeImageAltText({ alt, title });
+            const caption = (title || '').trim() || (alt || '').trim();
             return (
               <figure className="my-6 sm:my-8">
                 <div className="overflow-hidden rounded bg-[#EBE6DF]">
                   <img
                     src={resolved}
-                    alt={alt || 'Editorial illustration'}
+                    alt={safeAlt}
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
@@ -198,7 +171,7 @@ export default function EditorialContent({ content }: EditorialContentProps) {
             return <thead className="bg-[#FAF8F5] border-b border-[#E5E0D8]">{children}</thead>;
           },
           th({ children }) {
-            return <th className="px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-[#5C5A55]">{children}</th>;
+            return <th scope="col" className="px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-[#5C5A55]">{children}</th>;
           },
           td({ children }) {
             return <td className="px-3 sm:px-4 py-2 sm:py-2.5 border-t border-[#E5E0D8] text-xs sm:text-sm tabular-nums">{children}</td>;

@@ -160,11 +160,15 @@ export function buildLocalSourceCatalog(params: {
     const metrics: string[] = [];
     for (const c of [cmp.city_a, cmp.city_b]) {
       const basis = resolveCityMarketBasis(c);
+      const benchmark = c.benchmark_sale_price;
       const sale = c.median_sale_price ?? c.avg_sale_price;
       const rent = c.median_monthly_rent ?? c.avg_monthly_rent;
       const saleLabel = c.median_sale_price != null ? basis.saleMedianLabel : basis.saleAvgLabel;
       const rentLabel = c.median_monthly_rent != null ? basis.rentMedianLabel : basis.rentAvgLabel;
       const prefix = `${c.city_name}, ${c.country_name}`;
+      if (benchmark !== null && benchmark !== undefined) {
+        metrics.push(`${prefix} ${basis.saleBenchmarkLabel}: ${formatMarketCurrency(benchmark, c.currency)}`);
+      }
       if (sale !== null && sale !== undefined) {
         metrics.push(`${prefix} ${saleLabel}: ${formatMarketCurrency(sale, c.currency)}`);
       }

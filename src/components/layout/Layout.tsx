@@ -167,6 +167,12 @@ export default function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#141413]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#1E3A5F] focus:text-white focus:text-xs focus:font-semibold focus:rounded focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#8C4A27]"
+      >
+        Skip to main content
+      </a>
       {/* Clean Responsive Header */}
       <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-sm border-b border-[#E5E0D8]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-[72px] flex items-center justify-between gap-x-4 sm:gap-x-6">
@@ -240,7 +246,7 @@ export default function Layout({ children }: LayoutProps) {
                       <div className="text-xs font-semibold text-[#141413] truncate">
                         {currentUser.full_name || currentUser.email}
                       </div>
-                      <div className="text-[11px] font-mono text-[#7A7770] truncate">
+                      <div className="text-[11px] font-mono text-[#5C5A55] truncate">
                         {currentUser.email}
                       </div>
                     </div>
@@ -364,7 +370,9 @@ export default function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
+        {children}
+      </main>
 
       {/* International Real Estate Platform Footer */}
       <footer className="bg-white border-t border-[#E5E0D8] mt-12 sm:mt-16 text-[#141413]">
@@ -377,9 +385,9 @@ export default function Layout({ children }: LayoutProps) {
                   <p className="text-xs uppercase tracking-[0.2em] font-semibold text-[#8C4A27]">
                     Global Real Estate Briefing
                   </p>
-                  <h3 className="text-xl sm:text-2xl font-serif font-semibold text-[#141413]">
+                  <h2 className="text-xl sm:text-2xl font-serif font-semibold text-[#141413]">
                     Stay Informed. Think Globally.
-                  </h3>
+                  </h2>
                   <p className="text-xs sm:text-sm text-[#5C5A55] max-w-lg leading-relaxed">
                     Receive selected property research, market insights and international real estate developments in your inbox.
                   </p>
@@ -394,7 +402,7 @@ export default function Layout({ children }: LayoutProps) {
                       value={newsletterEmail}
                       onChange={(e) => setNewsletterEmail(e.target.value)}
                       placeholder="Enter your email address"
-                      className="flex-1 min-w-0 w-full h-11 px-4 bg-white border border-[#D6CEBE] rounded text-sm text-[#141413] placeholder:text-[#7A7770] focus:outline-none focus:border-[#1E3A5F]"
+                      className="flex-1 min-w-0 w-full h-11 px-4 bg-white border border-[#D6CEBE] rounded text-sm text-[#141413] placeholder:text-[#5C5A55] focus:outline-none focus:border-[#1E3A5F]"
                     />
                     <button
                       type="submit"
@@ -457,9 +465,9 @@ export default function Layout({ children }: LayoutProps) {
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Column 1: Global Markets */}
             <div className="space-y-3">
-              <h4 className="text-xs font-sans uppercase tracking-widest font-semibold text-[#141413] border-b border-[#E5E0D8] pb-2">
+              <h2 className="text-xs font-sans uppercase tracking-widest font-semibold text-[#141413] border-b border-[#E5E0D8] pb-2">
                 Global Markets
-              </h4>
+              </h2>
               <ul className="space-y-1 sm:space-y-2.5 text-sm text-[#5C5A55]">
                 <li>
                   <Link to="/global-markets" className="inline-flex items-center min-h-[36px] sm:min-h-0 py-0.5 hover:text-[#141413] transition-colors">
@@ -471,9 +479,9 @@ export default function Layout({ children }: LayoutProps) {
 
             {/* Column 3: Editorial */}
             <div className="space-y-3">
-              <h4 className="text-xs font-sans uppercase tracking-widest font-semibold text-[#141413] border-b border-[#E5E0D8] pb-2">
+              <h2 className="text-xs font-sans uppercase tracking-widest font-semibold text-[#141413] border-b border-[#E5E0D8] pb-2">
                 Editorial
-              </h4>
+              </h2>
               <ul className="space-y-1 sm:space-y-2.5 text-sm text-[#5C5A55]">
                 <li>
                   <Link to="/investment" className="inline-flex items-center min-h-[36px] sm:min-h-0 py-0.5 hover:text-[#141413] transition-colors">
@@ -505,9 +513,9 @@ export default function Layout({ children }: LayoutProps) {
 
             {/* Column 4: Publication */}
             <div className="space-y-3">
-              <h4 className="text-xs font-sans uppercase tracking-widest font-semibold text-[#141413] border-b border-[#E5E0D8] pb-2">
+              <h2 className="text-xs font-sans uppercase tracking-widest font-semibold text-[#141413] border-b border-[#E5E0D8] pb-2">
                 Publication
-              </h4>
+              </h2>
               <ul className="space-y-1 sm:space-y-2.5 text-sm text-[#5C5A55]">
                 <li>
                   <Link to="/about" className="inline-flex items-center min-h-[36px] sm:min-h-0 py-0.5 hover:text-[#141413] transition-colors">
@@ -544,9 +552,9 @@ export default function Layout({ children }: LayoutProps) {
 
             {/* Column 5: Policies & Trust */}
             <div className="space-y-3">
-              <h4 className="text-xs font-sans uppercase tracking-widest font-semibold text-[#141413] border-b border-[#E5E0D8] pb-2">
+              <h2 className="text-xs font-sans uppercase tracking-widest font-semibold text-[#141413] border-b border-[#E5E0D8] pb-2">
                 Policies &amp; Trust
-              </h4>
+              </h2>
               <ul className="space-y-1 sm:space-y-2.5 text-sm text-[#5C5A55]">
                 <li>
                   <Link to="/privacy-policy" className="inline-flex items-center min-h-[36px] sm:min-h-0 py-0.5 hover:text-[#141413] transition-colors">
@@ -575,7 +583,7 @@ export default function Layout({ children }: LayoutProps) {
 
         {/* Bottom Footer Bar */}
         <div className="border-t border-[#E5E0D8] bg-[#FAF8F5]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#7A7770] text-center sm:text-left">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5C5A55] text-center sm:text-left">
             <span>&copy; {new Date().getFullYear()} AMAAN ESTATE. All rights reserved.</span>
             <div className="flex items-center gap-4">
               <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[36px] sm:min-h-0 hover:text-[#141413] transition-colors">

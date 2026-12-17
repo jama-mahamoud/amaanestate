@@ -466,7 +466,7 @@ export default function GlobalMarketPage() {
                 <p className="text-xl sm:text-2xl font-serif font-semibold font-mono tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
                   {countryAvgSaleFormatted}
                 </p>
-                <p className="text-[11px] text-[#7A7770]">
+                <p className="text-[11px] text-[#5C5A55]">
                   {countrySummary.latestDataPeriod || countrySummary.currency}
                 </p>
               </div>
@@ -490,7 +490,7 @@ export default function GlobalMarketPage() {
                 <p className="text-xl sm:text-2xl font-serif font-semibold font-mono tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
                   {countryAvgRentFormatted}
                 </p>
-                <p className="text-[11px] text-[#7A7770]">
+                <p className="text-[11px] text-[#5C5A55]">
                   {countrySummary.latestDataPeriod || countrySummary.currency}
                 </p>
               </div>
@@ -619,12 +619,12 @@ export default function GlobalMarketPage() {
                         {subSale && <span>Avg {subSale}</span>}
                         {subRent && <span>Rent {subRent}</span>}
                         {!subHasPriceTrend && !subHasRentTrend && !subSale && !subRent && (
-                          <span className="text-[#7A7770] font-sans">Qualitative analysis</span>
+                          <span className="text-[#5C5A55] font-sans">Qualitative analysis</span>
                         )}
                       </div>
 
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="text-[11px] text-[#7A7770] truncate">
+                        <span className="text-[11px] text-[#5C5A55] truncate">
                           {sub.data_source_name}
                           {subVerified ? ` · ${subVerified}` : ''}
                         </span>
@@ -804,7 +804,7 @@ export default function GlobalMarketPage() {
               <p className="text-xl sm:text-2xl font-serif font-semibold font-mono tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
                 {avgSaleFormatted}
               </p>
-              <p className="text-[11px] text-[#7A7770]">
+              <p className="text-[11px] text-[#5C5A55]">
                 {activeReport.data_period || activeReport.currency}
               </p>
             </div>
@@ -828,7 +828,7 @@ export default function GlobalMarketPage() {
               <p className="text-xl sm:text-2xl font-serif font-semibold font-mono tabular-nums text-[#141413] break-words [overflow-wrap:anywhere]">
                 {avgRentFormatted}
               </p>
-              <p className="text-[11px] text-[#7A7770]">
+              <p className="text-[11px] text-[#5C5A55]">
                 {activeReport.data_period || activeReport.currency}
               </p>
             </div>
@@ -899,7 +899,7 @@ export default function GlobalMarketPage() {
             <dl className="space-y-3 text-xs">
               {activeReport.data_source_name && (
                 <div className="border-b border-[#F0ECE1] pb-2.5">
-                  <dt className="text-[#7A7770] uppercase tracking-wider text-[10px]">
+                  <dt className="text-[#5C5A55] uppercase tracking-wider text-[10px]">
                     Primary Data Source
                   </dt>
                   <dd className="font-semibold text-[#141413] mt-0.5 break-words [overflow-wrap:anywhere]">
@@ -910,7 +910,7 @@ export default function GlobalMarketPage() {
 
               {activeReport.data_period && (
                 <div className="border-b border-[#F0ECE1] pb-2.5">
-                  <dt className="text-[#7A7770] uppercase tracking-wider text-[10px]">
+                  <dt className="text-[#5C5A55] uppercase tracking-wider text-[10px]">
                     Reporting Period
                   </dt>
                   <dd className="font-semibold text-[#141413] mt-0.5 break-words [overflow-wrap:anywhere]">
@@ -921,7 +921,7 @@ export default function GlobalMarketPage() {
 
               {verifiedDateLabel && (
                 <div className="border-b border-[#F0ECE1] pb-2.5">
-                  <dt className="text-[#7A7770] uppercase tracking-wider text-[10px]">
+                  <dt className="text-[#5C5A55] uppercase tracking-wider text-[10px]">
                     Last Verified Date
                   </dt>
                   <dd className="font-semibold text-[#141413] mt-0.5 break-words [overflow-wrap:anywhere]">
@@ -931,7 +931,7 @@ export default function GlobalMarketPage() {
               )}
 
               <div>
-                <dt className="text-[#7A7770] uppercase tracking-wider text-[10px]">
+                <dt className="text-[#5C5A55] uppercase tracking-wider text-[10px]">
                   Currency Standard
                 </dt>
                 <dd className="font-mono font-semibold text-[#141413] mt-0.5 break-words [overflow-wrap:anywhere]">
@@ -1032,7 +1032,7 @@ export default function GlobalMarketPage() {
                       {subSale && <span>Avg {subSale}</span>}
                       {subRent && <span>Rent {subRent}</span>}
                       {!subHasPriceTrend && !subHasRentTrend && !subSale && !subRent && (
-                        <span className="text-[#7A7770] font-sans">Qualitative analysis</span>
+                        <span className="text-[#5C5A55] font-sans">Qualitative analysis</span>
                       )}
                     </div>
                     <div className="text-xs font-semibold text-[#1E3A5F] group-hover:text-[#8C4A27]">

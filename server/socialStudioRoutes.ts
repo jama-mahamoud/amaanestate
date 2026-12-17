@@ -1001,11 +1001,17 @@ async function loadCmsSources(bearerToken?: string | null): Promise<SocialSource
     const metrics: string[] = [];
     for (const c of [cityA, cityB]) {
       const basis = resolveCityMarketBasis(c);
+      const benchmark = c.benchmark_sale_price;
       const sale = c.median_sale_price ?? c.avg_sale_price;
       const rent = c.median_monthly_rent ?? c.avg_monthly_rent;
       const saleLabel = c.median_sale_price != null ? basis.saleMedianLabel : basis.saleAvgLabel;
       const rentLabel = c.median_monthly_rent != null ? basis.rentMedianLabel : basis.rentAvgLabel;
       const labelPrefix = `${c.city_name}, ${c.country_name}`;
+      if (benchmark !== null && benchmark !== undefined) {
+        metrics.push(
+          `${labelPrefix} ${basis.saleBenchmarkLabel}: ${formatMarketCurrency(Number(benchmark), c.currency || "USD")}`
+        );
+      }
       if (sale !== null && sale !== undefined) {
         metrics.push(
           `${labelPrefix} ${saleLabel}: ${formatMarketCurrency(Number(sale), c.currency || "USD")}`

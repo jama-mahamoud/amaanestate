@@ -12,7 +12,7 @@ import {
   formatMarketGranularityLabel,
   formatMarketTrend,
   getComparisonMetricScope,
-  isValidHttpsUrl,
+  isValidComparisonImageUrl,
   resolveCityMarketBasis,
   resolveMarketTrendDirection,
 } from '../../lib/globalMarkets';
@@ -40,7 +40,7 @@ function CityHalfVisual({
 }) {
   const [failed, setFailed] = useState(false);
   const cleanUrl = (imageUrl || '').trim();
-  const hasImage = Boolean(cleanUrl) && isValidHttpsUrl(cleanUrl) && !failed;
+  const hasImage = Boolean(cleanUrl) && isValidComparisonImageUrl(cleanUrl) && !failed;
   const iso = (countryCode || '').trim().toLowerCase();
 
   if (hasImage) {
@@ -110,7 +110,7 @@ function CompactTrendRow({
       ? 'text-[#B91C1C]'
       : trendState === 'flat'
       ? 'text-[#475569]'
-      : 'text-[#7A7770]';
+      : 'text-[#5C5A55]';
 
   return (
     <div className="flex items-center gap-1 min-w-0 pt-0.5 leading-tight">
@@ -127,7 +127,7 @@ function CompactTrendRow({
           </span>
         </>
       ) : (
-        <span className="text-[10.5px] italic text-[#7A7770] truncate">
+        <span className="text-[10.5px] italic text-[#5C5A55] truncate">
           {unavailableLabel}
         </span>
       )}
@@ -140,26 +140,33 @@ function CityCompactMetricCell({
   showSale,
   showRent,
   hasAnyMedianSalePrice,
+  hasAnyBenchmarkSalePrice,
   hasAnyMedianMonthlyRent,
 }: {
   city: GlobalMarketComparisonCity;
   showSale: boolean;
   showRent: boolean;
   hasAnyMedianSalePrice: boolean;
+  hasAnyBenchmarkSalePrice: boolean;
   hasAnyMedianMonthlyRent: boolean;
 }) {
   const isMixed = showSale && showRent;
   const basis = resolveCityMarketBasis(city);
 
   const medianSaleFormatted = formatCompactMarketCurrency(city.median_sale_price, city.currency);
+  const benchmarkSaleFormatted = formatCompactMarketCurrency(city.benchmark_sale_price, city.currency);
   const avgSaleFormatted = formatCompactMarketCurrency(city.avg_sale_price, city.currency);
-  const saleValue = medianSaleFormatted || avgSaleFormatted;
+  const saleValue = medianSaleFormatted || benchmarkSaleFormatted || avgSaleFormatted;
   const saleLabel = medianSaleFormatted
     ? basis.saleMedianLabel
+    : benchmarkSaleFormatted
+    ? basis.saleBenchmarkLabel
     : avgSaleFormatted
     ? basis.saleAvgLabel
     : hasAnyMedianSalePrice
     ? basis.saleMedianLabel
+    : hasAnyBenchmarkSalePrice
+    ? basis.saleBenchmarkLabel
     : basis.saleAvgLabel;
 
   const medianRentFormatted = formatMarketCurrency(
@@ -222,14 +229,14 @@ function CityCompactMetricCell({
                 {saleValue}
               </div>
             ) : (
-              <div className="text-[11px] italic text-[#7A7770] leading-tight truncate">
+              <div className="text-[11px] italic text-[#5C5A55] leading-tight truncate">
                 Data unavailable
               </div>
             )}
             <div className="text-[10px] font-medium text-[#5C5A55] leading-tight truncate">
               {saleLabel}
             </div>
-            {medianSaleFormatted && avgSaleFormatted && (
+            {(medianSaleFormatted || benchmarkSaleFormatted) && avgSaleFormatted && (
               <div className="text-[9.5px] font-mono tabular-nums text-[#5C5A55] leading-tight truncate">
                 Avg: {avgSaleFormatted}
               </div>
@@ -263,7 +270,7 @@ function CityCompactMetricCell({
                 {rentValue}
               </div>
             ) : (
-              <div className="text-[11px] italic text-[#7A7770] leading-tight truncate">
+              <div className="text-[11px] italic text-[#5C5A55] leading-tight truncate">
                 Data unavailable
               </div>
             )}
@@ -349,6 +356,7 @@ export default function ComparisonMarketCard({ comparison }: ComparisonMarketCar
             showSale={scope.hasAnySaleData}
             showRent={scope.hasAnyRentalData}
             hasAnyMedianSalePrice={scope.hasAnyMedianSalePrice}
+            hasAnyBenchmarkSalePrice={scope.hasAnyBenchmarkSalePrice}
             hasAnyMedianMonthlyRent={scope.hasAnyMedianMonthlyRent}
           />
           <CityCompactMetricCell
@@ -356,6 +364,7 @@ export default function ComparisonMarketCard({ comparison }: ComparisonMarketCar
             showSale={scope.hasAnySaleData}
             showRent={scope.hasAnyRentalData}
             hasAnyMedianSalePrice={scope.hasAnyMedianSalePrice}
+            hasAnyBenchmarkSalePrice={scope.hasAnyBenchmarkSalePrice}
             hasAnyMedianMonthlyRent={scope.hasAnyMedianMonthlyRent}
           />
         </div>

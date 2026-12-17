@@ -68,6 +68,11 @@ export const EXCLUDED_ADSENSE_EXACT_ROUTES = new Set<string>([
   '/register',
   '/account',
   '/search',
+  '/newsletter',
+  '/contact',
+  '/advertise',
+  '/global-markets',
+  '/global-markets/comparisons',
   '/404',
   '/not-found',
 ]);
@@ -229,6 +234,13 @@ export function isAdSenseEligiblePath(pathname?: string | null): boolean {
     clean.startsWith('/api/')
   ) {
     return false;
+  }
+  if (clean.startsWith('/global-markets/')) {
+    const segments = clean.split('/').filter(Boolean);
+    // Suppress thin country directory pages (/global-markets/:countrySlug);
+    // allow full market reports (/global-markets/:countrySlug/:reportSlug)
+    // and comparison reports (/global-markets/comparisons/:comparisonSlug).
+    return segments.length === 3 && Boolean(segments[1]) && Boolean(segments[2]);
   }
   return true;
 }

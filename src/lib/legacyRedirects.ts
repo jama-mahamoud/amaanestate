@@ -7,6 +7,8 @@ export const LEGACY_NEWS_TO_ARTICLE_REDIRECTS: Record<string, string> = {
     'sovereign-wealth-funds-logistics-real-estate',
   'dubai-real-estate-strategy-2033-dld-market-roadmap':
     'dubai-real-estate-strategy-2033-investment-market-outlook',
+  '10-most-affordable-places-to-buy-a-house-in-the-usa-in-202':
+    '10-most-affordable-places-to-buy-a-house-in-the-usa-in-2027',
 };
 
 export function normalizeArticleSlugInput(rawSlug?: string | null): string {

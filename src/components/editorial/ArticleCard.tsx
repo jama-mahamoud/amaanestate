@@ -64,7 +64,7 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center p-8 bg-[#F4F1EC] text-[#7A7770]">
+            <div className="w-full h-full flex items-center justify-center p-8 bg-[#F4F1EC] text-[#5C5A55]">
               <Building2 size={36} strokeWidth={1.5} />
             </div>
           )}
@@ -126,9 +126,9 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
         )}
 
         <Link to={`/articles/${article.slug}`} data-google-vignette={vignetteAttr} className="block">
-          <h4 className="text-base sm:text-lg font-serif font-semibold leading-snug text-[#141413] group-hover:text-[#1E3A5F] transition-colors">
+          <h3 className="text-base sm:text-lg font-serif font-semibold leading-snug text-[#141413] group-hover:text-[#1E3A5F] transition-colors">
             {article.title}
-          </h4>
+          </h3>
         </Link>
 
         {article.excerpt && (
@@ -179,7 +179,7 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
             className="w-full h-full object-cover transition-transform duration-600 ease-out group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center p-6 bg-[#F4F1EC] text-[#7A7770]">
+          <div className="w-full h-full flex items-center justify-center p-6 bg-[#F4F1EC] text-[#5C5A55]">
             <Building2 size={28} strokeWidth={1.5} />
           </div>
         )}

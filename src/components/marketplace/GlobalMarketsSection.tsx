@@ -216,7 +216,7 @@ export default function GlobalMarketsSection({
                   </div>
 
                   <div className="pt-2 border-t border-[#F0ECE1] flex items-center justify-between gap-2 min-h-[24px]">
-                    <span className="text-[11px] text-[#7A7770] truncate">
+                    <span className="text-[11px] text-[#5C5A55] truncate">
                       {item.reportCount} {item.reportCount === 1 ? 'Report' : 'Reports'}
                     </span>
                     <span className="font-semibold text-[#1E3A5F] group-hover:text-[#8C4A27] shrink-0 whitespace-nowrap text-xs">

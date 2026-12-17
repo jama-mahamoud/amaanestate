@@ -50,6 +50,7 @@ import {
   resolveCityMarketBasis,
   resolveComparisonCanonicalUrl,
   resolveComparisonSocialImageMetadata,
+  resolveComparisonTableMetricLabels,
   resolveMarketSocialImageMetadata,
   resolveReportCanonicalUrl,
   slugifyMarketSegment,
@@ -70,6 +71,7 @@ import {
 } from "./server/socialStudioRoutes";
 import { registerAdvertisingRoutes } from "./server/advertisingRoutes";
 import { isEditorialDeskAuthor } from "./src/lib/authorAttribution";
+import { enhanceEditorialHtmlAccessibility } from "./src/lib/editorialAccessibility";
 
 dotenv.config();
 
@@ -674,12 +676,11 @@ function renderJsonLdScripts(blocks: Array<Record<string, any>>): string {
 
 function sanitizeArticleBodyForSsr(rawBody?: string | null): string {
   if (!rawBody) return "";
-  return rawBody
+  const sanitized = rawBody
     .replace(/<script\b[\s\S]*?<\/script>/gi, "")
     .replace(/<style\b[\s\S]*?<\/style>/gi, "")
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/<h1(\b[^>]*)>/gi, "<h2$1>")
-    .replace(/<\/h1>/gi, "</h2>");
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+  return enhanceEditorialHtmlAccessibility(sanitized);
 }
 
 function injectSsrRootShell(
@@ -690,6 +691,7 @@ function injectSsrRootShell(
 ): string {
   const currentYear = new Date().getUTCFullYear();
   const shell = `<div id="root"><div data-amaan-ssr="true" style="max-width:78rem;margin:0 auto;padding:1.5rem 1rem;color:#141413;background:#FAF8F5;">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#1E3A5F] focus:text-white focus:text-xs focus:font-semibold focus:rounded focus:shadow-lg">Skip to main content</a>
     <header style="border-bottom:1px solid #E5E0D8;padding-bottom:1rem;margin-bottom:1.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
       <a href="/" style="font-weight:700;font-size:1.125rem;color:#141413;text-decoration:none;letter-spacing:0.04em;">AMAAN ESTATE</a>
       <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;font-size:0.875rem;">
@@ -704,7 +706,7 @@ function injectSsrRootShell(
         <a href="/contact">Contact</a>
       </nav>
     </header>
-    <main>${options.mainHtml}</main>
+    <main id="main-content" tabindex="-1">${options.mainHtml}</main>
     <footer style="border-top:1px solid #E5E0D8;margin-top:3rem;padding-top:2rem;font-size:0.8125rem;color:#4A4843;">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.5rem;">
         <div>
@@ -2180,42 +2182,30 @@ app.get("/global-markets/comparisons/:comparisonSlug", async (req, res) => {
 
   const basisA = resolveCityMarketBasis(comparison.city_a);
   const basisB = resolveCityMarketBasis(comparison.city_b);
-  const tableSaleMedianLabel =
-    basisA.saleBasis === "asking" && basisB.saleBasis === "asking"
-      ? "Median Asking Price"
-      : basisA.saleBasis === "asking" || basisB.saleBasis === "asking"
-      ? "Median Asking / Sale Price"
-      : "Median Sale Price";
-  const tableSaleAvgLabel =
-    basisA.saleBasis === "asking" && basisB.saleBasis === "asking"
-      ? "Average Asking Price"
-      : basisA.saleBasis === "asking" || basisB.saleBasis === "asking"
-      ? "Average Asking / Sale Price"
-      : "Average Sale Price";
-  const tableRentMedianLabel =
-    basisA.rentBasis === "asking" && basisB.rentBasis === "asking"
-      ? "Median Asking Rent"
-      : basisA.rentBasis === "asking" || basisB.rentBasis === "asking"
-      ? "Median Asking / Monthly Rent"
-      : "Median Monthly Rent";
-  const tableRentAvgLabel =
-    basisA.rentBasis === "asking" && basisB.rentBasis === "asking"
-      ? "Average Asking Rent"
-      : basisA.rentBasis === "asking" || basisB.rentBasis === "asking"
-      ? "Average Asking / Monthly Rent"
-      : "Average Monthly Rent";
+  const tableLabels = resolveComparisonTableMetricLabels(
+    comparison.city_a,
+    comparison.city_b,
+    metricScope
+  );
 
   const metricRows: Array<{ label: string; a: string; b: string }> = [];
   if (metricScope.hasAnyMedianSalePrice) {
     metricRows.push({
-      label: tableSaleMedianLabel,
+      label: tableLabels.saleMedianLabel,
       a: formatMarketCurrency(comparison.city_a.median_sale_price, comparison.city_a.currency) || "—",
       b: formatMarketCurrency(comparison.city_b.median_sale_price, comparison.city_b.currency) || "—",
     });
   }
+  if (metricScope.hasAnyBenchmarkSalePrice) {
+    metricRows.push({
+      label: tableLabels.saleBenchmarkLabel,
+      a: formatMarketCurrency(comparison.city_a.benchmark_sale_price, comparison.city_a.currency) || "—",
+      b: formatMarketCurrency(comparison.city_b.benchmark_sale_price, comparison.city_b.currency) || "—",
+    });
+  }
   if (metricScope.hasAnyAvgSalePrice) {
     metricRows.push({
-      label: tableSaleAvgLabel,
+      label: tableLabels.saleAvgLabel,
       a: formatMarketCurrency(comparison.city_a.avg_sale_price, comparison.city_a.currency) || "—",
       b: formatMarketCurrency(comparison.city_b.avg_sale_price, comparison.city_b.currency) || "—",
     });
@@ -2229,14 +2219,14 @@ app.get("/global-markets/comparisons/:comparisonSlug", async (req, res) => {
   }
   if (metricScope.hasAnyMedianMonthlyRent) {
     metricRows.push({
-      label: tableRentMedianLabel,
+      label: tableLabels.rentMedianLabel,
       a: formatMarketCurrency(comparison.city_a.median_monthly_rent, comparison.city_a.currency, "/mo") || "—",
       b: formatMarketCurrency(comparison.city_b.median_monthly_rent, comparison.city_b.currency, "/mo") || "—",
     });
   }
   if (metricScope.hasAnyAvgMonthlyRent) {
     metricRows.push({
-      label: tableRentAvgLabel,
+      label: tableLabels.rentAvgLabel,
       a: formatMarketCurrency(comparison.city_a.avg_monthly_rent, comparison.city_a.currency, "/mo") || "—",
       b: formatMarketCurrency(comparison.city_b.avg_monthly_rent, comparison.city_b.currency, "/mo") || "—",
     });
@@ -2249,9 +2239,14 @@ app.get("/global-markets/comparisons/:comparisonSlug", async (req, res) => {
     });
   }
 
-  const renderCityBriefSsr = (city: typeof comparison.city_a) => `
+  const renderCityBriefSsr = (
+    city: typeof comparison.city_a,
+    basis: ReturnType<typeof resolveCityMarketBasis>
+  ) => `
     <section>
       <h2>${escapeHtml(city.city_name)}, ${escapeHtml(city.country_name)}</h2>
+      ${basis.geographicScopeLabel ? `<p><strong>Scope:</strong> ${escapeHtml(basis.geographicScopeLabel)}</p>` : ""}
+      <p><strong>Methodology:</strong> ${escapeHtml(basis.methodologyLabel)}</p>
       ${city.data_source_name ? `<p><strong>Source:</strong> ${escapeHtml(city.data_source_name)} (${escapeHtml(city.currency)})</p>` : ""}
       ${city.market_overview ? `<h3>Market Overview</h3><p>${escapeHtml(city.market_overview)}</p>` : ""}
       ${city.market_analysis ? `<h3>Market Analysis</h3><p>${escapeHtml(city.market_analysis)}</p>` : ""}
@@ -2265,7 +2260,7 @@ app.get("/global-markets/comparisons/:comparisonSlug", async (req, res) => {
     ${comparison.short_intro ? `<p>${escapeHtml(comparison.short_intro)}</p>` : `<p>${escapeHtml(description)}</p>`}
     ${
       metricRows.length > 0
-        ? `<h2>Side-by-Side Market Metrics</h2><table><thead><tr><th>Metric</th><th>${escapeHtml(comparison.city_a.city_name)}</th><th>${escapeHtml(comparison.city_b.city_name)}</th></tr></thead><tbody>${metricRows
+        ? `<h2>Side-by-Side Market Metrics</h2><table><thead><tr><th scope="col">Metric</th><th scope="col">${escapeHtml(comparison.city_a.city_name)}</th><th scope="col">${escapeHtml(comparison.city_b.city_name)}</th></tr></thead><tbody>${metricRows
             .map(
               (row) =>
                 `<tr><td>${escapeHtml(row.label)}</td><td>${escapeHtml(row.a)}</td><td>${escapeHtml(row.b)}</td></tr>`
@@ -2273,8 +2268,8 @@ app.get("/global-markets/comparisons/:comparisonSlug", async (req, res) => {
             .join("")}</tbody></table>`
         : ""
     }
-    ${renderCityBriefSsr(comparison.city_a)}
-    ${renderCityBriefSsr(comparison.city_b)}
+    ${renderCityBriefSsr(comparison.city_a, basisA)}
+    ${renderCityBriefSsr(comparison.city_b, basisB)}
   </article>`;
 
   const html = await injectSpaRouteMetadata(templateHtml, {

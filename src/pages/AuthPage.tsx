@@ -211,7 +211,7 @@ export default function AuthPage({ initialMode = 'signin' }: AuthPageProps) {
                 Email Address
               </label>
               <div className="relative">
-                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7770]" />
+                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5A55]" />
                 <input
                   id="auth-email"
                   type="email"
@@ -242,7 +242,7 @@ export default function AuthPage({ initialMode = 'signin' }: AuthPageProps) {
                 </button>
               </div>
               <div className="relative">
-                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7770]" />
+                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5A55]" />
                 <input
                   id="auth-password"
                   type="password"
@@ -289,7 +289,7 @@ export default function AuthPage({ initialMode = 'signin' }: AuthPageProps) {
                 Full Name
               </label>
               <div className="relative">
-                <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7770]" />
+                <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5A55]" />
                 <input
                   id="reg-name"
                   type="text"
@@ -311,7 +311,7 @@ export default function AuthPage({ initialMode = 'signin' }: AuthPageProps) {
                 Email Address
               </label>
               <div className="relative">
-                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7770]" />
+                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5A55]" />
                 <input
                   id="reg-email"
                   type="email"
@@ -333,7 +333,7 @@ export default function AuthPage({ initialMode = 'signin' }: AuthPageProps) {
                 Password
               </label>
               <div className="relative">
-                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7770]" />
+                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5A55]" />
                 <input
                   id="reg-password"
                   type="password"
@@ -356,7 +356,7 @@ export default function AuthPage({ initialMode = 'signin' }: AuthPageProps) {
                 Confirm Password
               </label>
               <div className="relative">
-                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7770]" />
+                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5A55]" />
                 <input
                   id="reg-confirm-password"
                   type="password"
@@ -399,7 +399,7 @@ export default function AuthPage({ initialMode = 'signin' }: AuthPageProps) {
                 Account Email Address
               </label>
               <div className="relative">
-                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7770]" />
+                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5A55]" />
                 <input
                   id="forgot-email"
                   type="email"

@@ -87,6 +87,7 @@ function makeEmptyComparisonCity(): SaveComparisonCityInput {
     image_url: '',
     image_alt: '',
     median_sale_price: null,
+    benchmark_sale_price: null,
     avg_sale_price: null,
     median_monthly_rent: null,
     avg_monthly_rent: null,
@@ -347,6 +348,12 @@ export default function AdminGlobalMarketsSection({
           compForm.city_a.median_sale_price === '' || compForm.city_a.median_sale_price === null
             ? null
             : Number(compForm.city_a.median_sale_price),
+        benchmark_sale_price:
+          compForm.city_a.benchmark_sale_price === '' ||
+          compForm.city_a.benchmark_sale_price === null ||
+          compForm.city_a.benchmark_sale_price === undefined
+            ? null
+            : Number(compForm.city_a.benchmark_sale_price),
         avg_sale_price:
           compForm.city_a.avg_sale_price === '' || compForm.city_a.avg_sale_price === null
             ? null
@@ -388,6 +395,12 @@ export default function AdminGlobalMarketsSection({
           compForm.city_b.median_sale_price === '' || compForm.city_b.median_sale_price === null
             ? null
             : Number(compForm.city_b.median_sale_price),
+        benchmark_sale_price:
+          compForm.city_b.benchmark_sale_price === '' ||
+          compForm.city_b.benchmark_sale_price === null ||
+          compForm.city_b.benchmark_sale_price === undefined
+            ? null
+            : Number(compForm.city_b.benchmark_sale_price),
         avg_sale_price:
           compForm.city_b.avg_sale_price === '' || compForm.city_b.avg_sale_price === null
             ? null
@@ -531,6 +544,7 @@ export default function AdminGlobalMarketsSection({
         image_url: comparison.city_a.image_url || '',
         image_alt: comparison.city_a.image_alt || '',
         median_sale_price: comparison.city_a.median_sale_price ?? null,
+        benchmark_sale_price: comparison.city_a.benchmark_sale_price ?? null,
         avg_sale_price: comparison.city_a.avg_sale_price ?? null,
         median_monthly_rent: comparison.city_a.median_monthly_rent ?? null,
         avg_monthly_rent: comparison.city_a.avg_monthly_rent ?? null,
@@ -555,6 +569,7 @@ export default function AdminGlobalMarketsSection({
         image_url: comparison.city_b.image_url || '',
         image_alt: comparison.city_b.image_alt || '',
         median_sale_price: comparison.city_b.median_sale_price ?? null,
+        benchmark_sale_price: comparison.city_b.benchmark_sale_price ?? null,
         avg_sale_price: comparison.city_b.avg_sale_price ?? null,
         median_monthly_rent: comparison.city_b.median_monthly_rent ?? null,
         avg_monthly_rent: comparison.city_b.avg_monthly_rent ?? null,
@@ -732,6 +747,10 @@ export default function AdminGlobalMarketsSection({
             payloadToSave.city_a.median_sale_price === ''
               ? null
               : (payloadToSave.city_a.median_sale_price as number | null),
+          benchmark_sale_price:
+            payloadToSave.city_a.benchmark_sale_price === ''
+              ? null
+              : (payloadToSave.city_a.benchmark_sale_price as number | null),
           avg_sale_price:
             payloadToSave.city_a.avg_sale_price === ''
               ? null
@@ -751,6 +770,10 @@ export default function AdminGlobalMarketsSection({
             payloadToSave.city_b.median_sale_price === ''
               ? null
               : (payloadToSave.city_b.median_sale_price as number | null),
+          benchmark_sale_price:
+            payloadToSave.city_b.benchmark_sale_price === ''
+              ? null
+              : (payloadToSave.city_b.benchmark_sale_price as number | null),
           avg_sale_price:
             payloadToSave.city_b.avg_sale_price === ''
               ? null
@@ -1238,11 +1261,13 @@ export default function AdminGlobalMarketsSection({
                 const isoB = (comp.city_b.country_code || '').trim().toLowerCase();
                 const formatAdminCitySummary = (city: GlobalMarketComparisonReport['city_a']) => {
                   const medianSale = formatMarketCurrency(city.median_sale_price, city.currency);
+                  const benchmarkSale = formatMarketCurrency(city.benchmark_sale_price, city.currency);
                   const avgSale = formatMarketCurrency(city.avg_sale_price, city.currency);
                   const medianRent = formatMarketCurrency(city.median_monthly_rent, city.currency, '/mo');
                   const avgRent = formatMarketCurrency(city.avg_monthly_rent, city.currency, '/mo');
                   const parts: string[] = [];
                   if (medianSale) parts.push(`Median Sale ${medianSale}`);
+                  else if (benchmarkSale) parts.push(`Benchmark ${benchmarkSale}`);
                   else if (avgSale) parts.push(`Avg Sale ${avgSale}`);
                   if (medianRent) parts.push(`Median Rent ${medianRent}`);
                   else if (avgRent) parts.push(`Avg Rent ${avgRent}`);
@@ -1563,6 +1588,7 @@ export default function AdminGlobalMarketsSection({
                     const isoB = (comp.city_b.country_code || '').trim().toLowerCase();
                     const formatCityIndicators = (city: GlobalMarketComparisonReport['city_a']) => {
                       const medianSale = formatMarketCurrency(city.median_sale_price, city.currency);
+                      const benchmarkSale = formatMarketCurrency(city.benchmark_sale_price, city.currency);
                       const avgSale = formatMarketCurrency(city.avg_sale_price, city.currency);
                       const medianRent = formatMarketCurrency(city.median_monthly_rent, city.currency, '/mo');
                       const avgRent = formatMarketCurrency(city.avg_monthly_rent, city.currency, '/mo');
@@ -1576,6 +1602,7 @@ export default function AdminGlobalMarketsSection({
                       );
                       const segments: string[] = [];
                       if (medianSale) segments.push(`Median ${medianSale}`);
+                      else if (benchmarkSale) segments.push(`Benchmark ${benchmarkSale}`);
                       else if (avgSale) segments.push(`Avg ${avgSale}`);
                       if (saleTrend) segments.push(`Price ${saleTrend}`);
                       if (medianRent) segments.push(`Median Rent ${medianRent}`);
@@ -2917,11 +2944,11 @@ export default function AdminGlobalMarketsSection({
                                 ? 'Optimizing & uploading 1200 × 630 JPEG...'
                                 : compForm.social_image?.trim()
                                 ? !isValidComparisonSocialImageUrl(compForm.social_image)
-                                  ? 'Invalid HTTPS URL — click to upload an image from your computer'
+                                  ? 'Invalid URL — enter an https:// URL or /images/... path, or upload an image'
                                   : 'Preview could not be loaded — click to upload an image from your computer'
                                 : 'Click to select and upload an image from your computer'}
                             </span>
-                            <span className="text-[11px] text-[#7A7770]">
+                            <span className="text-[11px] text-[#5C5A55]">
                               JPG, PNG, WebP, or AVIF · Automatically optimized to 1200 × 630 JPEG (max 25 MB input)
                             </span>
                           </button>
@@ -2938,7 +2965,8 @@ export default function AdminGlobalMarketsSection({
                           </label>
                           <input
                             id="comp-social-image-url"
-                            type="url"
+                            type="text"
+                            inputMode="url"
                             value={compForm.social_image || ''}
                             onChange={(e) => {
                               setCompSocialPreviewError(false);
@@ -2948,13 +2976,13 @@ export default function AdminGlobalMarketsSection({
                                 social_image: e.target.value,
                               }));
                             }}
-                            placeholder="https://... (saved automatically when you upload an image)"
+                            placeholder="https://... or /images/... (saved automatically when you upload an image)"
                             className="w-full h-9 px-3 bg-white border border-[#D6CEBE] rounded text-xs font-mono"
                           />
                           {compForm.social_image?.trim() &&
                             !isValidComparisonSocialImageUrl(compForm.social_image) && (
                               <p className="mt-1 text-[11px] text-[#991B1B]">
-                                Enter an absolute HTTPS URL starting with https://
+                                Enter an absolute https:// URL or a root-relative /images/... path
                               </p>
                             )}
                         </div>

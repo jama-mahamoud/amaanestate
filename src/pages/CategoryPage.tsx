@@ -148,7 +148,7 @@ export default function CategoryPage({ forcedSlug }: CategoryPageProps) {
             onChange={(e) => setKeyword(e.target.value)}
             placeholder={`Filter ${category?.name || 'section'} articles...`}
             aria-label="Filter section articles"
-            className="h-11 sm:h-10 px-3.5 bg-white border border-[#D6CEBE] rounded text-sm text-[#141413] placeholder:text-[#7A7770] focus:outline-none focus:border-[#1E3A5F] w-full sm:w-72 min-w-0"
+            className="h-11 sm:h-10 px-3.5 bg-white border border-[#D6CEBE] rounded text-sm text-[#141413] placeholder:text-[#5C5A55] focus:outline-none focus:border-[#1E3A5F] w-full sm:w-72 min-w-0"
           />
         </div>
 
@@ -194,11 +194,16 @@ export default function CategoryPage({ forcedSlug }: CategoryPageProps) {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
-          {articles.map((art) => (
-            <ArticleCard key={art.id} article={art} />
-          ))}
-        </div>
+        <section aria-labelledby="category-articles-heading">
+          <h2 id="category-articles-heading" className="sr-only">
+            Published {category?.name || 'Section'} Articles
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
+            {articles.map((art) => (
+              <ArticleCard key={art.id} article={art} />
+            ))}
+          </div>
+        </section>
       )}
 
       <NewsletterBox source={`category:${activeSlug}`} />

@@ -52,7 +52,7 @@ export default function NewsletterBox({ source = 'homepage' }: NewsletterBoxProp
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your email address"
             aria-label="Email address for newsletter"
-            className="flex-1 min-w-0 w-full h-11 px-4 bg-[#FAF8F5] border border-[#D6CEBE] rounded text-sm text-[#141413] placeholder:text-[#7A7770] focus:outline-none focus:border-[#1E3A5F]"
+            className="flex-1 min-w-0 w-full h-11 px-4 bg-[#FAF8F5] border border-[#D6CEBE] rounded text-sm text-[#141413] placeholder:text-[#5C5A55] focus:outline-none focus:border-[#1E3A5F]"
           />
           <button
             type="submit"
@@ -74,7 +74,7 @@ export default function NewsletterBox({ source = 'homepage' }: NewsletterBoxProp
           </p>
         )}
 
-        <p className="text-xs text-[#7A7770]">
+        <p className="text-xs text-[#5C5A55]">
           Read our{' '}
           <Link to="/privacy-policy" className="underline hover:text-[#141413]">
             Privacy Policy

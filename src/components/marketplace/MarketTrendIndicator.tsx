@@ -129,7 +129,7 @@ export default function MarketTrendIndicator({
       ? 'text-[#B91C1C]'
       : state === 'flat'
       ? 'text-[#475569]'
-      : 'text-[#7A7770]';
+      : 'text-[#5C5A55]';
 
   const directionSrLabel =
     state === 'up'
@@ -159,7 +159,7 @@ export default function MarketTrendIndicator({
           </span>
           <CurvedTrendSparkline pct={pct} dir={dir} size="lg" />
         </div>
-        {subLabel && <p className="text-[11px] text-[#7A7770]">{subLabel}</p>}
+        {subLabel && <p className="text-[11px] text-[#5C5A55]">{subLabel}</p>}
       </div>
     );
   }
@@ -180,7 +180,7 @@ export default function MarketTrendIndicator({
   return (
     <div className={`min-w-0 flex flex-col justify-between h-full gap-1 ${className}`}>
       {label && (
-        <span className="block text-[9.5px] leading-[1.2] font-medium uppercase tracking-[0.03em] text-[#7A7770]">
+        <span className="block text-[9.5px] leading-[1.2] font-medium uppercase tracking-[0.03em] text-[#5C5A55]">
           {label}
         </span>
       )}
@@ -200,7 +200,7 @@ export default function MarketTrendIndicator({
         <CurvedTrendSparkline pct={pct} dir={dir} size="md" />
       </div>
       {subLabel && (
-        <span className="block text-[10px] text-[#7A7770] truncate">{subLabel}</span>
+        <span className="block text-[10px] text-[#5C5A55] truncate">{subLabel}</span>
       )}
     </div>
   );

@@ -373,7 +373,7 @@ export default function ArticleDetailsPage() {
 
             {/* Social Sharing */}
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-              <span className="text-[#7A7770] inline-flex items-center gap-1 mr-1">
+              <span className="text-[#5C5A55] inline-flex items-center gap-1 mr-1">
                 <Share2 size={13} /> Share:
               </span>
               <a
@@ -495,9 +495,9 @@ export default function ArticleDetailsPage() {
                 <p className="text-xs uppercase tracking-widest font-semibold text-[#8C4A27]">
                   About the Author
                 </p>
-                <h3 className="text-lg font-serif font-semibold text-[#141413]">
+                <h2 className="text-lg font-serif font-semibold text-[#141413]">
                   {article.author.name}
-                </h3>
+                </h2>
                 <p className="text-xs font-medium text-[#5C5A55]">{article.author.title}</p>
                 <p className="text-sm text-[#4A4843] leading-relaxed pt-1">
                   {article.author.bio}

@@ -329,6 +329,10 @@ function normalizeServerComparisonCityRow(
       row?.median_sale_price !== null && row?.median_sale_price !== undefined
         ? Number(row.median_sale_price)
         : null,
+    benchmark_sale_price:
+      row?.benchmark_sale_price !== null && row?.benchmark_sale_price !== undefined
+        ? Number(row.benchmark_sale_price)
+        : null,
     avg_sale_price:
       row?.avg_sale_price !== null && row?.avg_sale_price !== undefined
         ? Number(row.avg_sale_price)

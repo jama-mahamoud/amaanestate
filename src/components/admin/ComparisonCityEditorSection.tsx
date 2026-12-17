@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ImageOff, Link2, X } from 'lucide-react';
 import { ComparisonCitySlot, MarketTrendDirection } from '../../types';
 import { normalizeCountryInfo } from '../../lib/countries';
-import { isValidHttpsUrl } from '../../lib/globalMarkets';
+import { isValidComparisonImageUrl } from '../../lib/globalMarkets';
 import { SaveComparisonCityInput } from '../../services/globalMarketsService';
 import CountryFlag from '../ui/CountryFlag';
 
@@ -20,7 +20,7 @@ export default function ComparisonCityEditorSection({
   const [imagePreviewError, setImagePreviewError] = useState(false);
 
   const imageUrlTrimmed = (city.image_url || '').trim();
-  const hasValidImageUrl = Boolean(imageUrlTrimmed) && isValidHttpsUrl(imageUrlTrimmed);
+  const hasValidImageUrl = Boolean(imageUrlTrimmed) && isValidComparisonImageUrl(imageUrlTrimmed);
 
   useEffect(() => {
     setImagePreviewError(false);
@@ -141,10 +141,10 @@ export default function ComparisonCityEditorSection({
       <div className="border border-[#E5E0D8] rounded bg-white p-3.5 sm:p-4 space-y-3 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-semibold text-[#141413]">
-            {slotHeading} Image (Public HTTPS URL Only)
+            {slotHeading} Image (Public HTTPS URL or /images/... Path)
           </p>
-          <span className="text-[11px] text-[#7A7770]">
-            Optional · External HTTPS image link only
+          <span className="text-[11px] text-[#5C5A55]">
+            Optional · Public HTTPS URL or root-relative /images/... path
           </span>
         </div>
 
@@ -164,13 +164,13 @@ export default function ComparisonCityEditorSection({
                 <ImageOff size={16} className="mb-1 opacity-80" />
                 <span>
                   {!hasValidImageUrl
-                    ? 'Enter a valid public https:// URL'
+                    ? 'Enter a valid https:// URL or /images/... path'
                     : 'Preview could not load from URL'}
                 </span>
               </div>
             )
           ) : (
-            <div className="w-full sm:w-44 aspect-[16/10] rounded border border-dashed border-[#D6CEBE] bg-[#FAF8F5] flex flex-col items-center justify-center text-center p-2 text-[11px] text-[#7A7770] shrink-0">
+            <div className="w-full sm:w-44 aspect-[16/10] rounded border border-dashed border-[#D6CEBE] bg-[#FAF8F5] flex flex-col items-center justify-center text-center p-2 text-[11px] text-[#5C5A55] shrink-0">
               <Link2 size={15} className="mb-1 opacity-70" />
               <span>Optional {slotHeading} photo</span>
             </div>
@@ -187,14 +187,15 @@ export default function ComparisonCityEditorSection({
               <div className="flex items-center gap-2 min-w-0">
                 <input
                   id={`${idPrefix}-image-url`}
-                  type="url"
+                  type="text"
+                  inputMode="url"
                   value={city.image_url || ''}
                   onChange={(e) => {
                     const val = e.target.value;
                     setImagePreviewError(false);
                     onChange((prev) => ({ ...prev, image_url: val }));
                   }}
-                  placeholder={`https://example.com/images/${slot === 'A' ? 'dubai' : 'london'}-skyline.jpg`}
+                  placeholder={`/images/markets/${slot === 'A' ? 'dubai' : 'london'}.webp or https://example.com/images/${slot === 'A' ? 'dubai' : 'london'}-skyline.jpg`}
                   className="flex-1 min-w-0 h-9 px-3 bg-white border border-[#D6CEBE] rounded text-xs font-mono"
                 />
                 {Boolean(city.image_url && city.image_url.length > 0) && (
@@ -242,7 +243,7 @@ export default function ComparisonCityEditorSection({
           <p className="text-xs font-semibold text-[#141413]">
             {slotHeading} Quantitative Indicators (Original Local or Reporting Currency)
           </p>
-          <span className="text-[11px] text-[#7A7770]">
+          <span className="text-[11px] text-[#5C5A55]">
             Leave blank if data is unavailable
           </span>
         </div>
@@ -269,6 +270,31 @@ export default function ComparisonCityEditorSection({
                 }));
               }}
               placeholder="Optional numeric value"
+              className="w-full h-10 px-3 bg-white border border-[#D6CEBE] rounded text-sm font-mono"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor={`${idPrefix}-benchmark-sale-price`}
+              className="block text-xs font-semibold text-[#4A4843] mb-1"
+            >
+              Composite Benchmark Price
+            </label>
+            <input
+              id={`${idPrefix}-benchmark-sale-price`}
+              type="number"
+              min={0}
+              step="any"
+              value={city.benchmark_sale_price ?? ''}
+              onChange={(e) => {
+                const val = e.target.value;
+                onChange((prev) => ({
+                  ...prev,
+                  benchmark_sale_price: val === '' ? null : val,
+                }));
+              }}
+              placeholder="Optional HPI benchmark"
               className="w-full h-10 px-3 bg-white border border-[#D6CEBE] rounded text-sm font-mono"
             />
           </div>
@@ -595,7 +621,7 @@ export default function ComparisonCityEditorSection({
             >
               Market Overview
             </label>
-            <span className="text-[11px] font-mono tabular-nums text-[#7A7770]">
+            <span className="text-[11px] font-mono tabular-nums text-[#5C5A55]">
               {city.market_overview.length.toLocaleString()} chars
             </span>
           </div>
@@ -621,7 +647,7 @@ export default function ComparisonCityEditorSection({
             >
               Market Analysis
             </label>
-            <span className="text-[11px] font-mono tabular-nums text-[#7A7770]">
+            <span className="text-[11px] font-mono tabular-nums text-[#5C5A55]">
               {city.market_analysis.length.toLocaleString()} chars
             </span>
           </div>
@@ -647,7 +673,7 @@ export default function ComparisonCityEditorSection({
             >
               Investment Insights
             </label>
-            <span className="text-[11px] font-mono tabular-nums text-[#7A7770]">
+            <span className="text-[11px] font-mono tabular-nums text-[#5C5A55]">
               {city.investment_insights.length.toLocaleString()} chars
             </span>
           </div>

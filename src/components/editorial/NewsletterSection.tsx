@@ -59,7 +59,7 @@ export default function NewsletterSection() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email address"
-                className="flex-1 min-w-0 w-full h-11 px-4 bg-[#FAF8F5] border border-[#D6CEBE] rounded text-sm text-[#141413] placeholder:text-[#7A7770] focus:outline-none focus:border-[#1E3A5F]"
+                className="flex-1 min-w-0 w-full h-11 px-4 bg-[#FAF8F5] border border-[#D6CEBE] rounded text-sm text-[#141413] placeholder:text-[#5C5A55] focus:outline-none focus:border-[#1E3A5F]"
               />
               <button
                 type="submit"

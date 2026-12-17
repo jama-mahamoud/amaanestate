@@ -801,7 +801,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
             heading: 'D. Programmatic Advertising Cookies (Google AdSense)',
             paragraphs: [
               [
-                'On eligible public content pages published in Google AdSense-supported languages, AmaanEstate loads Google AdSense scripts. Pages published in languages outside Google AdSense’s supported language set, as well as authentication, account, search, administrative, and error pages, are excluded from AdSense script execution. Where AdSense is active, Google and its certified partners may use cookies or device identifiers to deliver ads, measure impressions, prevent invalid traffic, and respect your Google advertising preferences. Supplementary third-party ad networks (Monetag and Infolinks) are currently paused.',
+                'On eligible public content pages published in Google AdSense-supported languages, AmaanEstate loads Google AdSense scripts. Pages published in languages outside Google AdSense’s supported language set, as well as authentication, account, search, administrative, and error pages, are excluded from AdSense script execution. Where AdSense is active, Google and its certified partners may use cookies or device identifiers to deliver ads, measure impressions, prevent invalid traffic, and respect your Google advertising preferences.',
               ],
             ],
           },

@@ -73,7 +73,7 @@ export default function AboutPage() {
             />
           </div>
           <div className="bg-white border border-[#E5E0D8] rounded p-4 sm:p-6 space-y-3">
-            <h3 className="text-lg font-serif font-semibold text-[#141413]">Editorial Governance</h3>
+            <h2 className="text-lg font-serif font-semibold text-[#141413]">Editorial Governance</h2>
             <p className="text-sm text-[#5C5A55] leading-relaxed">
               Every research briefing and feature adheres to our published standards for source verification, conflict-of-interest disclosure, and factual corrections.
             </p>
