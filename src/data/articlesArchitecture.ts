@@ -17,7 +17,7 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/courtyard-residences-tactile-lime-plaster.jpg',
     ],
     category_slug: 'architecture',
-    author_slug: 'eleanor-vance',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: true,
     view_count: 1420,
     seo_title: 'Climate-Responsive Civic Pavilions & Thermal Mass Design',
@@ -36,7 +36,7 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
     reading_time: 8,
     content: `<p>Step inside a thoughtfully proportioned limestone civic pavilion at two o'clock on a midsummer afternoon and the immediate sensation is stillness—both acoustic and thermal. Long before mechanical vapor-compression chillers standardized the international style into sealed glass curtain walls, builders across the Mediterranean, the Levant, and East Africa relied on thermal inertia, deep shaded colonnades, and calm water courts to temper harsh sun. Today, rising urban heat island intensity and tightening grid constraints are driving a disciplined resurgence in <strong>climate-responsive civic architecture</strong>.</p>
 
-<p>Rather than treating passive design as nostalgic ornamentation, contemporary architectural practices are combining parametric daylight and computational fluid dynamics (CFD) modeling with enduring mineral stone craft. Museums, municipal libraries, cultural halls, and public transit pavilions designed around mass, shade, and natural buoyancy regularly trim peak mechanical cooling demand by 45 to 65 percent compared to conventional glazed boxes—while creating public rooms that age with dignified patina rather than requiring thirty-year curtain-wall replacements.</p>
+<p>Rather than treating passive design as nostalgic ornamentation, contemporary architectural practices are combining parametric daylight and computational fluid dynamics (CFD) modeling with enduring mineral stone craft. Evaluated against CIBSE TM52 overheating thresholds and RIBA 2030 Climate Challenge operational energy targets, museums, municipal libraries, and public transit pavilions designed around mass, shade, and natural buoyancy regularly trim modeled peak mechanical cooling demand dramatically compared to conventional glazed boxes—though real-world cooling reductions depend closely on ambient night-time diurnal temperature swings, relative humidity, and internal visitor occupancy loads.</p>
 
 <h2>Beyond the Sealed Glass Box: Physics of Comfort</h2>
 
@@ -108,9 +108,9 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
 
 <p>Positioning a thin sheet of shaded, slowly circulating water directly on the windward side of operable ground-level intake louvers initiates gentle evaporative pre-cooling. As prevailing dry breezes skim across the basin—often lowered 2°C to 4°C in ambient temperature—cool denser air settles along shaded colonnade benches and flows smoothly into the pavilion interior. Importantly, shallow 40-millimeter dark basalt basins lined with rainwater cistern feeds consume far less water than deep ornamental fountains while creating luminous upward reflections across cantilevered stone ceilings.</p>
 
-<h3>Case Study Economics: Capex Shifting From Chillers to Envelope</h3>
+<h3>Illustrative Envelope-to-MEP Trade-Off: Shifting Capex From Chillers to Envelope</h3>
 
-<p>Municipal clients frequently worry that deep stone overhangs and thick masonry facades inflate upfront construction budgets. Yet integrated mechanical-architectural cost modeling tells a subtler story. When passive shading, high thermal mass, and night-purge ventilation slash peak cooling loads from 140 watts per square meter down to 55 watts per square meter, the building requires substantially smaller chillers, tighter electrical transformer capacity, reduced rooftop plant screen areas, and slimmer interior ductwork plenums. In disciplined civic procurements, mechanical equipment downsizing offsets 60 to 80 percent of the incremental envelope investment on day one—and yields decades of lower municipal utility bills thereafter.</p>
+<p>Municipal clients frequently worry that deep stone overhangs and thick masonry facades inflate upfront construction budgets. Yet integrated mechanical-architectural cost modeling illustrates a subtler mechanism: when passive shading, thermal mass, and night-purge ventilation reduce modeled peak cooling loads substantially (for example, cutting design chiller loads from ~140 W/m<sup>2</sup> in an unshaded glazed atrium toward ~55–65 W/m<sup>2</sup> in a deep-shaded masonry pavilion), projects require smaller chillers, lighter transformer capacity, and slimmer ductwork plenums. How much of the stone envelope premium is offset on day one varies with local stone quarry transport distances, skilled masonry labor rates, and regional utility equipment pricing.</p>
 
 <h2>Designing for Hybrid Operation and Seasonal Flexibility</h2>
 
@@ -167,9 +167,9 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.architecture2030.org/" target="_blank" rel="noopener noreferrer">Architecture 2030 — Passive Design &amp; Operational Carbon Benchmarks</a></li>
-  <li><a href="https://www.cibse.org/" target="_blank" rel="noopener noreferrer">CIBSE — Environmental Design &amp; Mixed-Mode Ventilation Guides</a></li>
-  <li><a href="https://www.ribaj.com/" target="_blank" rel="noopener noreferrer">RIBA Journal — Structural Stone and Low-Carbon Civic Architecture</a></li>
+  <li><a href="https://www.architecture2030.org/2030_challenges/2030-challenge/" target="_blank" rel="noopener noreferrer">Architecture 2030 — The 2030 Challenge (Operational &amp; Embodied Carbon Benchmarks)</a></li>
+  <li><a href="https://www.cibse.org/knowledge-research/knowledge-portal/tm52-the-limits-of-thermal-comfort-avoiding-overheating-in-european-buildings" target="_blank" rel="noopener noreferrer">CIBSE TM52 — The Limits of Thermal Comfort: Avoiding Overheating in European Buildings</a></li>
+  <li><a href="https://www.architecture.com/about/policy/climate-action/2030-climate-challenge" target="_blank" rel="noopener noreferrer">Royal Institute of British Architects (RIBA) — 2030 Climate Challenge Benchmarks</a></li>
 </ul>`,
   },
   {
@@ -188,7 +188,7 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/sponge-city-coastal-urban-design.jpg',
     ],
     category_slug: 'architecture',
-    author_slug: 'eleanor-vance',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 890,
     seo_title: 'Adaptive Reuse of Industrial Silos into Cultural Commons',
@@ -268,7 +268,7 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>Economics: When Silo Conversion Pencils Out Financially</h2>
 
-<p>Not every post-industrial shell makes financial sense to save. Converting dense concrete silos routinely costs 15 to 25 percent more per net rentable square meter than building a simple suburban apartment frame on cleared land, due to specialized diamond-saw demolition labor, awkward non-orthogonal mechanical duct routing, and bespoke curved window frames.</p>
+<p>Not every post-industrial shell makes financial sense to save. Converting dense concrete silos frequently carries a hard-construction cost premium over conventional orthogonal residential framing on cleared land—often estimated in the 15 to 25 percent range depending on structural diamond-wire saw labor, curved window glazing fabrication, and chloride concrete remediation—though final net feasibility varies substantially by existing pile capacity and coastal land scarcity.</p>
 
 <p>Successful adaptive reuse projects close that financial gap through four value multipliers:</p>
 
@@ -338,9 +338,9 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.archdaily.com/" target="_blank" rel="noopener noreferrer">ArchDaily — Adaptive Reuse Architecture &amp; Industrial Silo Case Studies</a></li>
-  <li><a href="https://www.istructe.org/" target="_blank" rel="noopener noreferrer">Institution of Structural Engineers (IStructE) — Circular Economy &amp; Existing Structure Reuse</a></li>
-  <li><a href="https://www.europanostra.org/" target="_blank" rel="noopener noreferrer">Europa Nostra — Industrial Heritage &amp; Sustainable Urban Regeneration</a></li>
+  <li><a href="https://www.istructe.org/resources/guidance/circular-economy/" target="_blank" rel="noopener noreferrer">Institution of Structural Engineers (IStructE) — Circular Economy &amp; Existing Structure Reuse Guidance</a></li>
+  <li><a href="https://www.archdaily.com/879763/zeitz-museum-of-contemporary-art-africa-heatherwick-studio" target="_blank" rel="noopener noreferrer">ArchDaily — Zeitz Museum of Contemporary Art Africa / Heatherwick Studio Precedent Dossier</a></li>
+  <li><a href="https://worldgbc.org/article/bringing-embodied-carbon-upfront/" target="_blank" rel="noopener noreferrer">World Green Building Council — Bringing Embodied Carbon Upfront (Existing Structure Retention)</a></li>
 </ul>`,
   },
   {
@@ -359,7 +359,7 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/hybrid-mass-timber-seismic-engineering.jpg',
     ],
     category_slug: 'architecture',
-    author_slug: 'eleanor-vance',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 1165,
     seo_title: 'Biophilic High-Rises & Sky Gardens in Dense Cities',
@@ -419,7 +419,7 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
     <tr>
       <td>Engineered Lightweight Substrate</td>
       <td>Expanded volcanic pumice, biochar &amp; composted bark (950–1,150 kg/m<sup>3</sup>)</td>
-      <td>Cuts deadweight nearly 45% vs. clay soil while optimizing drainage</td>
+      <td>Substantially lighter than saturated clay topsoil (~1,800–2,000 kg/m<sup>3</sup>) while optimizing drainage</td>
     </tr>
     <tr>
       <td>Root Barrier &amp; Leak Detection Grid</td>
@@ -433,6 +433,8 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
     </tr>
   </tbody>
 </table>
+
+<p><em>Engineering Note:</em> Soil bulk density, structural slab depression depth, and local wind-tunnel microclimate cooling vary significantly by climate zone, moisture saturation assumptions, and irrigation autonomy—and should be calibrated directly against URA LUSH and NParks Skyrise Greenery technical specifications.</p>
 
 <h3>Autonomous Greywater &amp; Rainwater Loops</h3>
 
@@ -513,9 +515,9 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://verticalurbanism.org/" target="_blank" rel="noopener noreferrer">Council on Tall Buildings and Urban Habitat (CTBUH / Vertical Urbanism) — Biophilic &amp; Skygarden Research</a></li>
-  <li><a href="https://www.ura.gov.sg/" target="_blank" rel="noopener noreferrer">Urban Redevelopment Authority (URA) Singapore — LUSH Skyrise Greenery Guidelines</a></li>
-  <li><a href="https://www.greenroofs.org/" target="_blank" rel="noopener noreferrer">Green Roofs for Healthy Cities — Structural Substrate &amp; Vertical Greening Standards</a></li>
+  <li><a href="https://www.ura.gov.sg/guidelines/development-control/development-control-handbooks/non-residential/hotel/greenery/" target="_blank" rel="noopener noreferrer">Urban Redevelopment Authority (URA) Singapore — LUSH &amp; Skyrise Greenery Development Control Guidelines</a></li>
+  <li><a href="https://skyrisegreenery.nparks.gov.sg/resources/research-and-publications/" target="_blank" rel="noopener noreferrer">National Parks Board (NParks) Singapore — Skyrise Greenery Research &amp; Technical Publications</a></li>
+  <li><a href="https://skyrisegreenery.nparks.gov.sg/skyrise-greenery/rooftop/" target="_blank" rel="noopener noreferrer">NParks Skyrise Greenery — Structural Substrate Weight &amp; Rooftop Engineering Standards</a></li>
 </ul>`,
   },
   {
@@ -534,7 +536,7 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/courtyard-residences-tactile-lime-plaster.jpg',
     ],
     category_slug: 'architecture',
-    author_slug: 'eleanor-vance',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 965,
     seo_title: 'Rammed Earth Architecture for Modern Arid Climates',
@@ -582,21 +584,23 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
   <tbody>
     <tr>
       <td>Raw Clay-Gravel Earth (Unstabilized)</td>
-      <td>1.5 – 2.5 MPa; needs deep overhangs &amp; stone plinth</td>
-      <td>Ultra-low carbon (~10 kg CO<sub>2</sub>e/m<sup>2</sup>); ideal for dry protected interiors</td>
+      <td>~1.5 – 2.5 MPa (design test range); needs deep overhangs &amp; stone plinth</td>
+      <td>Minimal kiln-binder footprint; suitable only where rain exposure &amp; seismic codes permit</td>
     </tr>
     <tr>
       <td>Portland-Cement Stabilized (6%–9%)</td>
-      <td>5.0 – 10.0 MPa; resists erosion without plaster coatings</td>
-      <td>Moderate carbon; widely code-approved in seismic/wind regions</td>
+      <td>~5.0 – 10.0 MPa (lab-tested range); resists erosion without plaster coatings</td>
+      <td>Moderate binder carbon; widely adaptable to ASTM E2392 / seismic engineering codes</td>
     </tr>
     <tr>
       <td>Slag / Lime / Pozzolan Geopolymer Stabilized</td>
-      <td>4.5 – 8.5 MPa; durable surface erosion resistance</td>
-      <td>40%–60% lower binder carbon than ordinary Portland cement mixes</td>
+      <td>~4.5 – 8.5 MPa (trial range); durable surface erosion resistance</td>
+      <td>Lower clinker carbon when local slag/pozzolans avoid long-haul shipping</td>
     </tr>
   </tbody>
 </table>
+
+<p><em>Materials Testing Note:</em> Actual compressive strength, erosion resistance, and cradle-to-gate embodied carbon depend heavily on quarry soil particle grading, pneumatic compaction moisture content, stabilizer dosage, and regional binder haulage distances—and must be validated through site-specific Proctor and cylinder compression testing per ASTM E2392 / E2392M-23.</p>
 
 <p>Cutting cement dosages carefully—and testing locally quarried sandy-clay spoils with industrial slag or calcined clay binders modeled on <a href="/articles/geopolymer-low-carbon-concrete-site-trials">low-carbon geopolymer concrete research</a>—prevents developers from inadvertently eroding rammed earth's sustainability advantage through heavy 12 percent cement over-stabilization.</p>
 
@@ -677,9 +681,9 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.architecture.com/" target="_blank" rel="noopener noreferrer">RIBA — Earth Construction &amp; Low-Carbon Material Research</a></li>
-  <li><a href="https://www.astm.org/" target="_blank" rel="noopener noreferrer">ASTM International — Standard Guide for Design of Earthen Wall Building Systems (E2392)</a></li>
-  <li><a href="https://www.eartharchitecture.org/" target="_blank" rel="noopener noreferrer">CRAterre &amp; Earth Architecture Network — Global Stabilized Earth Monographs</a></li>
+  <li><a href="https://standards.iteh.ai/catalog/standards/astm/b650fdb2-c150-464d-a26a-03fe919c783e/astm-e2392-e2392m-23" target="_blank" rel="noopener noreferrer">ASTM E2392 / E2392M-23 — Standard Guide for Design of Earthen Wall Building Systems</a></li>
+  <li><a href="https://publications.lib.chalmers.se/records/fulltext/183730/183730.pdf" target="_blank" rel="noopener noreferrer">Chalmers University of Technology — Stabilised Rammed Earth Structural &amp; Hygrothermal Study (PDF)</a></li>
+  <li><a href="https://www.materialspalette.org/concrete/" target="_blank" rel="noopener noreferrer">Architecture 2030 — Carbon Smart Materials Palette: Concrete &amp; Cement Clinker Reduction Guidance</a></li>
 </ul>`,
   },
   {
@@ -698,7 +702,7 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/singapore-ura-master-plan-housing-supply.jpg',
     ],
     category_slug: 'architecture',
-    author_slug: 'eleanor-vance',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 1085,
     seo_title: 'Sponge-City Urban Design & Resilient Coastal Architecture',
@@ -780,9 +784,9 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
 <p>Restoring coastal edges as living estuaries performs vital hydraulic work alongside concrete infrastructure. Hard vertical steel sheet-piling reflects incoming storm waves violently, scouring underwater harbor beds and amplifying wave heights across shipping channels. Stepping edges softly into restored salt marshes, coastal mangroves, and engineered calcium-carbonate oyster breakwaters—such as New York Harbor's Billion Oyster Project reefs and Living Breakwaters off Staten Island—dramatically breaks incoming wave energy before surges reach inhabited streets.</p>
 
 <ol>
-  <li><strong>Wave Energy Attenuation:</strong> Multi-tiered rocky reef ridges and submerged tidal marsh benches can reduce incoming storm-wave force by 50 to 70 percent before water touches shorefront promenades.</li>
+  <li><strong>Wave Energy Attenuation:</strong> Multi-tiered rocky reef ridges and submerged tidal marsh benches are engineered to dissipate substantial incoming storm-wave energy before surges reach shorefront promenades—though exact attenuation percentages vary sharply with local shoreline bathymetry, reef crest elevation, and storm-surge return period.</li>
   <li><strong>Water Quality Biofiltration:</strong> Constructed bioswale reed beds planted upstream of harbor outfalls strip heavy-metal brake dust, urban oils, and excess nitrogen fertilizers from street runoff prior to marine discharge.</li>
-  <li><strong>Cooling Urban Heat Islands:</strong> Replacing heat-trapping blacktop parking lots along urban waterfronts with planted sponge parks and open water channels cuts daytime radiant neighborhood temperatures by 2°C to 4°C—complementing building-level passive measures discussed in <a href="/articles/biophilic-high-rise-sky-gardens-urban-microclimate">biophilic high-rise design</a>.</li>
+  <li><strong>Cooling Urban Heat Islands:</strong> Replacing heat-trapping blacktop parking lots along urban waterfronts with planted sponge parks and open water channels lowers localized radiant surface and air temperatures—complementing building-level passive measures discussed in <a href="/articles/biophilic-high-rise-sky-gardens-urban-microclimate">biophilic high-rise design</a>.</li>
 </ol>
 
 <h2>The Insurance and Municipal Bond Dividend</h2>
@@ -843,9 +847,9 @@ export const ARCHITECTURE_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.worldbank.org/" target="_blank" rel="noopener noreferrer">World Bank — Nature-Based Solutions for Urban Flood Resilience</a></li>
-  <li><a href="https://international.kk.dk/" target="_blank" rel="noopener noreferrer">City of Copenhagen — Cloudburst Management Plan &amp; Blue-Green Infrastructure</a></li>
-  <li><a href="https://www.pub.gov.sg/" target="_blank" rel="noopener noreferrer">PUB Singapore National Water Agency — ABC Waters Design Guidelines</a></li>
+  <li><a href="https://www.pub.gov.sg/Professionals/Working-on-ABC-Waterways/ABC-Waters-Design-Guidelines" target="_blank" rel="noopener noreferrer">PUB Singapore National Water Agency — ABC Waters Design Guidelines</a></li>
+  <li><a href="https://www.worldbank.org/en/news/feature/2022/05/19/what-you-need-to-know-about-nature-based-solutions-to-climate-change" target="_blank" rel="noopener noreferrer">World Bank — Nature-Based Solutions for Urban Flood &amp; Climate Resilience</a></li>
+  <li><a href="https://www.kk.dk/sites/default/files/2026-07/Copenhagen%20Climate%20Projects%20%E2%80%93%20%C3%A5rsrapport%202016%20%28findes%20kun%20p%C3%A5%20engelsk%29.pdf" target="_blank" rel="noopener noreferrer">City of Copenhagen — Copenhagen Climate Projects &amp; Cloudburst Adaptation Report (PDF)</a></li>
 </ul>`,
   },
 ];

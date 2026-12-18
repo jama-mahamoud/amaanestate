@@ -18,6 +18,7 @@ import {
 } from './lib/internalTraffic';
 import { pageLoaders, scheduleIdleRoutePrefetch } from './lib/routePrefetch';
 import { prepareAdSenseForRouteNavigation } from './lib/adSenseManager';
+import { installClarityConsentGuard } from './lib/consentMode';
 
 function lazyRetry<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>
@@ -87,6 +88,7 @@ export default function App() {
   const location = useLocation();
 
   useEffect(() => {
+    installClarityConsentGuard();
     installInternalTrafficGlobalHelper();
     let active = true;
 

@@ -9,7 +9,7 @@ export interface SeedEditorialArticle {
   featured_image_caption: string;
   gallery_images: string[];
   category_slug: 'investment' | 'architecture' | 'construction' | 'home-living' | 'news';
-  author_slug: 'eleanor-vance' | 'marcus-thorne' | 'nadia-al-mansoor' | null;
+  author_slug: 'amaan-estate-editorial-desk' | null;
   is_featured: boolean;
   view_count: number;
   seo_title: string;
@@ -37,7 +37,7 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/hybrid-mass-timber-seismic-engineering.jpg',
     ],
     category_slug: 'investment',
-    author_slug: 'marcus-thorne',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: true,
     view_count: 1840,
     seo_title: 'Patient Capital & Global Logistics Real Estate Strategy',
@@ -211,7 +211,7 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/sovereign-capital-logistics-corridors.jpg',
     ],
     category_slug: 'investment',
-    author_slug: 'marcus-thorne',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 940,
     seo_title: 'Commercial REIT Debt Maturities & Refinancing Cycles',
@@ -228,7 +228,7 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
     ],
     published_at: '2026-10-16T08:30:00Z',
     reading_time: 9,
-    content: `<p>Every commercial real estate cycle eventually tests the architecture of its capital stack. Across North America, Europe, and developed Asia-Pacific markets, more than a trillion dollars in commercial property loans are rotating through maturity checkpoints over a multi-year refinancing window. Headlines frequently flatten this wave into a single narrative of uniform distress, yet balance-sheet reality reveals one of the sharpest capital divergences in modern property finance.</p>
+    content: `<p>Every commercial real estate cycle eventually tests the architecture of its capital stack. Across North America, Europe, and developed Asia-Pacific markets, multi-trillion-dollar commercial property debt pools tracked by central banks and listed property associations are rotating through maturity checkpoints across a multi-year refinancing window. Headlines frequently flatten this wave into a single narrative of uniform distress, yet balance-sheet reality reveals one of the sharpest capital divergences in modern property finance.</p>
 
 <p>Analyzing <strong>commercial REIT debt maturities</strong> alongside private-market bridge lending exposes why balance-sheet structure now drives relative equity performance as forcefully as property type selection. Publicly listed real estate investment trusts (REITs) holding investment-grade credit ratings entered higher interest-rate regimes with predominantly fixed-rate, long-dated unsecured bonds. By contrast, closed-end private syndicates that relied on short-term floating-rate bank debt and CMBS facilities to finance peak-2021 acquisitions now face acute equity-top-up shortfalls.</p>
 
@@ -258,13 +258,13 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>Key Credit Metrics Every Investor Should Audit</h2>
 
-<p>Headline dividend yield is among the most misleading indicators when evaluating listed real estate during a refinancing cycle. A 7.5 percent dividend yield funded by unsustainable payout ratios or looming low-coupon bond expirations can evaporate rapidly when debt resets. Rigorous credit underwriting starts with four fundamental balance-sheet metrics:</p>
+<p>Headline dividend yield is among the most misleading indicators when evaluating listed real estate during a refinancing cycle. A 7.5 percent dividend yield funded by unsustainable payout ratios or looming low-coupon bond expirations can evaporate rapidly when debt resets. Rigorous credit underwriting starts with four fundamental balance-sheet metrics (expressed below as illustrative investment-grade screening bands rather than universal regulatory cutoffs):</p>
 
 <table>
   <thead>
     <tr>
       <th>Financial Metric</th>
-      <th>Resilient Institutional Benchmark</th>
+      <th>Illustrative Resilient Screening Band</th>
       <th>Elevated Refinancing Risk Signal</th>
     </tr>
   </thead>
@@ -292,11 +292,13 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
   </tbody>
 </table>
 
+<p><em>Methodology &amp; Limitations:</em> Screening bands vary materially by property sector, lease length, and jurisdiction—for example, long-WALE net-lease or logistics REITs regularly sustain slightly different leverage profiles than shorter-lease residential or lodging trusts. Analysts should benchmark balance sheets directly against quarterly Nareit REIT Industry Tracker averages and EPRA Best Practices reporting definitions.</p>
+
 <p>Examining the weighted-average interest rate versus marginal five- and ten-year corporate borrowing spreads reveals the exact "coupon cliff" embedded in future Funds From Operations (FFO). When a REIT carries an average in-place coupon of 3.4 percent against marginal unsecured issuance at 5.2 percent, analysts can project precisely how many basis points of same-store Net Operating Income (NOI) growth are required simply to offset rising interest costs.</p>
 
 <h3>Modeling Debt Yield vs. Loan-to-Value Covenants</h3>
 
-<p>While equity investors focus on loan-to-value ratios, commercial real estate lenders underwrite refinancing primarily on <strong>debt yield</strong> (Net Operating Income divided by total loan amount) and Debt Service Coverage Ratio (DSCR). Suppose a regional bank requires a minimum 9.5 percent debt yield on an office property generating $6.5 million of annual NOI. Maximum permissible senior loan proceeds drop immediately to $68.4 million—regardless of whether an optimistic broker appraisal values the tower at $120 million or $95 million. Whenever existing debt exceeds $85 million, the borrower faces a mandatory $16.6 million principal paydown merely to extend the loan.</p>
+<p>While equity investors focus on loan-to-value ratios, commercial real estate lenders underwrite refinancing primarily on <strong>debt yield</strong> (Net Operating Income divided by total loan amount) and Debt Service Coverage Ratio (DSCR). In an illustrative lender underwriting example, suppose a regional bank requires a minimum 9.5 percent debt yield on an office property generating $6.5 million of annual NOI. Maximum permissible senior loan proceeds drop immediately to $68.4 million—regardless of whether an optimistic broker appraisal values the tower at $120 million or $95 million. Whenever existing debt exceeds $85 million, the borrower faces a mandatory $16.6 million principal paydown merely to extend the loan.</p>
 
 <h3>Same-Store NOI Growth as an Interest-Rate Shield</h3>
 
@@ -308,9 +310,9 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <p>Historically, listed REITs have achieved their strongest multi-year per-share net asset value (NAV) compounding immediately following credit-tightening windows. Rather than competing against cheap private equity debt at the top of the cycle, disciplined trusts deploy free cash flow, non-core dispositions, and preferred equity partnerships when private syndicators retreat.</p>
 
-<h3>Case Scenario: Preferred Equity and Rescue Capital</h3>
+<h3>Illustrative Capital-Stack Scenario: Preferred Equity and Rescue Capital</h3>
 
-<p>Consider a high-quality mixed-use retail and residential complex financed with a $100 million senior loan at 65 percent LTV in 2021. By maturity, rising yields push the asset's appraised value down 15 percent while lenders tighten maximum proceeds to 55 percent LTV, creating an unexpected $22 million refinancing gap. A well-capitalized listed REIT or institutional credit vehicle can bridge that gap through structured preferred equity yielding 10 to 12 percent—secured ahead of common sponsors—with conversion or purchase options if underlying fundamentals recover slowly.</p>
+<p>To illustrate how refinancing shortfalls arise mechanically, consider a hypothetical mixed-use retail and residential complex financed with a $100 million senior loan at 65 percent LTV in 2021 (implying a $153.8 million initial valuation). If rising yields push the asset's appraised value down 15 percent (~$130.8 million) while senior lenders tighten maximum proceeds to 55 percent LTV (~$71.9 million), an unexpected ~$28.1 million refinancing gap opens—or roughly $22 million on a more modest 10 percent appraisal reset at 55 percent LTV. A well-capitalized listed REIT or institutional credit vehicle can bridge such shortfalls through structured preferred equity—typically targeting double-digit senior-subordinate yields depending on sponsor recourse, jurisdiction workout laws, and asset lease duration—secured ahead of common sponsors with conversion or purchase options.</p>
 
 <p>To prevent technical defaults during bridge negotiations, institutional rescue capital also negotiates interest-reserve escrows covering 18 to 24 months of coupon payments alongside step-in governance rights triggered if construction milestones or leasing velocity lag pro-forma targets. In European gateway cities and major Sunbelt corridors alike, structured rescue capital frequently achieves equity-like total returns while sitting at a much safer 55-to-70 percent attachment point in the capital stack.</p>
 
@@ -352,7 +354,7 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 <h2>Frequently Asked Questions</h2>
 
 <h3>Why do public REITs generally carry less refinancing risk than private real estate funds?</h3>
-<p>Public REITs typically maintain lower leverage (often 30 to 40 percent loan-to-value), staggered multi-year unsecured bond maturities, and high fixed-rate debt shares, whereas many private value-add funds utilize higher floating-rate, short-term project loans.</p>
+<p>Investment-grade listed REITs generally target lower balance-sheet leverage (frequently in the 30 to 45 percent debt-to-gross-assets range reported in Nareit Industry Tracker and EPRA disclosures), staggered multi-year unsecured bond maturities, and high fixed-rate debt shares, whereas private value-add funds often utilize higher floating-rate, short-term project loans.</p>
 
 <h3>What happens when a commercial property faces a refinancing shortfall at loan maturity?</h3>
 <p>Borrowers generally have four options: inject fresh equity to pay down principal, bring in subordinate mezzanine or preferred equity capital, negotiate a loan modification or maturity extension with the lender, or sell the property and repay debt from proceeds.</p>
@@ -369,9 +371,9 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.reit.com/" target="_blank" rel="noopener noreferrer">Nareit — REITWatch Balance Sheet &amp; Leverage Statistical Reports</a></li>
-  <li><a href="https://www.epra.com/" target="_blank" rel="noopener noreferrer">European Public Real Estate Association (EPRA) — Best Practices Financial Reporting Recommendations</a></li>
-  <li><a href="https://www.bis.org/" target="_blank" rel="noopener noreferrer">Bank for International Settlements — Commercial Real Estate Credit &amp; Financial Stability Papers</a></li>
+  <li><a href="https://www.reit.com/data-research/reit-market-data/report/nareit-reit-industry-tracker" target="_blank" rel="noopener noreferrer">Nareit — REIT Industry Tracker (Quarterly Balance Sheet, Leverage &amp; Debt Maturity Data)</a></li>
+  <li><a href="https://www.epra.com/application/files/9017/2777/0993/2024-08_-_EPRA_-_BPR_Guidelines_-_v1.3_BSAF.pdf" target="_blank" rel="noopener noreferrer">European Public Real Estate Association (EPRA) — Best Practices Recommendations Guidelines (August 2024, PDF)</a></li>
+  <li><a href="https://www.bis.org/publications/qr-202603.pdf" target="_blank" rel="noopener noreferrer">Bank for International Settlements (BIS) — Quarterly Review: Commercial Real Estate &amp; Financial Markets (March 2026, PDF)</a></li>
 </ul>`,
   },
   {
@@ -390,7 +392,7 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/volumetric-modular-prefabrication-economics.jpg',
     ],
     category_slug: 'investment',
-    author_slug: 'marcus-thorne',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 1120,
     seo_title: 'Build-to-Rent Housing Economics & Multifamily Underwriting',
@@ -419,7 +421,7 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <blockquote><p><strong>Underwriting Principle:</strong> When a developer plans to hold and operate a residential asset for decades, upfront investment in durable facade stone, accessible MEP risers, and acoustic floor assemblies reduces annual turnover and maintenance expenses.</p></blockquote>
 
-<p>Resident retention forms the economic engine of multifamily real estate. Every apartment move-out triggers direct turnover expenses—lost vacancy days, repainting, deep cleaning, leasing commissions, and marketing spend—that routinely equal one to two months of gross rent. Communities delivering quiet acoustics, responsive same-day digital maintenance, reliable high-speed fiber, and thoughtfully scaled coworking or garden courtyards consistently achieve renewal rates 10 to 15 percentage points higher than scattered-site rentals.</p>
+<p>Resident retention forms the economic engine of multifamily real estate. Every apartment move-out triggers direct turnover expenses—lost vacancy days, repainting, deep cleaning, leasing commissions, and marketing spend—that can equal a month or more of gross rent. Institutional BTR communities delivering quiet acoustics, responsive digital maintenance, reliable fiber, and shared courtyards target materially higher multi-year lease renewal rates than fragmented private rentals, though actual retention spreads depend heavily on local tenancy laws, concession waves, and competing apartment completions.</p>
 
 <h3>Design Decisions That Lower 30-Year Operating Expense Ratios</h3>
 
@@ -433,17 +435,17 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <h3>Lifecycle Reserves vs. False Initial Value Engineering</h3>
 
-<p>A frequent tension during project tendering pits short-term development cost savings against 20-year asset durability. Selecting bargain-grade window hardware, thin acoustic underlayment, or unsealed exterior stucco trims 1.5 percent off construction budgets—only to double glazing service calls, spark noise-driven lease non-renewals, and trigger scaffolding repaints inside eight years. Institutional BTR platforms build "total cost of ownership" matrices directly into architectural specifications so value engineering targets wasteful complexity rather than material longevity.</p>
+<p>A frequent tension during project tendering pits short-term development cost savings against 20-year asset durability. Selecting bargain-grade window hardware, thin acoustic underlayment, or unsealed exterior stucco may trim initial facade budgets slightly, only to elevate glazing service calls, spark noise-driven lease non-renewals, and trigger premature repaint cycles. Institutional BTR platforms build "total cost of ownership" matrices directly into architectural specifications so value engineering targets wasteful complexity rather than material longevity.</p>
 
 <h2>Underwriting the Revenue-to-Cost Spread</h2>
 
-<p>Because residential rents grow broadly alongside local household incomes over long horizons, build-to-rent portfolios offer natural inflation linkage. However, ground-up BTR development faces acute sensitivity to construction financing rates, land pricing, and municipal inclusionary zoning obligations. Underwriting an institutional project requires rigorous calibration across gross-to-net leakage.</p>
+<p>Because residential rents grow broadly alongside local household incomes over long horizons, build-to-rent portfolios offer natural inflation linkage. However, ground-up BTR development faces acute sensitivity to construction financing rates, land pricing, and municipal inclusionary zoning obligations. The table below outlines illustrative institutional underwriting assumptions—actual figures shift substantially by property tax regime, coastal insurance costs, and municipal utility pass-through rules:</p>
 
 <table>
   <thead>
     <tr>
       <th>Underwriting Line Item</th>
-      <th>Typical Institutional Range</th>
+      <th>Illustrative Institutional Range</th>
       <th>Primary Value Driver / Risk</th>
     </tr>
   </thead>
@@ -471,7 +473,9 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
   </tbody>
 </table>
 
-<p>The crucial threshold in ground-up BTR feasibility is the development spread—the margin between stabilized Yield on Cost and prevailing market exit capitalization rates. When exit yields sit around 4.5 percent, achieving a 6.0 percent unlevered yield on cost provides a healthy 150-basis-point value-creation cushion. When land sellers price dirt for peak-cycle sales and construction inflation compresses development yields down to 5.0 percent, disciplined capital pauses groundbreakings and acquires stalled permit-ready sites instead.</p>
+<p><em>Methodology &amp; Limitations:</em> These underwriting parameters illustrate generic feasibility-model tolerances for stabilized purpose-built rental developments rather than guaranteed returns across cities; real estate tax assessments in North American gateways frequently push OpEx ratios above 38–42%, whereas net-lease or tenant-paid utility structures in parts of Europe can reduce landlord OpEx ratios.</p>
+
+<p>The crucial threshold in ground-up BTR feasibility is the development spread—the margin between stabilized Yield on Cost and prevailing market exit capitalization rates. In a market where exit yields sit around 4.5 percent, targeting a 6.0 percent unlevered yield on cost provides an illustrative 150-basis-point value-creation cushion. When land sellers price dirt for peak-cycle sales and construction inflation compresses development yields down to 5.0 percent, disciplined capital pauses groundbreakings and acquires stalled permit-ready sites instead.</p>
 
 <h3>Forward Funding and Forward Purchase Partnerships</h3>
 
@@ -491,9 +495,9 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <p>Alongside urban mid-rise blocks, institutional capital has expanded rapidly into purpose-built suburban neighborhoods of attached townhomes and courtyard cottages—commonly termed single-family BTR. Offering private gardens, zero shared hallways, and neighborhood schools, these communities exhibit annual tenant retention rates frequently exceeding 70 percent, as families remain four to six years rather than trading up every eighteen months. Operating expense ratios can sit slightly lower than high-rise towers because residents pay water, electricity, and minor yard upkeep directly while institutional management oversees roofs, appliances, and common greenways.</p>
 
-<h3>Case Comparison: High-Density Urban Block vs. Outer-Ring BTR Community</h3>
+<h3>Illustrative Comparison: High-Density Urban Block vs. Outer-Ring BTR Community</h3>
 
-<p>Comparing two stabilized 250-unit European multifamily developments illustrates how location alters return drivers. A transit-linked inner-urban BTR block built near a major rail interchange typically underwrites at a tighter 4.25 to 4.50 percent exit yield, commands lower vacancy during downturns, and generates meaningful ancillary income from ground-floor retail, EV charging bays, and climate-controlled parcel lockers. An outer-ring garden community 35 minutes from downtown requires a 5.00 to 5.40 percent exit cap rate to compensate for higher commute elasticity, yet benefits from lower land cost per unit, timber-frame construction speed, and substantially higher multi-year family renewal stability.</p>
+<p>In an illustrative comparative underwriting model of two stabilized 250-unit European multifamily properties, location alters return drivers sharply. A transit-linked inner-urban BTR block built near a major rail interchange typically models at a tighter exit cap rate (e.g., ~4.25–4.50 percent in low-rate regimes, adjusting upward alongside sovereign yields), lower structural vacancy, and ancillary income from retail or EV bays. An outer-ring garden community 35 minutes from downtown generally requires a wider exit cap rate (+75–100 bps spread) to compensate for commute elasticity, offset by lower land cost per unit and multi-year family tenancy stability.</p>
 
 <h3>Taxation, Municipal Planning Incentives, and Co-Living Sub-Segments</h3>
 
@@ -547,9 +551,9 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.uli.org/" target="_blank" rel="noopener noreferrer">Urban Land Institute (ULI) — Global Multifamily &amp; Build-to-Rent Research</a></li>
-  <li><a href="https://www.bpf.org.uk/" target="_blank" rel="noopener noreferrer">British Property Federation — Build-to-Rent Market Supply &amp; Standards Reports</a></li>
-  <li><a href="https://www.oecd.org/housing/" target="_blank" rel="noopener noreferrer">OECD Affordable Housing Database &amp; Rental Market Trends</a></li>
+  <li><a href="https://www.urban.org/research/publication/what-build-rent-sector-and-who-does-it-serve" target="_blank" rel="noopener noreferrer">Urban Institute — What Is the Build-to-Rent Sector and Who Does It Serve? (Research Report)</a></li>
+  <li><a href="https://buildtorent.info/who-lives-in-build-to-rent-2/" target="_blank" rel="noopener noreferrer">British Property Federation / Savills — Who Lives in Build-to-Rent? (UK Resident &amp; Sector Data Report)</a></li>
+  <li><a href="https://www.oecd.org/en/topics/sub-issues/affordable-housing.html" target="_blank" rel="noopener noreferrer">OECD — Affordable Housing Policy &amp; Rental Market Indicators</a></li>
 </ul>`,
   },
   {
@@ -568,7 +572,7 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/geopolymer-low-carbon-concrete-trials.jpg',
     ],
     category_slug: 'investment',
-    author_slug: 'marcus-thorne',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 1050,
     seo_title: 'Data Center Real Estate: Power Capacity & Land Valuation',
@@ -593,7 +597,7 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>Why Land Value Follows Substation Queues</h2>
 
-<p>In conventional real estate, comparable land sales are priced per square meter or buildable floor-area ratio. In digital infrastructure, land is priced per deliverable megawatt (MW) and calendar year of energization. A flat parcel zoned for light industrial use with zero utility queue position might trade at $250,000 per acre; the identical parcel next door holding an executed, non-cancellable 100-megawatt transmission interconnection agreement scheduled for energization within 18 months routinely commands ten times that land value.</p>
+<p>In conventional real estate, comparable land sales are priced per square meter or buildable floor-area ratio. In digital infrastructure, land is evaluated per deliverable megawatt (MW) and calendar year of energization. In an illustrative valuation contrast, an unentitled light-industrial parcel lacking utility queue priority trades strictly near commodity warehouse land basis, whereas an adjacent entitled parcel holding a binding, near-term 100-megawatt transmission interconnection can trade at a multi-fold land premium—though exact valuation multiples depend on regional utility tariff recovery, substation upgrade capital contributions, and hyperscale tenant concentration.</p>
 
 <blockquote><p><strong>Underwriting Principle:</strong> A powered shell functions as a high-voltage energy conversion platform wrapped in structural security rather than a conventional warehouse with raised floors.</p></blockquote>
 
@@ -605,34 +609,36 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <h3>Comparing Powered Shell vs. Turnkey Colocation Economics</h3>
 
-<p>Real estate investors typically enter data center development across two distinct risk-return profiles depending on their engineering depth and tenant appetite:</p>
+<p>Real estate investors typically enter data center development across three distinct structural risk-return tiers (shown below using illustrative institutional underwriting parameters tracked in CBRE Global Data Center Trends and Uptime Institute industry benchmarks):</p>
 
 <table>
   <thead>
     <tr>
       <th>Investment Structure</th>
       <th>Landlord Responsibility</th>
-      <th>Typical Unlevered Yield &amp; Risk Profile</th>
+      <th>Illustrative Unlevered Yield &amp; Risk Profile</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Powered Base Building (Powered Shell)</td>
       <td>Land, entitlement, high-voltage substation, structural shell</td>
-      <td>6.0% – 7.2% NNN; minimal MEP obsolescence risk</td>
+      <td>6.0% – 7.2% NNN (indicative); minimal MEP obsolescence risk</td>
     </tr>
     <tr>
       <td>Turnkey Wholesale Hyperscale</td>
       <td>Full shell + chillers, UPS, backup generators, switchgear</td>
-      <td>7.5% – 9.2%; higher capex ($9M–$13M/MW) &amp; engineering execution</td>
+      <td>7.5% – 9.2% (indicative); high capex ($9M–$13M+/MW range)</td>
     </tr>
     <tr>
       <td>Retail Enterprise Colocation</td>
       <td>Multi-tenant cages, cross-connects, 24/7 operations staff</td>
-      <td>8.5% – 11.0%; operating business risk &amp; short contracts</td>
+      <td>8.5% – 11.0% (indicative); operating business risk &amp; shorter contracts</td>
     </tr>
   </tbody>
 </table>
+
+<p><em>Methodology &amp; Limitations:</em> Capital-cost and yield spreads above are illustrative underwriting bands rather than uniform global clearing prices. Actual turnkey build costs per megawatt vary widely based on liquid-cooling CDU piping density, <code>N+1</code> vs. <code>2N</code> electrical redundancy, substation construction pass-throughs, and Tier-1 gateway land scarcity, while yield spreads move continuously with sovereign bond rates and hyperscale tenant credit.</p>
 
 <p>Conservative real estate trusts and pension funds often favor the powered-shell model for single-tenant hyperscale leases lasting 15 to 20 years. Because the cloud tenant funds and maintains its own internal racks, UPS batteries, and specialized cooling loops, the landlord captures predictable triple-net real estate cash flow without bearing rapid server-hardware depreciation.</p>
 
@@ -719,9 +725,9 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.iea.org/" target="_blank" rel="noopener noreferrer">International Energy Agency (IEA) — Data Centres and Data Transmission Networks Reports</a></li>
-  <li><a href="https://uptimeinstitute.com/" target="_blank" rel="noopener noreferrer">Uptime Institute — Annual Global Data Center Survey &amp; PUE Benchmarks</a></li>
-  <li><a href="https://www.cbre.com/" target="_blank" rel="noopener noreferrer">CBRE Research — Global Data Center Trends &amp; Power Constraints</a></li>
+  <li><a href="https://www.iea.org/reports/energy-and-ai" target="_blank" rel="noopener noreferrer">International Energy Agency (IEA) — Energy and AI (Data Centre Electricity &amp; Grid Demand Report)</a></li>
+  <li><a href="https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/UptimeInstitute.GlobalDataCenterSurvey.2026.pdf" target="_blank" rel="noopener noreferrer">Uptime Institute — 16th Annual Global Data Center Survey (2026, PDF)</a></li>
+  <li><a href="https://www.cbre.com/insights/reports/global-data-center-trends-2026" target="_blank" rel="noopener noreferrer">CBRE Research — Global Data Center Trends 2026</a></li>
 </ul>`,
   },
   {
@@ -740,7 +746,7 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/prefabricated-facade-overcladding-retrofits.jpg',
     ],
     category_slug: 'investment',
-    author_slug: 'marcus-thorne',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 895,
     seo_title: 'Commercial Office Retrofit Economics & The Brown Discount',
@@ -777,34 +783,36 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <h3>The Three Capex Tiers of Office Decarbonization</h3>
 
-<p>When technical due-diligence teams inspect an older urban office building, capital interventions generally divide into three escalating tiers of cost and disruption:</p>
+<p>When technical due-diligence teams inspect an older urban office building, capital interventions generally divide into three escalating tiers of cost and disruption (shown below as indicative energy-modeling performance bands rather than guaranteed asset outcomes):</p>
 
 <table>
   <thead>
     <tr>
       <th>Intervention Tier</th>
       <th>Primary Technical Scope</th>
-      <th>Typical Energy Reduction</th>
+      <th>Illustrative Operational Energy Reduction</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Tier 1: Operational Tuning &amp; Controls</td>
       <td>Smart BACS controls, LED relamping, variable-speed drives, HVAC balancing</td>
-      <td>15% – 25%</td>
+      <td>15% – 25% (indicative range)</td>
     </tr>
     <tr>
       <td>Tier 2: Mechanical Electrification</td>
       <td>Replace gas boilers with air/water-source heat pumps, dedicated outdoor air (DOAS), smart shading</td>
-      <td>35% – 50%</td>
+      <td>35% – 50% (indicative range)</td>
     </tr>
     <tr>
       <td>Tier 3: Deep Envelope &amp; Floorplate Retrofit</td>
       <td>Triple-glazed curtain wall/over-cladding, thermal bridging repair, core/terrace repositioning</td>
-      <td>55% – 75%</td>
+      <td>55% – 75% (indicative range)</td>
     </tr>
   </tbody>
 </table>
+
+<p><em>Methodology &amp; Limitations:</em> Energy reductions depend heavily on baseline mechanical efficiency, local climate heating/cooling degree days, glazing-to-wall ratio, and actual post-retrofit occupancy schedules. Similarly, Tier 3 deep-retrofit capex varies substantially across gateway cities depending on heritage listing constraints, asbestos remediation, and structural reinforcement needs.</p>
 
 <p>Tier 1 upgrades typically pay back within two to four years via direct utility savings, yet they rarely rescue a severely outdated Class-B building with single-pane glazing and cramped 2.5-meter ceiling heights. Achieving top-decile EPC or NABERS ratings normally requires Tier 2 electrification paired selectively with facade remediation.</p>
 
@@ -845,11 +853,11 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <p>Even then, conversion feasibility hinges heavily on acquisition basis. Paying $4,500 per square meter for a half-vacant suburban office building leaves zero margin for residential plumbing risers and operable window replacements; buying distressed senior notes at $1,200 per square meter resets the basis low enough for viable residential transformation.</p>
 
-<h3>Case Analysis: Refurbish vs. Convert Under Two Capital Scenarios</h3>
+<h3>Illustrative Capital Scenario: Refurbish vs. Convert Under Two Asset Geometries</h3>
 
-<p>Consider two identical 1988 concrete-frame buildings in Northern Europe, each offering 18,000 square meters of gross floor area. Asset A sits two blocks from a high-speed rail station with 3.8-meter slab-to-slab heights and clean rectilinear bays. Investing $1,950 per square meter in heat-pump electrification, triple-glazed units, end-of-trip cyclist showers, and an outdoor seventh-floor terrace repositions Asset A into prime Grade-A workspace achieving 95 percent occupancy and a 4.75 percent exit cap rate—generating a healthy 15.5 percent levered internal rate of return.</p>
+<p>In an illustrative comparative underwriting model of two hypothetical 18,000-square-meter concrete-frame buildings in a Northern European transit market, asset geometry dictates optimal capital allocation. An Asset A archetype sitting near a high-speed rail node with 3.8-meter slab-to-slab heights and clean rectilinear bays can absorb deep heat-pump electrification, triple-glazed units, and terrace upgrades (modeled around $1,950/m<sup>2</sup> in hard capex) to reposition into prime Grade-A workspace—preserving equity returns only where rent premiums and tight exit cap rates offset retrofit outlays.</p>
 
-<p>Asset B sits inside a car-dependent peripheral office ring with 3.1-meter structural slabs and bloated core-to-perimeter depths. Spending $1,950 per square meter to modernize Asset B purely as offices would fail to attract prime tenants, locking in chronic vacancies and an unrecoverable cost basis. Instead, acquiring Asset B at land-residual pricing ($900/m<sup>2</sup>) and investing $2,100 per square meter into a residential co-living and senior-living conversion—after municipal change-of-use rezoning—unlocks stabilized residential yields supported by deep local housing demand. The financial discipline lies in matching capital intervention strictly to building geometry and micro-location rather than forcing every aging tower into the same template.</p>
+<p>Conversely, a hypothetical Asset B archetype inside a car-dependent peripheral office ring with low 3.1-meter structural slabs and deep unlit core-to-perimeter spans cannot command prime Grade-A office rents even after expensive facade work. In such cases, underwriting relies on acquiring at land-residual pricing (~$900/m<sup>2</sup> basis) and redirecting capex into residential or senior-living conversion—subject to local municipal rezoning, residential plumbing riser feasibility, and debt availability.</p>
 
 <h3>Financing Tools: C-PACE, Green Bonds, and Municipal Tax Abatements</h3>
 
@@ -891,9 +899,9 @@ export const INVESTMENT_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.worldgbc.org/" target="_blank" rel="noopener noreferrer">World Green Building Council — Whole Life Carbon &amp; Retrofit Economics</a></li>
-  <li><a href="https://www.crrem.eu/about-crrem/" target="_blank" rel="noopener noreferrer">Carbon Risk Real Estate Monitor (CRREM) — Stranding Pathways for Commercial Assets</a></li>
-  <li><a href="https://energy.ec.europa.eu/" target="_blank" rel="noopener noreferrer">European Commission — Energy Performance of Buildings Directive Resources</a></li>
+  <li><a href="https://worldgbc.org/article/bringing-embodied-carbon-upfront/" target="_blank" rel="noopener noreferrer">World Green Building Council (WorldGBC) — Bringing Embodied Carbon Upfront Report</a></li>
+  <li><a href="https://crrem.org/pathways/" target="_blank" rel="noopener noreferrer">Carbon Risk Real Estate Monitor (CRREM) — Global Decarbonisation Pathways &amp; Stranding Methodology</a></li>
+  <li><a href="https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficient-buildings/energy-performance-buildings-directive_en" target="_blank" rel="noopener noreferrer">European Commission — Energy Performance of Buildings Directive (EU) 2024/1275 Policy Portal</a></li>
 </ul>`,
   },
 ];

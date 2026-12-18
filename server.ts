@@ -61,6 +61,7 @@ import {
   normalizeLanguageTag,
   OFFICIAL_ADSENSE_PUBLISHER_ID,
 } from "./src/lib/languagePolicy";
+import { isRestrictedConsentCountryCode } from "./src/lib/consentMode";
 import {
   OFFICIAL_CONTACT_EMAIL,
   renderTrustPageSsrHtml,
@@ -1290,10 +1291,27 @@ async function sendHtmlPage(
   statusCode: number,
   html: string
 ) {
-  let finalHtml = html;
+  const rawCountry =
+    (req.headers["x-vercel-ip-country"] as string | undefined) ||
+    (req.headers["cf-ipcountry"] as string | undefined) ||
+    "";
+  const cleanCountry = rawCountry.trim().toUpperCase();
+  let finalHtml = html.replace(
+    /<meta\s+[^>]*name=["']amaan-consent-region["'][^>]*>\s*/gi,
+    ""
+  );
+  if (/^[A-Z]{2}$/.test(cleanCountry) && cleanCountry !== "XX") {
+    const regionValue = isRestrictedConsentCountryCode(cleanCountry)
+      ? "eea-restricted"
+      : "standard";
+    finalHtml = finalHtml.replace(
+      /<head([^>]*)>/i,
+      `<head$1>\n    <meta name="amaan-consent-region" content="${regionValue}" />`
+    );
+  }
   if (devViteServer) {
     try {
-      finalHtml = await devViteServer.transformIndexHtml(req.originalUrl, html);
+      finalHtml = await devViteServer.transformIndexHtml(req.originalUrl, finalHtml);
     } catch (err) {
       console.error("[Vite] transformIndexHtml error:", err);
     }

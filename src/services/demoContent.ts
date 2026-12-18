@@ -35,7 +35,7 @@ export interface DemoDatabase {
   globalMarketComparisons?: GlobalMarketComparisonReport[];
 }
 
-const DEMO_STORAGE_KEY = 'amaan_estate_demo_db_v2';
+const DEMO_STORAGE_KEY = 'amaan_estate_demo_db_v3';
 
 const initialRoles: Role[] = [
   { id: 'role-admin', name: 'admin', description: 'Full administrative control over content, settings, users, and roles', created_at: '2026-01-01T00:00:00Z' },
@@ -104,37 +104,14 @@ const initialCategories: Category[] = [
 
 const initialAuthors: Author[] = [
   {
-    id: 'auth-eleanor',
-    name: 'Eleanor Vance',
-    slug: 'eleanor-vance',
-    title: 'Chief Architecture & Urbanism Editor',
-    bio: 'Architectural historian and critic covering civic pavilions, adaptive reuse, and climate-responsive urbanism across Europe, East Africa, and the Gulf.',
-    avatar_url: 'author-portrait',
-    email: 'eleanor.vance@amaanestate.com',
+    id: 'auth-editorial-desk',
+    name: 'AMAAN ESTATE Editorial Desk',
+    slug: 'amaan-estate-editorial-desk',
+    title: 'Institutional Research & Market Reporting',
+    bio: 'AMAAN ESTATE publishes evidence-led real estate market intelligence, housing policy analysis, urban architecture research, and building-technology reporting compiled by the AMAAN ESTATE Editorial Desk.',
+    avatar_url: '/images/amaanestate-logo.png',
+    email: 'info@amaanestate.com',
     linkedin_url: 'https://linkedin.com/company/amaanestate',
-    active: true,
-    created_at: '2026-01-10T09:00:00Z',
-  },
-  {
-    id: 'auth-marcus',
-    name: 'Marcus Thorne',
-    slug: 'marcus-thorne',
-    title: 'Senior Real Estate Capital Correspondent',
-    bio: 'Former institutional real estate analyst focusing on sovereign infrastructure capital, debt refinancing cycles, and cross-border yield spreads.',
-    avatar_url: 'author-portrait',
-    email: 'marcus.thorne@amaanestate.com',
-    linkedin_url: 'https://linkedin.com/company/amaanestate',
-    active: true,
-    created_at: '2026-01-10T09:00:00Z',
-  },
-  {
-    id: 'auth-nadia',
-    name: 'Nadia Al-Mansoor',
-    slug: 'nadia-al-mansoor',
-    title: 'Residential Design & Smart Living Editor',
-    bio: 'Covers tactile materiality, net-zero residential retrofits, indoor environmental quality, and quiet domestic architecture.',
-    avatar_url: 'author-portrait',
-    email: 'nadia.almansoor@amaanestate.com',
     active: true,
     created_at: '2026-01-10T09:00:00Z',
   },
@@ -161,7 +138,7 @@ const publishedSeedArticles: Article[] = ALL_SEED_EDITORIAL_ARTICLES.map((art) =
   featured_image_caption: art.featured_image_caption,
   gallery_images: art.gallery_images,
   category_id: CATEGORY_ID_BY_SLUG[art.category_slug] || 'cat-investment',
-  author_id: art.author_slug ? AUTHOR_ID_BY_SLUG[art.author_slug] || null : null,
+  author_id: art.author_slug ? AUTHOR_ID_BY_SLUG[art.author_slug] || 'auth-editorial-desk' : 'auth-editorial-desk',
   tags: getTagsForSeedArticle(art),
   keywords: [art.primary_keyword, ...art.secondary_keywords],
   status: 'published',
@@ -185,7 +162,7 @@ const workflowSampleArticles: Article[] = [
     featured_image: 'investment-skyline',
     gallery_images: [],
     category_id: 'cat-investment',
-    author_id: 'auth-marcus',
+    author_id: 'auth-editorial-desk',
     status: 'draft',
     is_featured: false,
     reading_time: 6,
@@ -203,7 +180,7 @@ const workflowSampleArticles: Article[] = [
     featured_image: 'construction-timber',
     gallery_images: [],
     category_id: 'cat-construction',
-    author_id: null,
+    author_id: 'auth-editorial-desk',
     status: 'scheduled',
     is_featured: false,
     reading_time: 5,

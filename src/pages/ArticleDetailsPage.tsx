@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Copy, Share2 } from 'lucide-react';
+import { ArrowLeft, Building2, Check, Copy, Share2 } from 'lucide-react';
 import { Article } from '../types';
 import { getPublishedArticleBySlug, getRelatedArticles } from '../services/editorialService';
 import { isEditorialDeskAuthor } from '../lib/authorAttribution';
@@ -273,7 +273,11 @@ export default function ArticleDetailsPage() {
 
   const featuredImageSrc = resolveEditorialImage(article.featured_image, 'hero-pavilion');
   const displayDate = formatPublicationDate(article.published_at || article.created_at);
-  const authorAvatar = resolveEditorialImage(article.author?.avatar_url, 'author-portrait');
+  const isOrgAuthor = !article.author || isEditorialDeskAuthor(article.author);
+  const hasHumanPortrait = !isOrgAuthor && Boolean(article.author?.avatar_url);
+  const authorAvatar = hasHumanPortrait
+    ? resolveEditorialImage(article.author?.avatar_url, 'author-portrait')
+    : null;
 
   return (
     <div>
@@ -339,18 +343,27 @@ export default function ArticleDetailsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[#E5E0D8]">
             {article.author ? (
               <div className="flex items-center gap-3 min-w-0">
-                <OptimizedImage
-                  src={authorAvatar}
-                  alt={article.author.name}
-                  widths={[96, 160]}
-                  sizes="40px"
-                  width={40}
-                  height={40}
-                  loading="lazy"
-                  decoding="async"
-                  pictureClassName="inline-block shrink-0"
-                  className="w-10 h-10 rounded-full object-cover bg-[#EBE6DF] shrink-0"
-                />
+                {authorAvatar ? (
+                  <OptimizedImage
+                    src={authorAvatar}
+                    alt={article.author.name}
+                    widths={[96, 160]}
+                    sizes="40px"
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                    pictureClassName="inline-block shrink-0"
+                    className="w-10 h-10 rounded-full object-cover bg-[#EBE6DF] shrink-0"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="w-10 h-10 rounded-full bg-[#F4F1EC] border border-[#E5E0D8] flex items-center justify-center text-[#1E3A5F] shrink-0"
+                  >
+                    <Building2 size={18} strokeWidth={1.75} />
+                  </div>
+                )}
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-[#141413] truncate">
                     {article.author.name}
@@ -361,12 +374,20 @@ export default function ArticleDetailsPage() {
                 </div>
               </div>
             ) : (
-              <div>
-                <div className="text-sm font-semibold text-[#141413]">
-                  AMAAN ESTATE Editorial Desk
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  aria-hidden="true"
+                  className="w-10 h-10 rounded-full bg-[#F4F1EC] border border-[#E5E0D8] flex items-center justify-center text-[#1E3A5F] shrink-0"
+                >
+                  <Building2 size={18} strokeWidth={1.75} />
                 </div>
-                <div className="text-xs text-[#5C5A55]">
-                  Institutional Research &amp; Market Reporting
+                <div>
+                  <div className="text-sm font-semibold text-[#141413]">
+                    AMAAN ESTATE Editorial Desk
+                  </div>
+                  <div className="text-xs text-[#5C5A55]">
+                    Institutional Research &amp; Market Reporting
+                  </div>
                 </div>
               </div>
             )}
@@ -472,28 +493,37 @@ export default function ArticleDetailsPage() {
           )}
 
 
-          {/* Author Bio Card */}
+          {/* Author / Editorial Desk Attribution Card */}
           {article.author &&
             (!isEditorialDeskAuthor(article.author) || Boolean(article.author.bio?.trim())) && (
             <section
-              aria-label="About the author"
+              aria-label={isOrgAuthor ? 'About the Editorial Desk' : 'About the author'}
               className="bg-white border border-[#E5E0D8] rounded p-4 sm:p-6 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start"
             >
-              <OptimizedImage
-                src={authorAvatar}
-                alt={article.author.name}
-                widths={[96, 160]}
-                sizes="64px"
-                width={64}
-                height={64}
-                loading="lazy"
-                decoding="async"
-                pictureClassName="inline-block shrink-0"
-                className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover bg-[#EBE6DF] shrink-0"
-              />
+              {authorAvatar ? (
+                <OptimizedImage
+                  src={authorAvatar}
+                  alt={article.author.name}
+                  widths={[96, 160]}
+                  sizes="64px"
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  decoding="async"
+                  pictureClassName="inline-block shrink-0"
+                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover bg-[#EBE6DF] shrink-0"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#F4F1EC] border border-[#E5E0D8] flex items-center justify-center text-[#1E3A5F] shrink-0"
+                >
+                  <Building2 size={24} strokeWidth={1.65} />
+                </div>
+              )}
               <div className="space-y-1.5 min-w-0">
                 <p className="text-xs uppercase tracking-widest font-semibold text-[#8C4A27]">
-                  About the Author
+                  {isOrgAuthor ? 'Editorial Attribution' : 'About the Author'}
                 </p>
                 <h2 className="text-lg font-serif font-semibold text-[#141413]">
                   {article.author.name}

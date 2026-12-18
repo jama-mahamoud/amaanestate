@@ -17,7 +17,7 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/circadian-lighting-acoustic-home-design.jpg',
     ],
     category_slug: 'home-living',
-    author_slug: 'nadia-al-mansoor',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: true,
     view_count: 1210,
     seo_title: 'Courtyard Residences & Lime Plaster Interior Design',
@@ -105,7 +105,7 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
 
 <p>Trendy hyper-stylized kitchen remodels age notoriously fast—often looking visibly dated within seven years as lacquer colors cycle out of fashion. Homes rooted in balanced architectural proportions, durable stone worktops, breathable lime walls, and quiet outdoor courtyard thresholds avoid rapid aesthetic obsolescence.</p>
 
-<p>Real estate appraisers and architectural brokerage desks consistently note that timeless mineral-and-timber residences outperform flashier speculative renovations during neighborhood resale cycles precisely because prospective buyers rarely budget $150,000 immediately to strip out polarizing finishes. Better still, pairing resilient passive envelopes with clean <a href="/articles/smart-grid-home-batteries-residential-roi">rooftop battery microgrids and heat pumps</a> lowers monthly utility bills dramatically.</p>
+<p>Real estate appraisers and architectural brokerage desks observe that timeless mineral-and-timber residences often avoid rapid aesthetic obsolescence during resale cycles because buyers do not immediately face six-figure cosmetic gut-renovation budgets (for instance, illustrative kitchen-and-finish overhauls in prime urban markets routinely run into six figures). Better still, pairing resilient passive envelopes with clean <a href="/articles/smart-grid-home-batteries-residential-roi">rooftop battery microgrids and heat pumps</a> lowers monthly utility bills substantially.</p>
 
 <h2>Homeowner &amp; Architect Specification Checklist</h2>
 
@@ -166,9 +166,9 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.architecture.com/" target="_blank" rel="noopener noreferrer">Royal Institute of British Architects (RIBA) — Residential Material Longevity &amp; Daylight Research</a></li>
-  <li><a href="https://www.wellcertified.com/" target="_blank" rel="noopener noreferrer">International WELL Building Institute — Indoor Air Quality &amp; Biophilic Comfort</a></li>
-  <li><a href="https://www.buildinggreen.com/" target="_blank" rel="noopener noreferrer">BuildingGreen — Low-VOC Mineral Plasters &amp; Natural Wall Finishes</a></li>
+  <li><a href="https://www.cibse.org/knowledge-research/knowledge-portal/technical-memorandum-59-design-methodology-for-the-assessment-of-overheating-risk-in-homes" target="_blank" rel="noopener noreferrer">CIBSE TM59 — Design Methodology for the Assessment of Overheating Risk in Homes</a></li>
+  <li><a href="https://www.architecture.com/about/policy/climate-action/2030-climate-challenge" target="_blank" rel="noopener noreferrer">Royal Institute of British Architects (RIBA) — 2030 Climate Challenge Residential Envelope Targets</a></li>
+  <li><a href="https://www.cibse.org/media/ljmpptci/guide-a-presentation.pdf" target="_blank" rel="noopener noreferrer">CIBSE Guide A — Environmental Design: Thermal Comfort &amp; Hygrothermal Humidity Criteria (PDF)</a></li>
 </ul>`,
   },
   {
@@ -187,7 +187,7 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/courtyard-residences-tactile-lime-plaster.jpg',
     ],
     category_slug: 'home-living',
-    author_slug: 'nadia-al-mansoor',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 1020,
     seo_title: 'Home Battery Microgrids & Heat Pump ROI for Homeowners',
@@ -206,7 +206,7 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
     reading_time: 8,
     content: `<p>Not long ago, installing residential battery packs alongside rooftop photovoltaic panels felt largely symbolic—appealing to early tech adopters willing to stomach twelve-year payback horizons purely for storm backup peace of mind. Three simultaneous market shifts have altered that equation fundamentally: steep factory declines in lithium-iron-phosphate (LFP) battery cell pricing, widening peak-to-off-peak electric utility rate spreads, and sharp seasonal fossil heating gas volatility.</p>
 
-<p>Evaluating <strong>home battery heat pump roi</strong> carefully today reveals that coordinated residential electrification has crossed from green lifestyle upgrade into disciplined household infrastructure investment. Across California, Germany, the United Kingdom, Australia, and urban East Africa, bundling right-sized solar arrays, cobalt-free LFP home batteries, and inverter heat pumps now cuts combined annual home electricity, heating, and EV commuting fuel bills by 60 to 85 percent—frequently recovering net capital outlays inside 6.5 to 9 years while protecting against grid blackouts and boosting property appraisals.</p>
+<p>Evaluating <strong>home battery heat pump roi</strong> carefully today reveals that coordinated residential electrification has moved from green lifestyle upgrade into disciplined household infrastructure planning. Across sunny high-tariff markets in Europe, Australia, and North America, bundling right-sized rooftop solar, cobalt-free LFP batteries, and high-efficiency inverter heat pumps can cut net annual home energy outlays dramatically—though exact simple payback windows (often modeled between 6 and 11+ years) depend heavily on local utility time-of-use spreads, export credit rules, equipment installation labor, and available tax rebates.</p>
 
 <h2>Why Batteries Replaced Net-Metering Exports as the Core Value Engine</h2>
 
@@ -272,15 +272,17 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
   <li><strong>Bidirectional EV Integration (V2H):</strong> Emerging bidirectional chargers allow modern 75-kWh electric car batteries parked in driveways to power home circuits cleanly through multi-day grid emergencies—effectively giving homeowners five times more outage capacity without paying twice for stationary lithium cells.</li>
 </ol>
 
-<h2>Calculating Real Lifecycle Payback Across Four Home Profiles</h2>
+<h2>Illustrative Lifecycle Payback Scenarios Across Regional Utility Profiles</h2>
 
-<p>Honest payback analysis avoids generic brochure promises because local utility tariffs, winter heating degree-days, and equipment installation labor alter numbers dramatically:</p>
+<p>Honest payback analysis avoids generic brochure promises because local utility tariffs, winter heating degree-days, export feed-in rates, and contractor labor prices alter household economics dramatically. The profiles below represent illustrative modeling scenarios rather than guaranteed financial returns:</p>
 
 <ul>
-  <li><strong>Sunny High-Tariff Regions (California, Germany, South Australia, Italy):</strong> Facing peak utility pricing of $0.35 to $0.50/kWh and generous sunny rooftop yields, combined 8 kW solar + 13.5 kWh LFP battery + heat-pump upgrades regularly clear 12 to 16 percent unlevered cash-on-cash annual returns—paying back fully inside 6 to 8 years.</li>
-  <li><strong>Moderate Utility Markets with Frequent Outages (Texas, East Africa, Southeast US):</strong> Lower grid electricity pricing ($0.14–$0.20/kWh) stretches pure bill-savings payback toward 9 to 11 years, yet replacing diesel standby generators or preventing refrigerated food spoilage and remote-work outages adds immediate unpriced operational value.</li>
-  <li><strong>Cold Low-Tariff Hydro Regions (Quebec, Pacific Northwest, Norway):</strong> Where grid hydro electricity costs barely $0.08–$0.11/kWh cleanly year-round, installing expensive lithium wall batteries solely for tariff arbitrage rarely pencils financially; prioritizing an ultra-cold-climate heat pump directly delivers immediate thermal payback inside 4 to 6 years while keeping solar optional.</li>
+  <li><strong>Sunny High-Tariff Regions (e.g., California, Germany, South Australia, Italy):</strong> Where retail grid electricity exceeds $0.35/kWh with sharp peak-to-off-peak spreads and strong solar yields, modeled combined solar + LFP storage + heat-pump packages frequently achieve the shortest payback horizons (typically ~6 to 9 years before subsidies adjust).</li>
+  <li><strong>Moderate-Tariff Markets with Frequent Outages (e.g., Texas, East Africa, Southeast US):</strong> Lower grid electricity tariffs ($0.14–$0.20/kWh) stretch pure bill-arbitrage payback closer to 9 to 12 years, though offsetting diesel standby generator fuel and preventing grid-outage disruption adds resilience value not captured on utility bills alone.</li>
+  <li><strong>Cold Low-Tariff Hydro Regions (e.g., Quebec, Pacific Northwest, Norway):</strong> Where clean grid hydro electricity costs roughly $0.08–$0.11/kWh year-round, residential lithium batteries rarely pencil out on tariff arbitrage alone; prioritizing an ENERGY STAR cold-climate heat pump delivers the primary energy and cost savings while keeping stationary batteries optional for outage backup.</li>
 </ul>
+
+<p><em>Methodology &amp; Limitations:</em> Payback scenarios exclude variable municipal permitting charges, roof replacement coordination, and fluctuating national tax credits; homeowners should verify exact historical 15-minute utility interval consumption before sizing storage capacity.</p>
 
 <h3>Appraisal and Green Mortgage Recognition</h3>
 
@@ -335,9 +337,9 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.iea.org/" target="_blank" rel="noopener noreferrer">International Energy Agency (IEA) — The Future of Heat Pumps &amp; Residential Flexibility</a></li>
-  <li><a href="https://www.nlr.gov/" target="_blank" rel="noopener noreferrer">National Laboratory of the Rockies (NLR, formerly NREL) — Residential Solar &amp; Battery Economics</a></li>
-  <li><a href="https://www.energystar.gov/" target="_blank" rel="noopener noreferrer">ENERGY STAR — Cold-Climate Heat Pump Sizing &amp; Smart Home Energy Guides</a></li>
+  <li><a href="https://www.iea.org/reports/batteries-and-secure-energy-transitions" target="_blank" rel="noopener noreferrer">International Energy Agency (IEA) — Batteries and Secure Energy Transitions (2024 Report)</a></li>
+  <li><a href="https://research-hub.nlr.gov/en/publications/solar-photovoltaic-pv-module-facts-and-trends/" target="_blank" rel="noopener noreferrer">NLR Research Hub — Solar Photovoltaic &amp; Residential Distributed Storage Trends</a></li>
+  <li><a href="https://www.energystar.gov/products/air_source_heat_pumps" target="_blank" rel="noopener noreferrer">ENERGY STAR — Air-Source &amp; Cold-Climate Heat Pump Sizing Standards</a></li>
 </ul>`,
   },
   {
@@ -345,7 +347,7 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
     title: 'Small-Space Urban Apartments: Precision Architectural Joinery That Doubles Usable Volume',
     slug: 'small-space-urban-apartment-joinery-solutions',
     excerpt:
-      'In tight metropolitan apartments where every square meter costs $10,000 or more, built-in architectural millwork, sliding acoustic partitions, and concealed storage walls outperform oversized loose furniture cleanly.',
+      'In dense metropolitan apartments, full-height architectural millwork, sliding acoustic partitions, and concealed storage walls optimize vertical volume far more effectively than oversized loose furniture.',
     featured_image: '/images/articles/small-space-urban-apartment-joinery.jpg',
     featured_image_alt:
       'Clever compact urban city apartment interior showcasing floor-to-ceiling natural oak built-in architectural joinery, foldaway work desk, concealed storage wall, and sunlit window seat',
@@ -356,7 +358,7 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/courtyard-residences-tactile-lime-plaster.jpg',
     ],
     category_slug: 'home-living',
-    author_slug: 'nadia-al-mansoor',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 950,
     seo_title: 'Small-Space Apartment Joinery & Compact Urban Design',
@@ -375,7 +377,7 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
     reading_time: 8,
     content: `<p>Across Tokyo, London, Hong Kong, Paris, and New York, steep urban land values mean young professionals, couples, and urban downsizers increasingly inhabit 35-to-65-square-meter apartments. Yet too many compact city dwellings fail their residents not from strict lack of square footage, but from clumsy floorplan proportions and piecemeal freestanding retail furniture that slices limited rooms into cluttered obstacle courses.</p>
 
-<p>Drawing inspiration from historic shipwright cabins, Japanese <em>tansu</em> step-chest cabinetry, and European modernist apartment prototypes, contemporary residential designers solve tight urban footprints through <strong>small apartment joinery design</strong>. Rather than dropping boxy freestanding wardrobes, heavy bookshelves, and bulky desks into modest rooms, custom floor-to-ceiling architectural millwork treats walls, corridors, bed platforms, and window reveals as integrated structural furniture—unlocking up to 35 percent more functional storage and open breathing space without moving a single concrete party wall.</p>
+<p>Drawing inspiration from historic shipwright cabins, Japanese <em>tansu</em> step-chest cabinetry, and European modernist apartment prototypes, contemporary residential designers solve tight urban footprints through <strong>small apartment joinery design</strong>. Rather than dropping boxy freestanding wardrobes, heavy bookshelves, and bulky desks into modest rooms, custom floor-to-ceiling architectural millwork treats walls, corridors, bed platforms, and window reveals as integrated structural furniture—frequently capturing 25 to 35 percent more vertical and under-bench storage volume in compact floorplan layouts than conventional loose furniture arrangements.</p>
 
 <h2>Why Loose Retail Furniture Shrinks Compact Apartments</h2>
 
@@ -512,9 +514,9 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.architecture.com/" target="_blank" rel="noopener noreferrer">RIBA Journal — Compact Urban Housing Design &amp; Storage Standards</a></li>
-  <li><a href="https://www.london.gov.uk/" target="_blank" rel="noopener noreferrer">Greater London Authority — London Housing Design Standards &amp; Space Efficiency</a></li>
-  <li><a href="https://www.dezeen.com/" target="_blank" rel="noopener noreferrer">Dezeen — Micro-Apartment Joinery &amp; Adaptive Interior Architecture</a></li>
+  <li><a href="https://www.london.gov.uk/sites/default/files/2023-06/Housing%20design%20standards%20LPG.pdf" target="_blank" rel="noopener noreferrer">Greater London Authority — Housing Design Standards London Plan Guidance (June 2023, PDF)</a></li>
+  <li><a href="https://www.cibse.org/knowledge-research/knowledge-portal/technical-memorandum-59-design-methodology-for-the-assessment-of-overheating-risk-in-homes" target="_blank" rel="noopener noreferrer">CIBSE TM59 — Overheating Risk Assessment &amp; Cross-Ventilation in Compact Homes</a></li>
+  <li><a href="https://www.gov.uk/government/publications/resistance-to-sound-approved-document-e" target="_blank" rel="noopener noreferrer">UK Government — Approved Document E: Resistance to the Passage of Sound in Dwellings</a></li>
 </ul>`,
   },
   {
@@ -533,7 +535,7 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/biophilic-high-rise-sky-gardens.jpg',
     ],
     category_slug: 'home-living',
-    author_slug: 'nadia-al-mansoor',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 890,
     seo_title: 'Circadian Lighting & Acoustic Home Interior Design',
@@ -613,9 +615,9 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
 <p>Ask urban apartment buyers six months after closing what irritates them most about a stylish open-concept home, and acoustic fatigue tops the list. Noise trouble strikes across two distinct pathways—external intrusion/floor transfer (<strong>sound isolation</strong>) and interior room echo (<strong>sound absorption</strong>)—requiring completely different physical remedies:</p>
 
 <ol>
-  <li><strong>Blocking Neighborhood &amp; Footstep Transmission (STC &amp; IIC):</strong> Adding fluffy acoustic foam pillows inside an apartment does nothing to stop heavy footsteps thudding from upstairs neighbors or street sirens rattling thin windows. Genuine sound isolation demands mass, airtightness, and mechanical decoupling: laminated acoustic glass panes (combining dissimilar 6mm + PVB acoustic interlayer + 10mm glass thicknesses), acoustic perimeter door drop seals along bedroom frames, and floating timber floors resting over heavy 10mm recycled-rubber isolation mats.</li>
-  <li><strong>Taming Interior Open-Plan Reverberation (NRC):</strong> Hard concrete soffits, glazed curtain walls, and polished oak floors bounce dish clatter and human speech endlessly. Dropping room reverberation time (RT60) comfortably down from chaotic 1.2 seconds toward relaxed 0.45 seconds requires blending soft sound-absorbing surfaces covering roughly 20 to 25 percent of gross wall/ceiling area.</li>
-  <li><strong>Concealing HVAC &amp; Appliance Whir:</strong> Open-plan kitchens mean roaring range hoods, compressor wine fridges, and whistling ventilation ducts sit meters from conversation sofas. Selecting remote inline roof/attic kitchen exhaust fans, quiet variable-speed inverter fan coils (NR25 rating), and lined acoustic return plenums transforms evening dining peace overnight.</li>
+  <li><strong>Blocking Neighborhood &amp; Footstep Transmission (STC &amp; IIC):</strong> Adding fluffy acoustic foam pillows inside an apartment does nothing to stop heavy footsteps thudding from upstairs neighbors or street sirens rattling thin windows. Genuine sound isolation demands mass, airtightness, and mechanical decoupling: laminated acoustic glass panes (combining dissimilar 6mm + PVB acoustic interlayer + 10mm glass thicknesses), acoustic perimeter door drop seals along bedroom frames, and floating timber floors resting over resilient isolation mats designed to meet UK Approved Document E or international IBC IIC benchmarks.</li>
+  <li><strong>Taming Interior Open-Plan Reverberation (NRC):</strong> Hard concrete soffits, glazed curtain walls, and polished oak floors bounce dish clatter and human speech endlessly. Acoustic design guidelines frequently target residential open-plan reverberation times (RT60) around 0.4 to 0.5 seconds (dependent on ceiling height, room volume, and furnishing density), using porous sound-absorbing ceilings, textiles, and timber baffles.</li>
+  <li><strong>Concealing HVAC &amp; Appliance Whir:</strong> Open-plan kitchens mean roaring range hoods, compressor wine fridges, and whistling ventilation ducts sit meters from conversation sofas. Selecting remote inline roof/attic kitchen exhaust fans, quiet variable-speed inverter fan coils (NR25 target rating), and lined acoustic return plenums transforms evening dining peace overnight.</li>
 </ol>
 
 <h3>Invisible Acoustic Treatments That Preserve Minimalist Beauty</h3>
@@ -679,9 +681,9 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.ies.org/" target="_blank" rel="noopener noreferrer">Illuminating Engineering Society (IES) — Circadian Lighting &amp; Residential Visual Comfort Guides</a></li>
-  <li><a href="https://www.wellcertified.com/" target="_blank" rel="noopener noreferrer">International WELL Building Institute — Light &amp; Sound Concepts for Healthy Homes</a></li>
-  <li><a href="https://www.ioa.org.uk/" target="_blank" rel="noopener noreferrer">Institute of Acoustics (IOA) — Residential Acoustic Comfort &amp; Building Envelope Design</a></li>
+  <li><a href="https://standard.wellcertified.com/v2/light/circadian-lighting-design" target="_blank" rel="noopener noreferrer">International WELL Building Institute — WELL v2 Feature L03: Circadian Lighting Design</a></li>
+  <li><a href="https://ies.org/products/technical-memorandum-ies-method-for-evaluating-light-source-color-rendition/" target="_blank" rel="noopener noreferrer">Illuminating Engineering Society (IES) — TM-30 Technical Memorandum on Light Source Color Rendition</a></li>
+  <li><a href="https://www.cibse.org/knowledge-research/knowledge-portal/research-insight-01-circadian-lighting/" target="_blank" rel="noopener noreferrer">CIBSE — Research Insight 01: Circadian Lighting in the Built Environment</a></li>
 </ul>`,
   },
   {
@@ -700,7 +702,7 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/home-battery-microgrids-heat-pump-roi.jpg',
     ],
     category_slug: 'home-living',
-    author_slug: 'nadia-al-mansoor',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 1095,
     seo_title: 'Deep-Energy Heritage Townhouse Retrofit Guide & Physics',
@@ -760,29 +762,31 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
     </tr>
     <tr>
       <td>Bespoke Heritage Double-Glazed Timber Sashes</td>
-      <td>Modern 1.3 W/m<sup>2</sup>K seals built in sustainably certified Accoya timber</td>
+      <td>~1.3 W/m<sup>2</sup>K whole-window target built in sustainably certified Accoya timber</td>
       <td>Ideal when rotting 1880s softwood frames are genuinely beyond practical scarf-joint repair</td>
     </tr>
   </tbody>
 </table>
 
+<p><em>Technical Note:</em> Whole-window U-values, acoustic decibel attenuation, and whole-house deep-retrofit budgets (which vary widely—often reaching six figures for multi-story historic brick rowhouses in gateway capitals) depend on municipal heritage listing rules, wall brick porosity, and joist-end moisture conditions evaluated under Historic England Advice Note 18 and STBA guidelines.</p>
+
 <h3>Checking Underfloor Voids and Loft Roof Rafters</h3>
 
-<p>Before tearing into delicate ornate parlor cornice moldings along exterior masonry walls, audit where the easiest heat escapes first. Typically, 25 to 35 percent of winter heat flees straight upward through uninsulated Victorian pitched roof attics and down through chilly timber ground floors over damp crawlspaces. Lifting floorboards delicately to lay breathable wood-fiber or sheepswool friction batts supported cleanly atop vapor-open breather membranes (preserving active under-joist air brick cross-ventilation!) delivers immediate warm toes underfoot at minimal visual disruption.</p>
+<p>Before tearing into delicate ornate parlor cornice moldings along exterior masonry walls, audit where the easiest heat escapes first. Uninsulated Victorian pitched roof attics and unsealed suspended timber ground floors routinely represent major conductive and air-leakage losses. Lifting floorboards delicately to lay breathable wood-fiber or sheepswool friction batts supported cleanly atop vapor-open breather membranes (preserving active under-joist air brick cross-ventilation!) delivers immediate warm toes underfoot at minimal visual disruption.</p>
 
 <h2>Airtightness, Balanced Ventilation (MVHR), and Heat Pumps</h2>
 
-<p>Once leaky window pulleys are brushed clean, chimneys capped or fitted with removable inflatable chimney balloons, and attic eaves wind-tightened, indoor air changes drop dramatically from drafty 12 ACH50 down toward snug 2 to 3 ACH50. Tightening an old brick house without addressing fresh outdoor airflow invites stuffy CO<sub>2</sub> buildup and bathroom steam condensation.</p>
+<p>Once leaky window pulleys are brushed clean, chimneys capped or fitted with removable inflatable chimney balloons, and attic eaves wind-tightened, whole-home airtightness improves substantially toward EnerPHit-aligned retrofit targets (moving away from leaky pre-retrofit envelopes toward ~2–3 ACH50 where achievable without compromising vapor-open drying). Tightening an old brick house without addressing fresh outdoor airflow invites stuffy CO<sub>2</sub> buildup and bathroom steam condensation.</p>
 
 <ol>
-  <li><strong>Concealing Slim Semi-Rigid Ducts Inside Historic Cornices:</strong> Rather than dropping awkward low drywall bulkheads across sculpted plaster parlor ceilings, experienced retrofit M&amp;E engineers thread sleek 75-millimeter semi-rigid anti-static ventilation ducts cleanly up vertical chimney flue voids, through closet backs, and across joist direction cavities—delivering continuous whisper-quiet Mechanical Ventilation with Heat Recovery (MVHR) exhausting humid kitchen/bath steam while warming filtered fresh bedroom supply air up to 88 percent efficiency.</li>
-  <li><strong>Low-Temperature Heat Pumps Without Giant Ugly Radiators:</strong> Legacy natural gas boilers pushed scalding 75°C water through tiny cast-iron radiators precisely to fight torrential wall drafts. Once breathable loft, floor, window, and rear-wall insulation drops building heat losses by 55 to 65 percent, modern air-to-water heat pumps circulating gentle 40°C to 45°C water operate effortlessly through restored double-column heritage radiators or discreet underfloor aluminum heat-spreader plates beneath original floorboards.</li>
+  <li><strong>Concealing Slim Semi-Rigid Ducts Inside Historic Cornices:</strong> Rather than dropping awkward low drywall bulkheads across sculpted plaster parlor ceilings, experienced retrofit M&amp;E engineers thread sleek 75-millimeter semi-rigid anti-static ventilation ducts cleanly up vertical chimney flue voids, through closet backs, and across joist direction cavities—delivering continuous whisper-quiet Mechanical Ventilation with Heat Recovery (MVHR) exhausting humid kitchen/bath steam while warming filtered fresh bedroom supply air cleanly.</li>
+  <li><strong>Low-Temperature Heat Pumps Without Giant Ugly Radiators:</strong> Legacy natural gas boilers pushed scalding 75°C water through tiny cast-iron radiators precisely to fight torrential wall drafts. Once breathable loft, floor, window, and rear-wall insulation drops building space-heating demand substantially, modern air-to-water heat pumps circulating gentle 40°C to 45°C water operate effortlessly through restored double-column heritage radiators or discreet underfloor aluminum heat-spreader plates beneath original floorboards.</li>
   <li><strong>Preserving Open Chimney Stack Ventilation:</strong> Never seal disused historic masonry flues completely airtight inside damp roof chimneys; cap top chimney pots cleanly with ventilated rain hoods and leave subtle hit-and-miss base vents indoors so gentle stack airflow keeps brick flues bone-dry year-round.</li>
 </ol>
 
 <h2>Managing Cost and Phased Renovation Realistically</h2>
 
-<p>Full whole-house deep retrofits of four-story urban brick townhouses rarely happen cheaply; comprehensive conservation craftsmanship in gateway cities commonly spans $90,000 to $250,000 depending on structural extension scope and basement waterproofing. However, breaking improvements cleanly into a coherent "whole-house retrofit roadmap" stops piecemeal mistakes:</p>
+<p>Full whole-house deep retrofits of four-story urban brick townhouses represent major capital undertakings; comprehensive conservation craftsmanship in gateway capitals routinely spans broad five- and six-figure ranges ($90,000–$250,000+ depending on structural extensions, basement tanking, and bespoke sash replication). Breaking improvements cleanly into a coherent "whole-house retrofit roadmap" stops piecemeal mistakes:</p>
 
 <ul>
   <li><strong>Phase 1 (Immediate High Return):</strong> Repair exterior roof flashings, cast gutters, and lime mortar pointing; insulate loft roofs thoroughly; draft-proof sash windows and fit discreet magnetic or hinged secondary glazing along noisy street bedrooms.</li>
@@ -840,9 +844,9 @@ export const HOME_LIVING_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://historicengland.org.uk/" target="_blank" rel="noopener noreferrer">Historic England — Energy Efficiency and Historic Buildings Guidance</a></li>
-  <li><a href="https://www.passivhaustrust.org.uk/" target="_blank" rel="noopener noreferrer">Passivhaus Trust — EnerPHit Historic Retrofit Standards &amp; Moisture Control</a></li>
-  <li><a href="https://stbauk.org/" target="_blank" rel="noopener noreferrer">Sustainable Traditional Buildings Alliance (STBA) — Responsible Retrofit Guidance Wheel</a></li>
+  <li><a href="https://build-up.ec.europa.eu/en/resources-and-tools/publications/historic-england-advice-note-18-adapting-historic-buildings-energy" target="_blank" rel="noopener noreferrer">Historic England — Advice Note 18: Adapting Historic Buildings for Energy and Carbon Efficiency (EU BUILD UP)</a></li>
+  <li><a href="https://passivhaustrust.org.uk/passivhaus-retrofit/what-is-passivhaus-retrofit/" target="_blank" rel="noopener noreferrer">Passivhaus Trust — EnerPHit Historic Retrofit Standard &amp; Moisture Physics</a></li>
+  <li><a href="https://stbauk.org/guidance-wheel/" target="_blank" rel="noopener noreferrer">Sustainable Traditional Buildings Alliance (STBA) — Responsible Retrofit Guidance Wheel</a></li>
 </ul>`,
   },
 ];

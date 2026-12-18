@@ -526,7 +526,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
                 { strong: 'Cookies, Browser Storage & Tagging: ' },
                 'Browser storage (',
                 { code: 'localStorage' },
-                ') is used for essential session persistence when signed in and for site preferences where applicable. Eligible supported-language public pages also load Google Tag Manager and Google AdSense scripts as detailed in our ',
+                ') is used for essential session persistence when signed in and for saving your Cookie & Privacy Preferences choice. Site pages also load Google Tag Manager to manage Google Analytics 4 and—where analytics consent is granted—Microsoft Clarity behavioral usability diagnostics, while eligible supported-language editorial pages load Google AdSense as detailed in our ',
                 { link: { label: 'Cookie Policy', href: '/cookie-policy' } },
                 '.',
               ],
@@ -582,7 +582,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
               ],
               [
                 { strong: 'Advertising & Measurement Services: ' },
-                'Third-party tag management and advertising scripts (Google Tag Manager and, on eligible supported-language pages, Google AdSense) operate directly between your browser and Google in accordance with Google’s privacy and advertising terms.',
+                'Third-party analytics, usability, and advertising services—including Google Tag Manager, Google Analytics 4, Microsoft Clarity (loaded only when analytics consent is granted), and, on eligible supported-language content pages, Google AdSense—operate between your browser and those providers in accordance with your consent preference and each provider’s privacy terms.',
               ],
               [
                 { strong: 'Legal Obligations: ' },
@@ -787,12 +787,21 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
           },
           {
             type: 'subsection',
-            heading: 'C. Analytics, Tag Management & Measurement (Google Tag Manager)',
+            heading: 'C. Analytics, Tag Management & Usability Measurement (GTM, GA4 & Microsoft Clarity)',
             paragraphs: [
               [
                 'AmaanEstate loads Google Tag Manager (',
                 { code: 'GTM-TGGX2LR5' },
-                ') to support site measurement. Depending on tags actively configured inside Google Tag Manager, analytics or measurement tools may set cookies or read browser metadata to measure page traffic, referral sources, and reader engagement.',
+                ') to manage site measurement tags, including ',
+                { strong: 'Google Analytics 4' },
+                ' (traffic, category readership, and referral measurement) and ',
+                { strong: 'Microsoft Clarity' },
+                ' (aggregated interaction heatmaps, scroll depth, and session usability diagnostics used to spot broken layouts or reading friction).',
+              ],
+              [
+                'Google Tag Manager loads with Google Consent Mode v2 signals initialized before tag execution. Under Consent Mode v2, when analytics storage is denied, Google Analytics 4 adjusts tag behavior to avoid setting optional analytics cookies, and AmaanEstate blocks Microsoft Clarity from loading whenever ',
+                { code: 'analytics_storage' },
+                ' is denied (including visitors selecting "Essential Only" and unconsented visitors in the EEA, the UK, and Switzerland).',
               ],
             ],
           },
@@ -801,7 +810,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
             heading: 'D. Programmatic Advertising Cookies (Google AdSense)',
             paragraphs: [
               [
-                'On eligible public content pages published in Google AdSense-supported languages, AmaanEstate loads Google AdSense scripts. Pages published in languages outside Google AdSense’s supported language set, as well as authentication, account, search, administrative, and error pages, are excluded from AdSense script execution. Where AdSense is active, Google and its certified partners may use cookies or device identifiers to deliver ads, measure impressions, prevent invalid traffic, and respect your Google advertising preferences.',
+                'On eligible public content pages published in Google AdSense-supported languages, AmaanEstate loads Google AdSense scripts. Pages published in languages outside Google AdSense’s supported language set, as well as policy, contact, newsletter, advertising, market-directory, authentication, account, search, administrative, and error pages, are excluded from AdSense script execution. Where AdSense is active, Google and its partners process advertising signals in accordance with applicable regional consent requirements and your preferences.',
               ],
             ],
           },
@@ -818,16 +827,24 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
             type: 'ul',
             items: [
               [
-                { strong: 'Session Technologies: ' },
-                'Temporary browser states exist only during an active browsing session and clear when your browser closes.',
+                { strong: 'Session & Preference Technologies: ' },
+                'Temporary browser states clear when your session ends, while your consent selection (',
+                { code: 'amaan_cookie_consent_v1' },
+                ') persists in ',
+                { code: 'localStorage' },
+                ' so your preference is remembered across refreshes and visits until you change it.',
               ],
               [
                 { strong: 'Persistent Authentication Storage: ' },
                 'Supabase Auth tokens persist across browser restarts until you explicitly sign out or clear browser site data.',
               ],
               [
-                { strong: 'Third-Party Analytics & Ad Cookies: ' },
-                'Lifespans for cookies placed by Google Tag Manager or Google AdSense are controlled directly by Google in accordance with Google’s cookie documentation.',
+                { strong: 'Third-Party Analytics, Usability & Ad Cookies: ' },
+                'Where enabled by your consent preference, cookies and identifiers set by Google Analytics 4, Microsoft Clarity (such as ',
+                { code: '_clck' },
+                ' and ',
+                { code: '_clsk' },
+                '), or Google AdSense are governed by Google’s and Microsoft’s retention documentation.',
               ],
             ],
           },
@@ -846,6 +863,10 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
             type: 'ul',
             items: [
               [
+                { strong: 'AmaanEstate Cookie Preferences Control: ' },
+                'On your first visit or at any time via the "Cookie Preferences" button in the site footer, choose "Accept All Cookies" or "Essential Only" to update Google Consent Mode v2 signals and enable or block Microsoft Clarity.',
+              ],
+              [
                 { strong: 'Browser Privacy Controls: ' },
                 'Modern browsers (such as Chrome, Safari, Firefox, and Edge) allow you to view stored site data, block third-party cookies, block all cookies, or clear cookies and ',
                 { code: 'localStorage' },
@@ -855,6 +876,12 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
                 { strong: 'Google Advertising Controls: ' },
                 'To manage or opt out of personalized advertising served by Google, visit ',
                 { link: { label: 'Google Ads Settings', href: 'https://www.google.com/settings/ads', external: true } },
+                '.',
+              ],
+              [
+                { strong: 'Microsoft Privacy Information: ' },
+                'Learn how Microsoft Clarity processes telemetry and privacy signals in the ',
+                { link: { label: 'Microsoft Privacy Statement', href: 'https://www.microsoft.com/privacy/privacystatement', external: true } },
                 '.',
               ],
               [
@@ -891,7 +918,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
               { code: 'localStorage' },
               ') or blocking all site data will prevent account sign-in sessions from persisting and may limit access to the ',
               { link: { label: 'My Account', href: '/account' } },
-              ' or administrative publishing tools. Disabling third-party advertising cookies does not prevent pages from loading.',
+              ' or administrative publishing tools. Selecting "Essential Only" or blocking advertising cookies does not prevent public pages from loading.',
             ],
           },
         ],
@@ -902,7 +929,15 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
           {
             type: 'p',
             parts: [
-              'Visitors in jurisdictions with regional privacy or electronic-communications frameworks—such as the European Economic Area (EEA), the United Kingdom, Switzerland, or applicable US states—can manage consent anytime through the AmaanEstate Cookie Preferences banner or footer control, as well as the browser-level controls and Google Ad personalization settings described above. For visitors in the EEA, the United Kingdom, and Switzerland, non-essential analytics and advertising storage defaults to denied via Google Consent Mode v2 until explicit consent is granted.',
+              'Visitors in the European Economic Area (EEA), the United Kingdom, and Switzerland have Consent Mode v2 signals (',
+              { code: 'ad_storage' },
+              ', ',
+              { code: 'ad_user_data' },
+              ', ',
+              { code: 'ad_personalization' },
+              ', and ',
+              { code: 'analytics_storage' },
+              ') defaulted to denied—and Microsoft Clarity blocked from loading—until "Accept All Cookies" is explicitly chosen. Outside those regions, measurement defaults to permitted unless you select "Essential Only." Note that Google Tag Manager loads to apply Consent Mode signals across Google tags; when analytics or advertising storage is denied, Google Consent Mode v2 instructs Google tags not to use analytics/ad storage cookies rather than blocking every cookieless GTM network signal. You can revisit and change your choice anytime using the "Cookie Preferences" control in the footer.',
             ],
           },
         ],

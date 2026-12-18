@@ -10,22 +10,43 @@
           var w = window;
           w.dataLayer = w.dataLayer || [];
 
-          var search = w.location.search || '';
-          if (search && search.indexOf('ae_traffic=public') !== -1) {
-            var params = new URLSearchParams(search);
-            if (params.get('ae_traffic') === 'public') {
-              w.localStorage.removeItem(INTERNAL_KEY);
-              w.localStorage.setItem(OVERRIDE_KEY, 'public');
-              params.delete('ae_traffic');
-              var cleanQs = params.toString();
-              var cleanUrl = w.location.pathname + (cleanQs ? '?' + cleanQs : '') + w.location.hash;
-              w.history.replaceState(null, '', cleanUrl);
+          try {
+            var search = w.location.search || '';
+            if (search && search.indexOf('ae_traffic=public') !== -1) {
+              var params = new URLSearchParams(search);
+              if (params.get('ae_traffic') === 'public') {
+                try {
+                  if (w.localStorage) {
+                    w.localStorage.removeItem(INTERNAL_KEY);
+                    w.localStorage.setItem(OVERRIDE_KEY, 'public');
+                  }
+                } catch (trafficWriteErr) {
+                  // Ignore storage write restrictions
+                }
+                params.delete('ae_traffic');
+                var cleanQs = params.toString();
+                var cleanUrl = w.location.pathname + (cleanQs ? '?' + cleanQs : '') + w.location.hash;
+                if (w.history && typeof w.history.replaceState === 'function') {
+                  w.history.replaceState(null, '', cleanUrl);
+                }
+              }
             }
+          } catch (trafficParamErr) {
+            // Ignore URL/history parsing errors
           }
 
-          var path = w.location.pathname || '/';
+          var path = (w.location && w.location.pathname) || '/';
           var isAdminPath = path === '/admin' || path.indexOf('/admin/') === 0;
-          var isMarkedInternal = w.localStorage.getItem(INTERNAL_KEY) === '1';
+          var isMarkedInternal = false;
+          try {
+            isMarkedInternal = Boolean(
+              w.localStorage &&
+                typeof w.localStorage.getItem === 'function' &&
+                w.localStorage.getItem(INTERNAL_KEY) === '1'
+            );
+          } catch (trafficReadErr) {
+            isMarkedInternal = false;
+          }
 
           if (isAdminPath || isMarkedInternal) {
             w.dataLayer.push({ traffic_type: 'internal' });
@@ -34,8 +55,68 @@
           function gtag() {
             w.dataLayer.push(arguments);
           }
-          var savedConsent = w.localStorage.getItem('amaan_cookie_consent_v1');
+
+          var savedConsent = null;
+          var storageAvailable = true;
+          try {
+            if (!w.localStorage || typeof w.localStorage.getItem !== 'function') {
+              storageAvailable = false;
+            } else {
+              var rawConsent = w.localStorage.getItem('amaan_cookie_consent_v1');
+              if (rawConsent === 'all' || rawConsent === 'essential') {
+                savedConsent = rawConsent;
+              }
+            }
+          } catch (storageErr) {
+            storageAvailable = false;
+            savedConsent = null;
+          }
+
           var eeaRegions = ['AT','BE','BG','CH','CY','CZ','DE','DK','EE','ES','FI','FR','GB','GR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK'];
+          var eeaTimezones = [
+            'Arctic/Longyearbyen','Atlantic/Azores','Atlantic/Canary','Atlantic/Faroe','Atlantic/Madeira','Atlantic/Reykjavik',
+            'Europe/Amsterdam','Europe/Andorra','Europe/Athens','Europe/Belfast','Europe/Berlin','Europe/Bratislava','Europe/Brussels',
+            'Europe/Bucharest','Europe/Budapest','Europe/Busingen','Europe/Copenhagen','Europe/Dublin','Europe/Gibraltar',
+            'Europe/Guernsey','Europe/Helsinki','Europe/Isle_of_Man','Europe/Jersey','Europe/Lisbon','Europe/Ljubljana',
+            'Europe/London','Europe/Luxembourg','Europe/Madrid','Europe/Malta','Europe/Mariehamn','Europe/Monaco',
+            'Europe/Nicosia','Europe/Oslo','Europe/Paris','Europe/Prague','Europe/Riga','Europe/Rome','Europe/San_Marino',
+            'Europe/Sofia','Europe/Stockholm','Europe/Tallinn','Europe/Vaduz','Europe/Vatican','Europe/Vienna',
+            'Europe/Vilnius','Europe/Warsaw','Europe/Zagreb','Europe/Zurich','Asia/Nicosia'
+          ];
+
+          var isRestrictedRegion = false;
+          var regionMeta = document.querySelector('meta[name="amaan-consent-region"]');
+          var regionMetaVal = regionMeta ? (regionMeta.getAttribute('content') || '').toLowerCase() : '';
+          if (regionMetaVal === 'eea-restricted') {
+            isRestrictedRegion = true;
+          } else if (regionMetaVal !== 'standard') {
+            try {
+              var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+              if (eeaTimezones.indexOf(tz) !== -1) {
+                isRestrictedRegion = true;
+              }
+            } catch (tzErr) {
+              isRestrictedRegion = false;
+            }
+          }
+
+          var analyticsGranted =
+            savedConsent === 'all'
+              ? true
+              : savedConsent === 'essential' || !storageAvailable
+              ? false
+              : !isRestrictedRegion;
+
+          w.__amaanConsentState = {
+            choice: savedConsent,
+            analyticsGranted: analyticsGranted,
+            adStorageGranted: analyticsGranted,
+            restrictedRegion: isRestrictedRegion,
+            storageAvailable: storageAvailable,
+            clarityScriptUrl: null,
+            blockedClarityScripts: []
+          };
+
           if (savedConsent === 'all') {
             gtag('consent', 'default', {
               ad_storage: 'granted',
@@ -44,7 +125,7 @@
               analytics_storage: 'granted',
               wait_for_update: 500
             });
-          } else if (savedConsent === 'essential') {
+          } else if (savedConsent === 'essential' || !storageAvailable) {
             gtag('consent', 'default', {
               ad_storage: 'denied',
               ad_user_data: 'denied',
@@ -69,8 +150,59 @@
               wait_for_update: 500
             });
           }
+
+          // Local defense-in-depth guard: block Microsoft Clarity script injection via GTM whenever analytics_storage is denied
+          // and prevent duplicate Clarity tag insertion when granted
+          if (!w.__amaanClarityGuardInstalled && typeof Node !== 'undefined') {
+            w.__amaanClarityGuardInstalled = true;
+            var origAppendChild = Node.prototype.appendChild;
+            var origInsertBefore = Node.prototype.insertBefore;
+            var isClarityNode = function (node) {
+              if (!node || !node.tagName || String(node.tagName).toUpperCase() !== 'SCRIPT') return false;
+              var src = node.src || (node.getAttribute ? node.getAttribute('src') : '') || '';
+              return /(^|\/\/|\.)clarity\.ms(\/|$|\?)/i.test(src);
+            };
+            var isClarityTagUrl = function (src) {
+              return /clarity\.ms\/tag\//i.test(src);
+            };
+            var handleClarityInsertion = function (node) {
+              var src = node.src || (node.getAttribute ? node.getAttribute('src') : '') || '';
+              var st = w.__amaanConsentState;
+              if (st && st.analyticsGranted === true) {
+                if (
+                  isClarityTagUrl(src) &&
+                  typeof document !== 'undefined' &&
+                  typeof document.querySelector === 'function' &&
+                  document.querySelector('script[src*="clarity.ms/tag/"]')
+                ) {
+                  return true;
+                }
+                if (st && src && isClarityTagUrl(src)) {
+                  st.clarityScriptUrl = src;
+                }
+                return false;
+              }
+              if (st && src) {
+                if (isClarityTagUrl(src) || !st.clarityScriptUrl) {
+                  st.clarityScriptUrl = src;
+                }
+                if (st.blockedClarityScripts.indexOf(src) === -1) {
+                  st.blockedClarityScripts.push(src);
+                }
+              }
+              return true;
+            };
+            Node.prototype.appendChild = function (node) {
+              if (isClarityNode(node) && handleClarityInsertion(node)) return node;
+              return origAppendChild.call(this, node);
+            };
+            Node.prototype.insertBefore = function (node, refNode) {
+              if (isClarityNode(node) && handleClarityInsertion(node)) return node;
+              return origInsertBefore.call(this, node, refNode);
+            };
+          }
         } catch (e) {
-          // Ignore storage access restrictions
+          // Ignore unexpected DOM/storage environment restrictions
         }
       })();
     </script>

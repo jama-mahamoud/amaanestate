@@ -6,7 +6,7 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
     title: 'Hybrid Mass-Timber Frames Reach New Mid-Rise Speed Benchmarks in Urban Seismic Zones',
     slug: 'hybrid-mass-timber-high-rise-seismic-standards',
     excerpt:
-      'Precision-milled glulam columns, CLT floor cassettes, and ductile steel rocking walls are cutting urban structural erection schedules by up to 32% while drastically trimming foundation loads.',
+      'Precision-milled glulam columns, CLT floor cassettes, and ductile steel rocking walls are cutting urban structural erection timelines significantly while trimming foundation deadweight.',
     featured_image: '/images/articles/hybrid-mass-timber-seismic-engineering.jpg',
     featured_image_alt:
       'Active commercial construction site showing a hybrid mass-timber glulam and CLT floor deck assembling neatly alongside a sleek structural steel seismic core',
@@ -17,7 +17,7 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/volumetric-modular-prefabrication-economics.jpg',
     ],
     category_slug: 'construction',
-    author_slug: null,
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: true,
     view_count: 1185,
     seo_title: 'Hybrid Mass-Timber Construction & Seismic Engineering',
@@ -49,7 +49,7 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
 <ul>
   <li><strong>Vertical Extensions on Existing Foundations:</strong> Because CLT-and-glulam framing weighs roughly 450 kilograms per cubic meter compared to 2,400 kilograms per cubic meter for reinforced concrete, developers frequently add three to six new commercial stories directly atop sturdy mid-century warehouses or transit stations without driving costly new micropiles into crowded city bedrock.</li>
   <li><strong>Longer Column-Free Spans:</strong> Combining composite timber-steel girders or shallow steel delta-beams with flush CLT cassettes achieves crisp nine-to-twelve-meter open office bays without deep wooden haunches dropping down into ceiling ductwork zones.</li>
-  <li><strong>Faster Crane Cycle Choreography:</strong> Instead of waiting days for wet concrete pours, rebar tying, reshoring props, and cylinder strength breaks on every floor, six-person rigging crews install pre-engineered timber bays directly off flatbed trucks—regularly trimming superstructure erection schedules by 25 to 35 percent.</li>
+  <li><strong>Faster Crane Cycle Choreography:</strong> Instead of waiting days for wet concrete pours, rebar tying, reshoring props, and cylinder strength breaks on every floor, small rigging crews install pre-engineered timber bays directly off flatbed trucks—compressing superstructure frame cycles noticeably in WoodWorks tall-wood case comparisons, though overall project savings depend on early BIM coordination and concrete core sequencing.</li>
 </ul>
 
 <h2>Seismic Engineering: Post-Tensioned Rocking Walls and Steel Dampers</h2>
@@ -128,11 +128,9 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
   <li>Specify FSC- or PEFC-certified regional timber supply chains and publish verified Environmental Product Declarations (EPDs) to capture green financing spreads and <a href="/articles/adaptive-reuse-industrial-silos-cultural-commons">embodied carbon credits</a>.</li>
 </ul>
 
-<h2>Case Economics: Mid-Rise Timber Speed vs. Cast-In-Place Concrete</h2>
+<h2>Illustrative Project Economics: Mid-Rise Timber Speed vs. Cast-In-Place Concrete</h2>
 
-<p>Analyzing real comparative tenders on eight-story mixed-use urban buildings across Vancouver, Zurich, and Melbourne clarifies where hybrid mass-timber savings materialize on developer cash-flow spreadsheets. While raw timber structural framing packages often bid 6 to 10 percent above conventional flat-plate poured concrete floors, tightening vertical erection cycles from eleven months down to seven months slashes towering crane leases, monthly site fence security, general contractor field supervision trailers, and construction financing interest charges simultaneously.</p>
-
-<p>Even more strikingly, reducing structural gravity weight by roughly 55 percent across eight stories often enables structural engineers to substitute shallow spread footings or fewer drilled concrete caissons over soft riverside clay soils—saving hundreds of thousands of dollars beneath ground level before crane assembly even begins. Coupled with earlier residential rent commencement or office lease handovers, net unlevered Yield on Cost frequently narrows to zero spread or beats cast-in-place benchmarks outright.</p>
+<p>Comparative tender modeling on eight-story mixed-use urban buildings across Vancouver, Zurich, and Melbourne clarifies where hybrid mass-timber savings materialize on developer cash-flow spreadsheets. While raw timber structural packages frequently bid 5 to 12 percent above flat-plate poured concrete floors on material supply alone, compressed vertical erection cycles trim crane leases, site supervision overhead, and construction loan interest carry—particularly where lighter framing deadweight (~450–500 kg/m<sup>3</sup> density vs. ~2,400 kg/m<sup>3</sup> normal-weight concrete) avoids costly deep-foundation micropiles on soft soils. Actual net Yield on Cost outcomes vary substantially by regional sawmill capacity, steel connector lead times, and IBC Type IV fire-encapsulation requirements.</p>
 
 <h3>MEP Integration and Exposed Ceiling Aesthetic Discipline</h3>
 
@@ -170,9 +168,9 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.woodworks.org/" target="_blank" rel="noopener noreferrer">WoodWorks — Tall Mass Timber Code Guides &amp; Seismic Engineering Resources</a></li>
-  <li><a href="https://www.tallwoodinstitute.org/" target="_blank" rel="noopener noreferrer">TallWood Design Institute — Structural Testing &amp; Moisture Durability Research</a></li>
-  <li><a href="https://www.istructe.org/" target="_blank" rel="noopener noreferrer">Institution of Structural Engineers — Hybrid Timber-Steel Structural Design</a></li>
+  <li><a href="https://www.woodworks.org/learn/mass-timber-clt/tall-mass-timber/" target="_blank" rel="noopener noreferrer">WoodWorks — Tall Mass Timber Code Provisions &amp; IBC Type IV Engineering Guide</a></li>
+  <li><a href="https://www.woodworks.org/wp-content/uploads/wood_solution_paper-tall-wood.pdf" target="_blank" rel="noopener noreferrer">WoodWorks — Tall Wood Mass Timber Solution Paper: Structural &amp; Seismic Design (PDF)</a></li>
+  <li><a href="https://tallwoodinstitute.org/research/" target="_blank" rel="noopener noreferrer">TallWood Design Institute — Structural Testing, Fire Char &amp; Moisture Durability Research</a></li>
 </ul>`,
   },
   {
@@ -191,7 +189,7 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/hybrid-mass-timber-seismic-engineering.jpg',
     ],
     category_slug: 'construction',
-    author_slug: null,
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 780,
     seo_title: 'Geopolymer Low-Carbon Concrete Field Trials & Standards',
@@ -245,21 +243,23 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
   <tbody>
     <tr>
       <td>Portland Limestone + 50% Slag Blend (CEM III/A)</td>
-      <td>35% – 45% reduction</td>
+      <td>35% – 45% (illustrative A1–A3 range)</td>
       <td>Universally code-approved everywhere; slightly slower winter strength gain</td>
     </tr>
     <tr>
       <td>LC3 (Limestone Calcined Clay Cement)</td>
-      <td>30% – 40% reduction</td>
-      <td>Abundant global clay reserves; eliminates looming coal fly-ash/slag shortages</td>
+      <td>30% – 40% (illustrative A1–A3 range)</td>
+      <td>Abundant global clay reserves; mitigates coal fly-ash/slag shortages</td>
     </tr>
     <tr>
       <td>Ambient-Cured Alkali-Activated Geopolymer</td>
-      <td>55% – 75% reduction</td>
-      <td>Superior chemical sulfate/acid resistance &amp; low shrinkage; needs batch-plant qualification</td>
+      <td>55% – 75% (project-specific EPD range)</td>
+      <td>Strong sulfate/acid resistance &amp; low shrinkage; requires batch-plant qualification</td>
     </tr>
   </tbody>
 </table>
+
+<p><em>LCA Methodology &amp; Boundary Note:</em> Percentage reductions compare A1–A3 cradle-to-gate embodied carbon against conventional high-clinker CEM I reference mixes. Actual lifecycle savings depend critically on sodium-silicate activator manufacturing intensity, regional transport distances, aggregate chemistry, and verified EN 15804+A2 Environmental Product Declarations.</p>
 
 <h3>Why Calcined Clay and Natural Pozzolans Matter Long-Term</h3>
 
@@ -346,9 +346,9 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.nrmca.org/" target="_blank" rel="noopener noreferrer">National Ready Mixed Concrete Association (NRMCA) — Concrete Carbon Benchmarks &amp; Performance Specs</a></li>
-  <li><a href="https://www.rilem.net/" target="_blank" rel="noopener noreferrer">RILEM Technical Committees — Alkali-Activated Materials Durability &amp; Testing</a></li>
-  <li><a href="https://gccassociation.org/" target="_blank" rel="noopener noreferrer">Global Cement and Concrete Association (GCCA) — Net Zero Roadmap &amp; Clinker Substitution</a></li>
+  <li><a href="https://gccassociation.org/wp-content/uploads/2021/10/GCCA-Concrete-Future-Roadmap-Document-AW.pdf" target="_blank" rel="noopener noreferrer">Global Cement and Concrete Association (GCCA) — Concrete Future 2050 Net Zero Roadmap (PDF)</a></li>
+  <li><a href="https://www.rilem.net/groupe/247-dta-durability-testing-of-alkali-activated-materials-290" target="_blank" rel="noopener noreferrer">RILEM Technical Committee 247-DTA — Durability Testing of Alkali-Activated Materials</a></li>
+  <li><a href="https://www.nrmca.org/association-resources/sustainability/" target="_blank" rel="noopener noreferrer">National Ready Mixed Concrete Association (NRMCA) — Concrete Carbon Benchmarks &amp; EPDs</a></li>
 </ul>`,
   },
   {
@@ -367,7 +367,7 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/prefabricated-facade-overcladding-retrofits.jpg',
     ],
     category_slug: 'construction',
-    author_slug: null,
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 930,
     seo_title: 'Volumetric Modular Construction Economics & Factory Scale',
@@ -386,7 +386,7 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
     reading_time: 8,
     content: `<p>Every five years, venture investors rediscover industrialized factory housing—promising to disrupt centuries-old stick-built contracting overnight using gleaming automotive assembly lines that stamp out skyscrapers like passenger sedans. Yet headlines also chronicle high-profile modular factory bankruptcies across North America, the UK, and Australia. The gap between factory dreams and balance-sheet reality exposes one of the sharpest operational lessons in modern building: <strong>modular prefabrication construction economics</strong> rewards ruthless standardization and continuous order backlogs, while punishing bespoke architectural arrogance mercilessly.</p>
 
-<p>When engineered around disciplined repeatable bay modules and steady institutional pipelines—such as <a href="/articles/build-to-rent-multifamily-underwriting-global-cities">build-to-rent apartments</a>, student housing, hotels, and healthcare clinics—off-site volumetric and panelized manufacturing slashes on-site build durations by 35 to 50 percent, curbs material scrap by 70 percent, and solves chronic urban skilled-trade shortages cleanly. Understanding exactly where factory math works—and where site-built concrete remains unbeatable—protects developers and contractors from billion-dollar missteps.</p>
+<p>When engineered around disciplined repeatable bay modules and steady institutional pipelines—such as <a href="/articles/build-to-rent-multifamily-underwriting-global-cities">build-to-rent apartments</a>, student housing, hotels, and healthcare clinics—McKinsey &amp; Company's 2019 modular construction benchmark found that off-site methods can accelerate overall construction timelines by 20 to 50 percent and lower costs by up to 20 percent in labor-intensive markets, while warning that poor standardization or excessive transport distances can erase those gains entirely. Understanding exactly where factory math works—and where site-built concrete remains unbeatable—protects developers and contractors from billion-dollar missteps.</p>
 
 <h2>The Factory Overhead Trap: Why Volume Continuity Beats Robotics</h2>
 
@@ -422,10 +422,12 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
     <tr>
       <td>Tier 3: Full 3D Volumetric Modules</td>
       <td>Complete finished rooms (drywall, fixtures, appliances, paint) stacked like building blocks</td>
-      <td>Maximizes speed (50% faster!) for hotels/student beds within ~250 km of plant</td>
+      <td>20%–50% modeled schedule acceleration (McKinsey benchmark) for repeatable bays near plant</td>
     </tr>
   </tbody>
 </table>
+
+<p><em>Methodology &amp; Limitations:</em> Cost and speed comparisons vary decisively by factory capacity utilization, highway escort width limits, union/subtrade wage differentials, and concrete podium lead times; projects suffering permitting delays routinely incur fixed factory overhead penalties that invert theoretical savings.</p>
 
 <h2>The Hidden Cost of Double Structural Frames and Highway Logistics</h2>
 
@@ -509,9 +511,9 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.modular.org/" target="_blank" rel="noopener noreferrer">Modular Building Institute (MBI) — Permanent Modular Construction Cost &amp; Schedule Benchmarks</a></li>
-  <li><a href="https://www.mckinsey.com/" target="_blank" rel="noopener noreferrer">McKinsey &amp; Company — Modular Construction: From Projects to Products</a></li>
-  <li><a href="https://www.nibs.org/" target="_blank" rel="noopener noreferrer">National Institute of Building Sciences — Off-Site Construction Council Standards</a></li>
+  <li><a href="https://www.mckinsey.com/~/media/mckinsey/business%20functions/operations/our%20insights/modular%20construction%20from%20projects%20to%20products%20new/modular-construction-from-projects-to-products-full-report-new.pdf" target="_blank" rel="noopener noreferrer">McKinsey &amp; Company — Modular Construction: From Projects to Products (June 2019 Report, PDF)</a></li>
+  <li><a href="https://www.mckinsey.com/~/media/mckinsey/business%20functions/operations/our%20insights/reinventing%20construction%20through%20a%20productivity%20revolution/mgi-reinventing-construction-in-brief.pdf" target="_blank" rel="noopener noreferrer">McKinsey Global Institute — Reinventing Construction: A Route to Higher Productivity (PDF)</a></li>
+  <li><a href="https://www.istructe.org/resources/guidance/circular-economy/" target="_blank" rel="noopener noreferrer">Institution of Structural Engineers (IStructE) — DfMA, Modular Framing &amp; Circularity Guidance</a></li>
 </ul>`,
   },
   {
@@ -519,7 +521,7 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
     title: 'Prefabricated Facade Over-Cladding: Reskinning Occupied Concrete Towers Without Tenant Displacement',
     slug: 'prefabricated-facade-overcladding-occupied-retrofits',
     excerpt:
-      'Insulated timber and aluminum cassette panels mapped directly via 3D laser scans are allowing owners of 1960s–1990s towers to slash building heat loss by 70% while residents stay cleanly inside.',
+      'Insulated timber and aluminum cassette panels mapped via 3D laser scans enable deep-energy thermal envelope upgrades on 1960s–1990s towers while keeping residents cleanly in place.',
     featured_image: '/images/articles/prefabricated-facade-overcladding-retrofits.jpg',
     featured_image_alt:
       'Tower crane hoisting a precision prefabricated insulated facade panel with triple-glazed windows onto the exterior of an existing concrete residential tower',
@@ -530,7 +532,7 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/deep-energy-heritage-townhouse-retrofit.jpg',
     ],
     category_slug: 'construction',
-    author_slug: null,
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 845,
     seo_title: 'Prefabricated Facade Over-Cladding for Occupied Retrofits',
@@ -619,7 +621,7 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>Financial Viability: Cost Curves and Regulatory Drivers</h2>
 
-<p>Today, deep prefabricated over-cladding still carries higher upfront capital outlays than throwing basic thin EIFS stucco over aging walls—often running €450 to €850 per square meter of gross facade area depending on glazing ratio and scaffolding complexity. Yet three converging economic forces are compressing payback spreads rapidly:</p>
+<p>Today, deep prefabricated over-cladding still carries higher upfront capital outlays than basic thin EIFS stucco over aging walls—illustrative European social-housing and mid-rise pilots have spanned roughly €450 to €850 per square meter of gross facade area depending on glazing ratio, Euroclass A1/A2 fire cladding rules, and portfolio batch size. Yet three converging economic forces are compressing net payback spreads rapidly:</p>
 
 <ul>
   <li><strong>Eliminated Tenant Relocation &amp; Hotel Bills:</strong> Housing authorities and build-to-rent funds regularly burn €20,000 to €40,000 per household vacating tenants temporarily during gut retrofits; avoiding empty vacancy loss alone funds half the prefabricated cassette premium immediately.</li>
@@ -678,9 +680,9 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://energiesprong.org/" target="_blank" rel="noopener noreferrer">Energiesprong Global Alliance — Net-Zero Prefabricated Retrofit Market Reports</a></li>
-  <li><a href="https://bpie.eu/" target="_blank" rel="noopener noreferrer">Buildings Performance Institute Europe (BPIE) — Industrialized Deep Renovation Blueprints</a></li>
-  <li><a href="https://www.cibse.org/" target="_blank" rel="noopener noreferrer">Chartered Institution of Building Services Engineers (CIBSE) — Facade &amp; Building Services Engineering Guidance</a></li>
+  <li><a href="https://www.bpie.eu/publication/deep-renovation-shifting-from-exception-to-standard-practice-in-eu-policy/" target="_blank" rel="noopener noreferrer">Buildings Performance Institute Europe (BPIE) — Deep Renovation: Shifting From Exception to Standard Practice</a></li>
+  <li><a href="https://www.energiesprong.org/what-is-energiesprong/" target="_blank" rel="noopener noreferrer">Energiesprong Global Alliance — Industrialized Net-Zero Occupied Retrofit Model</a></li>
+  <li><a href="https://www.bpie.eu/wp-content/uploads/2021/11/BPIE_Deep-Renovation-Briefing_Final.pdf" target="_blank" rel="noopener noreferrer">Buildings Performance Institute Europe (BPIE) — Deep Renovation Policy Briefing (2021, PDF)</a></li>
 </ul>`,
   },
   {
@@ -699,7 +701,7 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/hybrid-mass-timber-seismic-engineering.jpg',
     ],
     category_slug: 'construction',
-    author_slug: null,
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 1015,
     seo_title: 'Digital Twins & LiDAR in Construction Productivity',
@@ -743,19 +745,19 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
     <tr>
       <th>Field Technology Tool</th>
       <th>Primary Jobsite Problem Solved</th>
-      <th>Reported Industry Range &amp; Operational Effect</th>
+      <th>Reported Pilot Benchmark Range &amp; Operational Effect</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Terrestrial &amp; Handheld LiDAR Scanners</td>
       <td>Misplaced MEP sleeves, out-of-plumb cores, undocumented hidden pipes</td>
-      <td>Cuts expensive structural &amp; MEP field rework by 40%–65%</td>
+      <td>Substantial structural/MEP rework avoidance when scanned pre-pour (pilot studies report 40%–65% drop on targeted clashes)</td>
     </tr>
     <tr>
       <td>Robotic Total Stations &amp; Layout Printers</td>
       <td>Slow manual tape-measure layout across complex curved or multi-angle grids</td>
-      <td>3x–5x faster wall/anchor layout with near-zero human transcription error</td>
+      <td>Multi-fold layout acceleration (3x–5x vendor/contractor benchmarks) with lower transcription error</td>
     </tr>
     <tr>
       <td>Automated 360° Progress Telemetry</td>
@@ -765,10 +767,12 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
     <tr>
       <td>Tower Crane Hook &amp; Material Telemetry</td>
       <td>Idle rigging crews waiting blindly for delayed curtain-wall or rebar steel deliveries</td>
-      <td>Boosts active crane hook utilization 18%–25% on dense urban sites</td>
+      <td>Higher active hook utilization (reported 18%–25% site logistics uplift in congested towers)</td>
     </tr>
   </tbody>
 </table>
+
+<p><em>Methodology &amp; Limitations:</em> Ranges above reflect reported contractor and vendor pilot studies tracked across McKinsey construction-productivity and RICS digital-twin reviews rather than universal multi-project empirical averages; real ROI hinges on BIM Level of Development (LOD) discipline, subcontractor adoption, and daily superintendent workflows.</p>
 
 <h3>Concrete Maturity Telemetry and Weather Intelligence</h3>
 
@@ -849,9 +853,9 @@ export const CONSTRUCTION_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Further Reading</h2>
 <ul>
-  <li><a href="https://www.buildingsmart.org/" target="_blank" rel="noopener noreferrer">buildingSMART International — OpenBIM &amp; IFC Digital Twin Data Standards</a></li>
-  <li><a href="https://www.rics.org/" target="_blank" rel="noopener noreferrer">RICS — Digital Twin &amp; Reality Capture Standards in the Built Environment</a></li>
-  <li><a href="https://www.mckinsey.com/" target="_blank" rel="noopener noreferrer">McKinsey Global Institute — Reinventing Construction Through Digital Collaboration</a></li>
+  <li><a href="https://github.com/buildingSMART/IFC4.x-development" target="_blank" rel="noopener noreferrer">buildingSMART International — IFC 4.3 OpenBIM Digital Twin Schema Repository</a></li>
+  <li><a href="https://www.rics.org/news-insights/research-and-insights/digital-twins-from-design-to-handover-of-constructed-assets" target="_blank" rel="noopener noreferrer">Royal Institution of Chartered Surveyors (RICS) — Digital Twins From Design to Handover of Constructed Assets</a></li>
+  <li><a href="https://www.mckinsey.com/~/media/mckinsey/business%20functions/operations/our%20insights/reinventing%20construction%20through%20a%20productivity%20revolution/mgi-reinventing-construction-in-brief.pdf" target="_blank" rel="noopener noreferrer">McKinsey Global Institute — Reinventing Construction Through Digital Collaboration (PDF)</a></li>
 </ul>`,
   },
 ];

@@ -100,12 +100,23 @@ export default function ArticlePreviewModal({ open, onClose, article }: ArticleP
 
               {article.author ? (
                 <div className="flex items-center gap-3 pt-3 border-t border-[#E5E0D8]">
-                  <img
-                    src={resolveEditorialImage(article.author.avatar_url, 'author-portrait')}
-                    alt={article.author.name}
-                    referrerPolicy="no-referrer"
-                    className="w-10 h-10 rounded-full object-cover bg-[#EBE6DF]"
-                  />
+                  {article.author.avatar_url &&
+                  article.author.avatar_url !== 'author-portrait' &&
+                  !/editorial desk/i.test(article.author.name) ? (
+                    <img
+                      src={resolveEditorialImage(article.author.avatar_url, 'hero-pavilion')}
+                      alt={article.author.name}
+                      referrerPolicy="no-referrer"
+                      className="w-10 h-10 rounded-full object-cover bg-[#EBE6DF]"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="w-10 h-10 rounded-full bg-[#F4F1EC] border border-[#E5E0D8] flex items-center justify-center text-xs font-serif font-bold text-[#1E3A5F]"
+                    >
+                      AE
+                    </div>
+                  )}
                   <div>
                     <div className="text-sm font-semibold text-[#141413]">{article.author.name}</div>
                     <div className="text-xs text-[#5C5A55]">{article.author.title}</div>

@@ -5,6 +5,7 @@ import {
   CookieConsentChoice,
   OPEN_COOKIE_PREFERENCES_EVENT,
   getStoredCookieConsent,
+  installClarityConsentGuard,
   saveCookieConsentChoice,
 } from '../../lib/consentMode';
 
@@ -13,6 +14,7 @@ export default function CookieConsentBanner() {
   const [currentChoice, setCurrentChoice] = useState<CookieConsentChoice | null>(null);
 
   useEffect(() => {
+    installClarityConsentGuard();
     const existing = getStoredCookieConsent();
     setCurrentChoice(existing);
     if (!existing) {
@@ -61,25 +63,44 @@ export default function CookieConsentBanner() {
       </div>
 
       <p className="mt-2.5 text-xs sm:text-[13px] text-[#4A4843] leading-relaxed">
-        AmaanEstate uses essential browser storage for navigation and session security, alongside optional analytics and Google advertising measurement where permitted.{' '}
+        AmaanEstate uses essential browser storage for navigation and session security, alongside optional analytics (Google Analytics 4 and Microsoft Clarity) and Google advertising measurement where permitted.{' '}
         <Link to="/cookie-policy" className="font-semibold text-[#1E3A5F] underline hover:text-[#8C4A27]">
           Read Cookie Policy
         </Link>
         .
       </p>
 
+      {currentChoice && (
+        <p className="mt-2 text-[11px] font-medium text-[#5C5A55]">
+          Current preference:{' '}
+          <strong className="text-[#141413]">
+            {currentChoice === 'all' ? 'Accept All Cookies' : 'Essential Only'}
+          </strong>
+        </p>
+      )}
+
       <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
         <button
           type="button"
+          aria-pressed={currentChoice === 'all'}
           onClick={() => handleSelect('all')}
-          className="min-h-[40px] px-4 py-2 bg-[#1E3A5F] hover:bg-[#141413] text-white text-xs font-semibold rounded transition-colors cursor-pointer"
+          className={`min-h-[40px] px-4 py-2 text-xs font-semibold rounded transition-colors cursor-pointer ${
+            currentChoice === 'all'
+              ? 'bg-[#141413] text-white ring-2 ring-[#1E3A5F]'
+              : 'bg-[#1E3A5F] hover:bg-[#141413] text-white'
+          }`}
         >
           Accept All Cookies
         </button>
         <button
           type="button"
+          aria-pressed={currentChoice === 'essential'}
           onClick={() => handleSelect('essential')}
-          className="min-h-[40px] px-4 py-2 bg-[#FAF8F5] hover:bg-[#EBE6DF] text-[#141413] border border-[#D6CEBE] text-xs font-semibold rounded transition-colors cursor-pointer"
+          className={`min-h-[40px] px-4 py-2 text-xs font-semibold rounded transition-colors cursor-pointer border ${
+            currentChoice === 'essential'
+              ? 'bg-[#EBE6DF] text-[#141413] border-[#1E3A5F] ring-1 ring-[#1E3A5F]'
+              : 'bg-[#FAF8F5] hover:bg-[#EBE6DF] text-[#141413] border-[#D6CEBE]'
+          }`}
         >
           Essential Only
         </button>

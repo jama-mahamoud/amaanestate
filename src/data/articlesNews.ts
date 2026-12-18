@@ -17,7 +17,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/prefabricated-facade-overcladding-retrofits.jpg',
     ],
     category_slug: 'news',
-    author_slug: 'eleanor-vance',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: true,
     view_count: 1310,
     seo_title: 'EU EPBD Directive 2024/1275: Post-2026 Infringement & Deadlines',
@@ -131,7 +131,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/sponge-city-coastal-urban-design.jpg',
     ],
     category_slug: 'news',
-    author_slug: 'marcus-thorne',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 1155,
     seo_title: 'UK Planning and Infrastructure Act 2025: Housing Reforms',
@@ -300,7 +300,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/sponge-city-coastal-urban-design.jpg',
     ],
     category_slug: 'news',
-    author_slug: 'marcus-thorne',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 1080,
     seo_title: 'Singapore URA Master Plan 2025: Housing & Urban Strategy',
@@ -361,6 +361,8 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
     </tr>
   </tbody>
 </table>
+
+<p><em>Planning Scope Note:</em> Long-term precinct unit totals above reflect indicative URA and MND Master Plan projections deployed progressively over 10 to 15 years subject to detailed site planning, transport infrastructure delivery, and Government Land Sales (GLS) tender scheduling.</p>
 
 <h3>Decentralisation 2.0: Jobs Closer to Homes</h3>
 
@@ -450,9 +452,9 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
 
 <h2>References and Official Sources</h2>
 <ul>
-  <li><a href="https://www.ura.gov.sg/Corporate/Planning/Master-Plan" target="_blank" rel="noopener noreferrer">Urban Redevelopment Authority (URA) — Singapore Master Plan 2025 Official Portal</a></li>
-  <li><a href="https://www.mnd.gov.sg/" target="_blank" rel="noopener noreferrer">Ministry of National Development (MND) Singapore — Housing Supply &amp; Public Housing Classifications</a></li>
-  <li><a href="https://www.hdb.gov.sg/" target="_blank" rel="noopener noreferrer">Housing &amp; Development Board (HDB) — Mount Pleasant &amp; Waterfront Precinct Plans</a></li>
+  <li><a href="https://www.ura.gov.sg/news/media/pr25-64/" target="_blank" rel="noopener noreferrer">Urban Redevelopment Authority (URA) Singapore — Gazette of Master Plan 2025 (1 December 2025 Media Release)</a></li>
+  <li><a href="https://www.ura.gov.sg/land-planning/master-plan/" target="_blank" rel="noopener noreferrer">Urban Redevelopment Authority (URA) — Master Plan 2025 Statutory Plans &amp; Written Statement</a></li>
+  <li><a href="https://www.mnd.gov.sg/newsroom/press-releases/view/2025-bto-supply" target="_blank" rel="noopener noreferrer">Ministry of National Development (MND) Singapore — Housing Supply &amp; Public Housing Classifications</a></li>
 </ul>`,
   },
   {
@@ -471,7 +473,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/sovereign-capital-logistics-corridors.jpg',
     ],
     category_slug: 'news',
-    author_slug: 'marcus-thorne',
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 1245,
     seo_title: 'Dubai Real Estate Strategy 2033: DLD Targets & Analysis',
@@ -643,7 +645,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
       '/images/articles/digital-twin-lidar-construction-productivity.jpg',
     ],
     category_slug: 'news',
-    author_slug: null,
+    author_slug: 'amaan-estate-editorial-desk',
     is_featured: false,
     view_count: 915,
     seo_title: 'EU Construction Products Regulation 2024/3110 & DPP Rules',
@@ -788,7 +790,7 @@ export const NEWS_ARTICLES: SeedEditorialArticle[] = [
 <ul>
   <li><a href="https://eur-lex.europa.eu/eli/reg/2024/3110/oj" target="_blank" rel="noopener noreferrer">Official Journal of the European Union — Regulation (EU) 2024/3110 (Full Legal Text)</a></li>
   <li><a href="https://single-market-economy.ec.europa.eu/sectors/construction/construction-products-regulation-cpr_en" target="_blank" rel="noopener noreferrer">European Commission — Construction Products Regulation (CPR) Portal</a></li>
-  <li><a href="https://www.cencenelec.eu/" target="_blank" rel="noopener noreferrer">CEN-CENELEC — European Harmonized Standards &amp; EN 15804 Sustainability Committees</a></li>
+  <li><a href="https://www.environdec.com/pcr-library/pcr_6b99d07c-4b75-4763-4485-08dd775d2e49" target="_blank" rel="noopener noreferrer">EPD International — Construction Products PCR Registry (EN 15804+A2 Harmonized Methodology)</a></li>
 </ul>`,
   },
 ];

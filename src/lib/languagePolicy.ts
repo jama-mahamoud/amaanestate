@@ -75,6 +75,7 @@ export const EXCLUDED_ADSENSE_EXACT_ROUTES = new Set<string>([
   '/terms',
   '/cookie-policy',
   '/advertising-disclosure',
+  '/corrections-policy',
   '/global-markets',
   '/global-markets/comparisons',
   '/404',
