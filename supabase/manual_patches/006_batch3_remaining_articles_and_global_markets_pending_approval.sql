@@ -76,8 +76,8 @@ update public.global_markets
 set
   cover_image = $b3_gm_1_img$/images/markets/china-urban-residential-skyline.jpg$b3_gm_1_img$,
   social_image = $b3_gm_1_soc$/images/markets/china-urban-residential-skyline.jpg$b3_gm_1_soc$,
-  cover_image_alt = $b3_gm_1_alt$High-rise residential apartment towers across a modern Chinese metropolitan skyline$b3_gm_1_alt$,
-  social_image_alt = $b3_gm_1_salt$High-rise residential apartment towers across a modern Chinese metropolitan skyline$b3_gm_1_salt$,
+  cover_image_alt = $b3_gm_1_alt$Shanghai Lujiazui high-rise urban skyline at sunset across the Huangpu River in China$b3_gm_1_alt$,
+  social_image_alt = $b3_gm_1_salt$Shanghai Lujiazui high-rise urban skyline at sunset across the Huangpu River in China$b3_gm_1_salt$,
   canonical_url = null,
   updated_at = now()
 where id = 'c42ab170-0d36-4f24-87d4-ec0d462d9aaa';
@@ -85,9 +85,10 @@ where id = 'c42ab170-0d36-4f24-87d4-ec0d462d9aaa';
 -- Ethiopia / Addis Ababa Housing Market 2026-2027
 update public.global_markets
 set
-  cover_image = $b3_gm_2_img$/images/articles/ethiopia-regional-rental-cities-2026.jpg$b3_gm_2_img$,
-  social_image = $b3_gm_2_soc$/images/articles/ethiopia-regional-rental-cities-2026.jpg$b3_gm_2_soc$,
-  social_image_alt = $b3_gm_2_salt$Addis Ababa Ethiopia skyline with modern commercial and residential buildings$b3_gm_2_salt$,
+  cover_image = $b3_gm_2_img$/images/markets/addis-ababa-urban-skyline.jpg$b3_gm_2_img$,
+  social_image = $b3_gm_2_soc$/images/markets/addis-ababa-urban-skyline.jpg$b3_gm_2_soc$,
+  cover_image_alt = 'Addis Ababa urban skyline with mid-rise and high-rise residential and commercial buildings in Ethiopia',
+  social_image_alt = $b3_gm_2_salt$Addis Ababa urban skyline with mid-rise and high-rise residential and commercial buildings in Ethiopia$b3_gm_2_salt$,
   canonical_url = null,
   market_analysis = $b3_gm_2_ma$Residential Property Prices: Available October 2026 market indicators from Ethiopia Property Centre provide indicative asking-price benchmarks for flats and houses. The reported median asking price was approximately ETB 11.7 million, while the median advertised monthly rent was approximately ETB 390,778.
 
@@ -123,7 +124,8 @@ update public.global_markets
 set
   cover_image = $b3_gm_3_img$/images/markets/tokyo-residential-skyline.jpg$b3_gm_3_img$,
   social_image = $b3_gm_3_soc$/images/markets/tokyo-residential-skyline.jpg$b3_gm_3_soc$,
-  social_image_alt = $b3_gm_3_salt$Tokyo Housing Market 2026 – Residential apartment towers in Tokyo amid rising property prices and affordability pressures$b3_gm_3_salt$,
+  cover_image_alt = 'Central Tokyo urban and residential skyline viewed from the Tokyo Metropolitan Government Building in Shinjuku, Japan',
+  social_image_alt = $b3_gm_3_salt$Central Tokyo urban and residential skyline viewed from the Tokyo Metropolitan Government Building in Shinjuku, Japan$b3_gm_3_salt$,
   canonical_url = null,
   updated_at = now()
 where id = '291ec437-5904-4bc8-bce8-18b323447f34';
@@ -131,8 +133,10 @@ where id = '291ec437-5904-4bc8-bce8-18b323447f34';
 -- United Kingdom Housing Market 2026
 update public.global_markets
 set
-  cover_image = $b3_gm_4_img$/images/articles/uk-planning-infrastructure-act-housing-reform.jpg$b3_gm_4_img$,
-  social_image = $b3_gm_4_soc$/images/articles/uk-planning-infrastructure-act-housing-reform.jpg$b3_gm_4_soc$,
+  cover_image = $b3_gm_4_img$/images/markets/uk-residential-housing.jpg$b3_gm_4_img$,
+  social_image = $b3_gm_4_soc$/images/markets/uk-residential-housing.jpg$b3_gm_4_soc$,
+  cover_image_alt = 'Traditional stone residential row houses along a street in Edinburgh, United Kingdom',
+  social_image_alt = 'Traditional stone residential row houses along a street in Edinburgh, United Kingdom',
   canonical_url = null,
   data_source_url = $b3_gm_4_src$https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/october2026$b3_gm_4_src$,
   market_analysis = $b3_gm_4_ma$Residential property price performance: The UK House Price Index published by HM Land Registry and reported by the Office for National Statistics showed that the average UK residential property price reached £273,000 in September 2026. This represented an annual increase of 1.2%, compared with the previous year's level. The monthly movement was negative 0.5%, indicating that prices declined between August and September despite remaining above their level a year earlier.
@@ -163,21 +167,21 @@ where id = 'c3e456ae-4f75-4a7d-8a68-e16579a0e081';
 update public.global_market_comparisons
 set
   social_image = $b3_cmp_1_soc$/images/markets/toronto-waterfront-skyline.jpg$b3_cmp_1_soc$,
-  social_image_alt = $b3_cmp_1_salt$Toronto waterfront residential skyline and Vancouver harbour comparison (November 2026)$b3_cmp_1_salt$,
+  social_image_alt = $b3_cmp_1_salt$High-rise residential condominium towers along York Quay on the Toronto Harbourfront waterfront, Ontario$b3_cmp_1_salt$,
   updated_at = now()
 where id = '6dddd48b-8c22-4173-8445-0fd3375a9544';
 
 update public.global_market_comparison_cities
 set
   image_url = $b3_cmp_1_ca_img$/images/markets/toronto-waterfront-skyline.jpg$b3_cmp_1_ca_img$,
-  image_alt = $b3_cmp_1_ca_alt$Toronto skyline featuring the CN Tower and waterfront$b3_cmp_1_ca_alt$,
+  image_alt = $b3_cmp_1_ca_alt$High-rise residential condominium towers along York Quay on the Toronto Harbourfront waterfront, Ontario$b3_cmp_1_ca_alt$,
   updated_at = now()
 where id = 'e23a22d4-729c-432b-b156-fbd59abefd76' and comparison_id = '6dddd48b-8c22-4173-8445-0fd3375a9544' and city_slot = 'A';
 
 update public.global_market_comparison_cities
 set
   image_url = $b3_cmp_1_cb_img$/images/markets/vancouver-coal-harbour-skyline.jpg$b3_cmp_1_cb_img$,
-  image_alt = $b3_cmp_1_cb_alt$Vancouver skyline, waterfront and North Shore Mountains.$b3_cmp_1_cb_alt$,
+  image_alt = $b3_cmp_1_cb_alt$Vancouver downtown residential and commercial skyline across the waterfront with the North Shore mountains behind$b3_cmp_1_cb_alt$,
   updated_at = now()
 where id = 'a3a06575-45f9-4bd7-aea4-9090bf91d423' and comparison_id = '6dddd48b-8c22-4173-8445-0fd3375a9544' and city_slot = 'B';
 
@@ -185,65 +189,65 @@ where id = 'a3a06575-45f9-4bd7-aea4-9090bf91d423' and comparison_id = '6dddd48b-
 update public.global_market_comparisons
 set
   social_image = $b3_cmp_2_soc$/images/markets/islamabad-residential-sector.jpg$b3_cmp_2_soc$,
-  social_image_alt = $b3_cmp_2_salt$Islamabad vs New Delhi residential property market comparison (2026)$b3_cmp_2_salt$,
+  social_image_alt = $b3_cmp_2_salt$Centaurus residential and mixed-use high-rise towers in Islamabad, Pakistan$b3_cmp_2_salt$,
   updated_at = now()
 where id = '5d9c6a4b-883e-4fca-827a-3d3c954a48c2';
 
 update public.global_market_comparison_cities
 set
   image_url = $b3_cmp_2_ca_img$/images/markets/islamabad-residential-sector.jpg$b3_cmp_2_ca_img$,
-  image_alt = $b3_cmp_2_ca_alt$Planned residential boulevards and green Margalla Hills backdrop in Islamabad, Pakistan$b3_cmp_2_ca_alt$,
+  image_alt = $b3_cmp_2_ca_alt$Centaurus residential and mixed-use high-rise towers in Islamabad, Pakistan$b3_cmp_2_ca_alt$,
   updated_at = now()
 where id = '0358f503-154e-4c97-8e5d-74d7f393be17' and comparison_id = '5d9c6a4b-883e-4fca-827a-3d3c954a48c2' and city_slot = 'A';
 
 update public.global_market_comparison_cities
 set
   image_url = $b3_cmp_2_cb_img$/images/markets/new-delhi-residential-neighbourhood.jpg$b3_cmp_2_cb_img$,
-  image_alt = $b3_cmp_2_cb_alt$Tree-lined urban residential apartment neighbourhood in New Delhi, India$b3_cmp_2_cb_alt$,
+  image_alt = $b3_cmp_2_cb_alt$Aerial view of mid-rise residential apartment blocks and streets in Dwarka, New Delhi, India$b3_cmp_2_cb_alt$,
   updated_at = now()
 where id = '2aed158f-4232-412f-bf6b-595d3267eedc' and comparison_id = '5d9c6a4b-883e-4fca-827a-3d3c954a48c2' and city_slot = 'B';
 
 -- Comparison 3: london-vs-berlin-property-market
 update public.global_market_comparisons
 set
-  social_image = $b3_cmp_3_soc$/images/properties/london-kensington-townhouse.jpg$b3_cmp_3_soc$,
-  social_image_alt = $b3_cmp_3_salt$London vs Berlin residential rental market comparison (Q3 2026)$b3_cmp_3_salt$,
+  social_image = $b3_cmp_3_soc$/images/markets/london-residential-streets.jpg$b3_cmp_3_soc$,
+  social_image_alt = $b3_cmp_3_salt$Residential townhouse and garden street along Kensington Palace Gardens in London, United Kingdom$b3_cmp_3_salt$,
   updated_at = now()
 where id = 'a8d13e6e-642f-4a84-9c4d-5a0eb4aec08f';
 
 update public.global_market_comparison_cities
 set
-  image_url = $b3_cmp_3_ca_img$/images/properties/london-kensington-townhouse.jpg$b3_cmp_3_ca_img$,
-  image_alt = $b3_cmp_3_ca_alt$Georgian residential townhouse architecture along a leafy London street$b3_cmp_3_ca_alt$,
+  image_url = $b3_cmp_3_ca_img$/images/markets/london-residential-streets.jpg$b3_cmp_3_ca_img$,
+  image_alt = $b3_cmp_3_ca_alt$Residential townhouse and garden street along Kensington Palace Gardens in London, United Kingdom$b3_cmp_3_ca_alt$,
   updated_at = now()
 where id = '94f7152e-162b-4185-9875-d4cd0c461749' and comparison_id = 'a8d13e6e-642f-4a84-9c4d-5a0eb4aec08f' and city_slot = 'A';
 
 update public.global_market_comparison_cities
 set
-  image_url = $b3_cmp_3_cb_img$/images/articles/brown-discount-commercial-retrofit-yields.jpg$b3_cmp_3_cb_img$,
-  image_alt = $b3_cmp_3_cb_alt$Central European limestone-and-glass urban residential corridor with light rail tramway$b3_cmp_3_cb_alt$,
+  image_url = $b3_cmp_3_cb_img$/images/markets/berlin-residential-quarter.jpg$b3_cmp_3_cb_img$,
+  image_alt = $b3_cmp_3_cb_alt$Multi-family corner residential apartment building in Prenzlauer Berg, Berlin, Germany$b3_cmp_3_cb_alt$,
   updated_at = now()
 where id = '0b2460f2-eca9-4edf-8bd4-dfa2458dcd61' and comparison_id = 'a8d13e6e-642f-4a84-9c4d-5a0eb4aec08f' and city_slot = 'B';
 
 -- Comparison 4: toledo-vs-cleveland-property-market
 update public.global_market_comparisons
 set
-  social_image = $b3_cmp_4_soc$/images/articles/us-affordable-places-to-buy-2027.jpg$b3_cmp_4_soc$,
-  social_image_alt = $b3_cmp_4_salt$Toledo vs Cleveland: Cheapest Rental Cities in the US (October 2026)$b3_cmp_4_salt$,
+  social_image = $b3_cmp_4_soc$/images/markets/toledo-ohio-residential.jpg$b3_cmp_4_soc$,
+  social_image_alt = $b3_cmp_4_salt$Toledo, Ohio downtown waterfront skyline viewed across the Maumee River$b3_cmp_4_salt$,
   updated_at = now()
 where id = '041619c1-b9a5-4fd7-b9ce-58ca45c61862';
 
 update public.global_market_comparison_cities
 set
-  image_url = $b3_cmp_4_ca_img$/images/articles/us-affordable-places-to-buy-2027.jpg$b3_cmp_4_ca_img$,
-  image_alt = $b3_cmp_4_ca_alt$Tree-lined Midwestern American detached single-family residential street in Toledo, Ohio$b3_cmp_4_ca_alt$,
+  image_url = $b3_cmp_4_ca_img$/images/markets/toledo-ohio-residential.jpg$b3_cmp_4_ca_img$,
+  image_alt = $b3_cmp_4_ca_alt$Toledo, Ohio downtown waterfront skyline viewed across the Maumee River$b3_cmp_4_ca_alt$,
   updated_at = now()
 where id = 'abe7206b-6c85-49a7-a3f1-cf664dbaaa4b' and comparison_id = '041619c1-b9a5-4fd7-b9ce-58ca45c61862' and city_slot = 'A';
 
 update public.global_market_comparison_cities
 set
-  image_url = $b3_cmp_4_cb_img$/images/articles/us-cheapest-states-to-live-2026.jpg$b3_cmp_4_cb_img$,
-  image_alt = $b3_cmp_4_cb_alt$Midwestern American brick and clapboard residential neighbourhood in Cleveland, Ohio$b3_cmp_4_cb_alt$,
+  image_url = $b3_cmp_4_cb_img$/images/markets/cleveland-ohio-residential.jpg$b3_cmp_4_cb_img$,
+  image_alt = $b3_cmp_4_cb_alt$Cleveland, Ohio downtown skyline photographed at sunrise$b3_cmp_4_cb_alt$,
   updated_at = now()
 where id = 'b070da5a-afe3-46ee-98ad-9feca0d5884a' and comparison_id = '041619c1-b9a5-4fd7-b9ce-58ca45c61862' and city_slot = 'B';
 
@@ -251,7 +255,7 @@ where id = 'b070da5a-afe3-46ee-98ad-9feca0d5884a' and comparison_id = '041619c1-
 update public.global_market_comparisons
 set
   social_image = $b3_cmp_5_soc$/images/markets/manhattan-residential-skyline.jpg$b3_cmp_5_soc$,
-  social_image_alt = $b3_cmp_5_salt$San Francisco vs Manhattan residential property market comparison (October 2026)$b3_cmp_5_salt$,
+  social_image_alt = $b3_cmp_5_salt$Lower Manhattan skyline viewed across the harbor from Liberty Island, New York City$b3_cmp_5_salt$,
   seo_title = $b3_cmp_5_st$San Francisco vs Manhattan Housing Market Comparison | Oct 2026$b3_cmp_5_st$,
   seo_description = $b3_cmp_5_sd$Compare San Francisco ($1,663,843 median, +18.8% YoY) and Manhattan ($1,299,096 median, +3.5% YoY) residential market benchmarks from October 2026 Redfin data.$b3_cmp_5_sd$,
   updated_at = now()
@@ -260,14 +264,14 @@ where id = 'f6ecaf3e-3caa-4eff-bd5d-971f41770d9f';
 update public.global_market_comparison_cities
 set
   image_url = $b3_cmp_5_ca_img$/images/markets/san-francisco-residential-hills.jpg$b3_cmp_5_ca_img$,
-  image_alt = $b3_cmp_5_ca_alt$Victorian and residential hillside architecture in San Francisco overlooking the bay$b3_cmp_5_ca_alt$,
+  image_alt = $b3_cmp_5_ca_alt$Victorian Painted Ladies residential row houses facing Alamo Square park in San Francisco, California$b3_cmp_5_ca_alt$,
   updated_at = now()
 where id = 'f5eb6322-d33b-457a-b60d-d7f2c2c2dd3d' and comparison_id = 'f6ecaf3e-3caa-4eff-bd5d-971f41770d9f' and city_slot = 'A';
 
 update public.global_market_comparison_cities
 set
   image_url = $b3_cmp_5_cb_img$/images/markets/manhattan-residential-skyline.jpg$b3_cmp_5_cb_img$,
-  image_alt = $b3_cmp_5_cb_alt$Residential high-rise towers across Manhattan in New York City$b3_cmp_5_cb_alt$,
+  image_alt = $b3_cmp_5_cb_alt$Lower Manhattan skyline viewed across the harbor from Liberty Island, New York City$b3_cmp_5_cb_alt$,
   updated_at = now()
 where id = '308557a3-3832-4474-a31c-3600dde4c83b' and comparison_id = 'f6ecaf3e-3caa-4eff-bd5d-971f41770d9f' and city_slot = 'B';
 

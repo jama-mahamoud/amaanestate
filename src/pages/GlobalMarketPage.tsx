@@ -26,6 +26,7 @@ import {
   resolveReportCanonicalUrl,
 } from '../lib/globalMarkets';
 import { resolveEditorialImage } from '../lib/editorialImages';
+import { resolveImageAttribution } from '../lib/imageAttribution';
 import CountryFlag from '../components/ui/CountryFlag';
 import OptimizedImage from '../components/ui/OptimizedImage';
 import { getCanonicalOrigin, useSEO } from '../hooks/useSEO';
@@ -553,29 +554,65 @@ export default function GlobalMarketPage() {
                 ''
               ).trim();
 
+              const subAttr = resolveImageAttribution(sub.cover_image);
+
               return (
-                <Link
+                <article
                   key={sub.id}
-                  to={subHref}
                   className="group bg-white border border-[#E5E0D8] hover:border-[#1E3A5F] rounded-md overflow-hidden min-w-0 flex flex-col justify-between transition-colors"
                 >
                   {sub.cover_image && (
-                    <div className="aspect-[16/10] bg-[#EBE6DF] overflow-hidden border-b border-[#E5E0D8]">
-                      <OptimizedImage
-                        src={resolveEditorialImage(sub.cover_image)}
-                        alt={sub.cover_image_alt || sub.title}
-                        widths={[320, 480, 640]}
-                        sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) 46vw, 380px"
-                        width={800}
-                        height={500}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                      />
-                    </div>
+                    <figure className="border-b border-[#E5E0D8] bg-[#FAF8F5]">
+                      <Link
+                        to={subHref}
+                        aria-label={`Read ${sub.title}`}
+                        className="block aspect-[16/10] bg-[#EBE6DF] overflow-hidden"
+                      >
+                        <OptimizedImage
+                          src={resolveEditorialImage(sub.cover_image)}
+                          alt={sub.cover_image_alt || subAttr?.altText || sub.title}
+                          widths={[320, 480, 640]}
+                          sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) 46vw, 380px"
+                          width={800}
+                          height={500}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                        />
+                      </Link>
+                      {subAttr && (
+                        <figcaption className="px-3.5 py-1.5 border-t border-[#E5E0D8] text-[11px] leading-snug text-[#5C5A55] break-words">
+                          Photo:{' '}
+                          <a
+                            href={subAttr.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:text-[#141413]"
+                          >
+                            {subAttr.creator}
+                          </a>{' '}
+                          via {subAttr.sourcePlatform} (
+                          <a
+                            href={subAttr.licenseUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:text-[#141413]"
+                          >
+                            {subAttr.license}
+                          </a>
+                          )
+                          {subAttr.modificationNotice && (
+                            <span> · {subAttr.modificationNotice}</span>
+                          )}
+                        </figcaption>
+                      )}
+                    </figure>
                   )}
 
-                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4 min-w-0">
+                  <Link
+                    to={subHref}
+                    className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4 min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1E3A5F]"
+                  >
                     <div className="space-y-2.5 min-w-0">
                       <p className="text-[11px] uppercase tracking-widest font-semibold text-[#8C4A27]">
                         {sub.city_name ? `${sub.city_name} · City Report` : 'Country-Level Report'}
@@ -624,8 +661,8 @@ export default function GlobalMarketPage() {
                         </span>
                       </div>
                     </div>
-                  </div>
-                </Link>
+                  </Link>
+                </article>
               );
             })}
           </div>
@@ -762,23 +799,54 @@ export default function GlobalMarketPage() {
       </div>
 
       {/* Optional Verified Cover Photograph */}
-      {activeReport.cover_image && !imgFailed && (
-        <figure className="overflow-hidden rounded-md border border-[#E5E0D8] bg-[#EBE6DF] aspect-[16/10] sm:aspect-[16/9] max-h-[260px] sm:max-h-[440px]">
-          <OptimizedImage
-            src={resolveEditorialImage(activeReport.cover_image)}
-            alt={activeReport.cover_image_alt || activeReport.title}
-            widths={[480, 640, 960]}
-            sizes="(max-width: 767px) calc(100vw - 2rem), 960px"
-            width={1200}
-            height={675}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover"
-          />
-        </figure>
-      )}
+      {activeReport.cover_image && !imgFailed && (() => {
+        const coverAttr = resolveImageAttribution(activeReport.cover_image);
+        return (
+          <figure className="space-y-2">
+            <div className="overflow-hidden rounded-md border border-[#E5E0D8] bg-[#EBE6DF] aspect-[16/10] sm:aspect-[16/9] max-h-[260px] sm:max-h-[440px]">
+              <OptimizedImage
+                src={resolveEditorialImage(activeReport.cover_image)}
+                alt={activeReport.cover_image_alt || activeReport.title}
+                widths={[480, 640, 960]}
+                sizes="(max-width: 767px) calc(100vw - 2rem), 960px"
+                width={1200}
+                height={675}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                onError={() => setImgFailed(true)}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            {coverAttr && (
+              <figcaption className="text-xs text-[#5C5A55] leading-relaxed">
+                {coverAttr.subject} · Photo by{' '}
+                <a
+                  href={coverAttr.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-[#141413]"
+                >
+                  {coverAttr.creator}
+                </a>{' '}
+                via {coverAttr.sourcePlatform} (
+                <a
+                  href={coverAttr.licenseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-[#141413]"
+                >
+                  {coverAttr.license}
+                </a>
+                )
+                {coverAttr.modificationNotice && (
+                  <span> · {coverAttr.modificationNotice}</span>
+                )}
+              </figcaption>
+            )}
+          </figure>
+        );
+      })()}
 
       {/* Key Market Indicators Strip */}
       <section aria-labelledby="market-indicators-heading" className="space-y-3 sm:space-y-4">

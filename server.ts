@@ -734,74 +734,110 @@ function sanitizeArticleBodyForSsr(rawBody?: string | null): string {
   return enhanceEditorialHtmlAccessibility(sanitized);
 }
 
+function buildSsrFooterHtml(): string {
+  const currentYear = new Date().getUTCFullYear();
+  return `<footer class="ae-ft border-t border-[#E5E0D8] mt-10 pt-8 pb-6 text-[13px] text-[#4A4843]">
+      <div class="ae-ft-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="ae-ft-g" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.5rem;">
+          <div>
+            <p style="font-weight:700;color:#141413;margin:0 0 0.5rem;letter-spacing:0.04em;">AMAAN ESTATE</p>
+            <p style="margin:0 0 0.5rem;line-height:1.55;">Global Real Estate Media, Research &amp; Market Intelligence.</p>
+            <p style="margin:0;"><a href="mailto:${escapeHtml(OFFICIAL_CONTACT_EMAIL)}" style="color:#1E3A5F;">${escapeHtml(OFFICIAL_CONTACT_EMAIL)}</a></p>
+          </div>
+          <div>
+            <p style="font-weight:600;color:#141413;margin:0 0 0.5rem;">Global Markets &amp; Editorial</p>
+            <ul style="list-style:none;padding:0;margin:0;line-height:1.85;">
+              <li><a href="/global-markets">Global Markets Hub</a></li>
+              <li><a href="/investment">Real Estate Investment</a></li>
+              <li><a href="/architecture">Architecture</a></li>
+              <li><a href="/construction">Construction</a></li>
+              <li><a href="/home-living">Home &amp; Living</a></li>
+              <li><a href="/news">Global Real Estate News</a></li>
+            </ul>
+          </div>
+          <div>
+            <p style="font-weight:600;color:#141413;margin:0 0 0.5rem;">Publication</p>
+            <ul style="list-style:none;padding:0;margin:0;line-height:1.85;">
+              <li><a href="/about">About AmaanEstate</a></li>
+              <li><a href="/contact">Contact Desk</a></li>
+              <li><a href="/editorial-policy">Editorial Policy</a></li>
+              <li><a href="/corrections-policy">Corrections Policy</a></li>
+              <li><a href="/newsletter">Newsletter</a></li>
+            </ul>
+          </div>
+          <div>
+            <p style="font-weight:600;color:#141413;margin:0 0 0.5rem;">Policies &amp; Trust</p>
+            <ul style="list-style:none;padding:0;margin:0;line-height:1.85;">
+              <li><a href="/privacy-policy">Privacy Policy</a></li>
+              <li><a href="/cookie-policy">Cookie Policy</a></li>
+              <li><a href="/advertising-disclosure">Advertising Disclosure</a></li>
+              <li><a href="/terms">Terms of Use</a></li>
+              <li><a href="/sitemap.xml">XML Sitemap</a> · <a href="/robots.txt">Robots.txt</a></li>
+            </ul>
+          </div>
+        </div>
+        <p style="margin:1.5rem 0 0;padding-top:1rem;border-top:1px solid #E5E0D8;font-size:0.75rem;color:#6E6B64;">&copy; ${currentYear} AMAAN ESTATE. Independent real estate reporting and market research for informational purposes only.</p>
+      </div>
+    </footer>`;
+}
+
 function injectSsrRootShell(
   html: string,
   options: {
     mainHtml: string;
   }
 ): string {
-  const currentYear = new Date().getUTCFullYear();
-  const shell = `<div id="root"><div data-amaan-ssr="true" style="max-width:78rem;margin:0 auto;padding:1.5rem 1rem;color:#141413;background:#FAF8F5;">
+  const shell = `<div id="root"><div class="ae-ssr min-h-screen flex flex-col bg-[#FAF8F5] text-[#141413]" data-amaan-ssr="true">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#1E3A5F] focus:text-white focus:text-xs focus:font-semibold focus:rounded focus:shadow-lg">Skip to main content</a>
-    <header style="border-bottom:1px solid #E5E0D8;padding-bottom:1rem;margin-bottom:1.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-      <a href="/" style="font-weight:700;font-size:1.125rem;color:#141413;text-decoration:none;letter-spacing:0.04em;">AMAAN ESTATE</a>
-      <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;font-size:0.875rem;">
-        <a href="/">Home</a>
-        <a href="/global-markets">Global Markets</a>
-        <a href="/investment">Investment</a>
-        <a href="/architecture">Architecture</a>
-        <a href="/construction">Construction</a>
-        <a href="/home-living">Home &amp; Living</a>
-        <a href="/news">Global News</a>
-        <a href="/about">About</a>
-        <a href="/contact">Contact</a>
-      </nav>
-    </header>
-    <main id="main-content" tabindex="-1">${options.mainHtml}</main>
-    <footer style="border-top:1px solid #E5E0D8;margin-top:3rem;padding-top:2rem;font-size:0.8125rem;color:#4A4843;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.5rem;">
-        <div>
-          <p style="font-weight:700;color:#141413;margin:0 0 0.5rem;">AMAAN ESTATE</p>
-          <p style="margin:0 0 0.5rem;line-height:1.55;">Global Real Estate Media, Research &amp; Market Intelligence.</p>
-          <p style="margin:0;"><a href="mailto:${escapeHtml(OFFICIAL_CONTACT_EMAIL)}">${escapeHtml(OFFICIAL_CONTACT_EMAIL)}</a></p>
-        </div>
-        <div>
-          <p style="font-weight:600;color:#141413;margin:0 0 0.5rem;">Global Markets &amp; Editorial</p>
-          <ul style="list-style:none;padding:0;margin:0;line-height:1.8;">
-            <li><a href="/global-markets">Global Markets Hub</a></li>
-            <li><a href="/investment">Real Estate Investment</a></li>
-            <li><a href="/architecture">Architecture</a></li>
-            <li><a href="/construction">Construction</a></li>
-            <li><a href="/home-living">Home &amp; Living</a></li>
-            <li><a href="/news">Global Real Estate News</a></li>
-          </ul>
-        </div>
-        <div>
-          <p style="font-weight:600;color:#141413;margin:0 0 0.5rem;">Publication</p>
-          <ul style="list-style:none;padding:0;margin:0;line-height:1.8;">
-            <li><a href="/about">About AmaanEstate</a></li>
-            <li><a href="/contact">Contact Desk</a></li>
-            <li><a href="/editorial-policy">Editorial Policy</a></li>
-            <li><a href="/corrections-policy">Corrections Policy</a></li>
-            <li><a href="/newsletter">Newsletter</a></li>
-          </ul>
-        </div>
-        <div>
-          <p style="font-weight:600;color:#141413;margin:0 0 0.5rem;">Policies &amp; Trust</p>
-          <ul style="list-style:none;padding:0;margin:0;line-height:1.8;">
-            <li><a href="/privacy-policy">Privacy Policy</a></li>
-            <li><a href="/cookie-policy">Cookie Policy</a></li>
-            <li><a href="/advertising-disclosure">Advertising Disclosure</a></li>
-            <li><a href="/terms">Terms of Use</a></li>
-            <li><a href="/sitemap.xml">XML Sitemap</a> · <a href="/robots.txt">Robots.txt</a></li>
-          </ul>
+    <header class="ae-hd sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-sm border-b border-[#E5E0D8]">
+      <div class="ae-hd-in max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-[72px] flex items-center justify-between gap-x-4 sm:gap-x-6">
+        <a href="/" aria-label="AmaanEstate — Global Real Estate Media, Research &amp; Market Intelligence" style="display:inline-flex;align-items:center;flex-shrink:0;text-decoration:none;">
+          <picture style="display:inline-block;flex-shrink:0;">
+            <source type="image/avif" srcset="/images/amaanestate-logo-240.avif 240w, /images/amaanestate-logo-360.avif 360w, /images/amaanestate-logo-720.avif 720w" sizes="(max-width: 639px) 120px, 175px" />
+            <source type="image/webp" srcset="/images/amaanestate-logo-240.webp 240w, /images/amaanestate-logo-360.webp 360w, /images/amaanestate-logo-720.webp 720w" sizes="(max-width: 639px) 120px, 175px" />
+            <img src="/images/amaanestate-logo.png" alt="AmaanEstate — Global Real Estate Media, Research &amp; Market Intelligence" width="1672" height="941" loading="eager" decoding="async" style="display:block;height:44px;width:auto;max-width:120px;object-fit:contain;" class="block select-none aspect-[1672/941] h-11 sm:h-[64px] w-auto max-w-[120px] sm:max-w-[175px] object-contain lg:h-[60px]" />
+          </picture>
+        </a>
+        <nav aria-label="Primary navigation" class="ae-nav hidden lg:flex items-center gap-5 xl:gap-6 text-[13px] font-medium text-[#5C5A55]">
+          <a href="/" class="whitespace-nowrap shrink-0 py-1 hover:text-[#141413]">Home</a>
+          <a href="/global-markets" class="whitespace-nowrap shrink-0 py-1 hover:text-[#141413]">Global Markets</a>
+          <a href="/investment" class="whitespace-nowrap shrink-0 py-1 hover:text-[#141413]">Investment</a>
+          <a href="/architecture" class="whitespace-nowrap shrink-0 py-1 hover:text-[#141413]">Architecture</a>
+          <a href="/news" class="whitespace-nowrap shrink-0 py-1 hover:text-[#141413]">Global News</a>
+          <a href="/about" class="whitespace-nowrap shrink-0 py-1 hover:text-[#141413]">About</a>
+          <a href="/contact" class="whitespace-nowrap shrink-0 py-1 hover:text-[#141413]">Contact</a>
+        </nav>
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;">
+          <a href="/search" aria-label="Search articles" class="ae-btn ae-btn-s hidden sm:inline-flex items-center justify-center min-h-[40px] px-3 py-2 text-xs font-semibold text-[#141413] bg-white border border-[#E5E0D8] rounded whitespace-nowrap shrink-0">Search</a>
+          <a href="/login" aria-label="Login or create account" class="ae-btn inline-flex items-center justify-center min-h-[40px] px-3 sm:px-3.5 py-2 text-xs font-semibold text-white bg-[#1E3A5F] rounded whitespace-nowrap shrink-0">Login</a>
         </div>
       </div>
-      <p style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid #E5E0D8;font-size:0.75rem;color:#6E6B64;">&copy; ${currentYear} AMAAN ESTATE. Independent real estate reporting and market research for informational purposes only.</p>
-    </footer>
+    </header>
+    <main id="main-content" tabindex="-1" class="ae-main flex-1 min-w-0 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">${options.mainHtml}</main>
+    ${buildSsrFooterHtml()}
   </div></div>`;
 
   return replaceSsrRootBlock(html, shell);
+}
+
+function hasHomeStaticShellMarkers(html: string): boolean {
+  const dynamicMarker = /<!--AMAAN_HOME_SSR_DYNAMIC_START-->[\s\S]*?<!--AMAAN_HOME_SSR_DYNAMIC_END-->/i;
+  const footerMarker = /<!--AMAAN_HOME_SSR_FOOTER_START-->[\s\S]*?<!--AMAAN_HOME_SSR_FOOTER_END-->/i;
+  return dynamicMarker.test(html) && footerMarker.test(html);
+}
+
+function applyHomeStaticShellContent(html: string, dynamicSectionsHtml: string): string {
+  const dynamicMarker = /<!--AMAAN_HOME_SSR_DYNAMIC_START-->[\s\S]*?<!--AMAAN_HOME_SSR_DYNAMIC_END-->/i;
+  const footerMarker = /<!--AMAAN_HOME_SSR_FOOTER_START-->[\s\S]*?<!--AMAAN_HOME_SSR_FOOTER_END-->/i;
+  return html
+    .replace(
+      dynamicMarker,
+      `<!--AMAAN_HOME_SSR_DYNAMIC_START-->${dynamicSectionsHtml}<!--AMAAN_HOME_SSR_DYNAMIC_END-->`
+    )
+    .replace(
+      footerMarker,
+      `<!--AMAAN_HOME_SSR_FOOTER_START-->${buildSsrFooterHtml()}<!--AMAAN_HOME_SSR_FOOTER_END-->`
+    );
 }
 
 function replaceSsrRootBlock(html: string, rootElementHtml: string): string {
@@ -1187,6 +1223,7 @@ async function injectSpaRouteMetadata(
     structuredData?: Array<Record<string, any>>;
     ssrMainHtml?: string;
     ssrRootHtml?: string;
+    ssrHomeDynamicHtml?: string;
     baseUrl?: string;
     preloadHeroImage?: boolean;
   }
@@ -1279,6 +1316,11 @@ async function injectSpaRouteMetadata(
 
   if (options.ssrRootHtml) {
     html = replaceSsrRootBlock(html, options.ssrRootHtml);
+  } else if (
+    options.ssrHomeDynamicHtml !== undefined &&
+    hasHomeStaticShellMarkers(html)
+  ) {
+    html = applyHomeStaticShellContent(html, options.ssrHomeDynamicHtml);
   } else if (options.ssrMainHtml) {
     html = injectSsrRootShell(html, { mainHtml: options.ssrMainHtml });
   }
@@ -2645,7 +2687,43 @@ app.use(async (req, res, next) => {
       ]);
       const countrySummaries = aggregateCountrySummaries(globalMarkets);
 
-      const ssrMainHtml = `<section>
+      const dynamicSectionsInner = [
+        comparisons.length > 0
+          ? `<section aria-label="City Market Comparisons" class="space-y-3"><h2 class="text-xl sm:text-2xl font-serif font-semibold text-[#141413]">City Market Comparisons</h2><ul class="grid grid-cols-1 sm:grid-cols-2 gap-3" style="list-style:none;padding:0;margin:0;">${comparisons
+              .slice(0, 4)
+              .map(
+                (comp) =>
+                  `<li class="bg-white border border-[#E5E0D8] rounded-md px-4 py-3"><a href="/global-markets/comparisons/${encodeURIComponent(comp.slug)}" class="text-sm font-medium text-[#1E3A5F] hover:underline" style="text-decoration:none;">${escapeHtml(comp.title)}</a></li>`
+              )
+              .join("")}</ul></section>`
+          : "",
+        countrySummaries.length > 0
+          ? `<section aria-label="Explore Global Markets" class="space-y-3"><h2 class="text-xl sm:text-2xl font-serif font-semibold text-[#141413]">Explore Global Markets</h2><ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" style="list-style:none;padding:0;margin:0;">${countrySummaries
+              .slice(0, 6)
+              .map(
+                (c) =>
+                  `<li class="bg-white border border-[#E5E0D8] rounded-md px-4 py-3"><a href="/global-markets/${encodeURIComponent(c.countrySlug)}" class="text-sm font-medium text-[#1E3A5F] hover:underline" style="text-decoration:none;">${escapeHtml(c.countryName)} Real Estate Market Overview</a></li>`
+              )
+              .join("")}</ul></section>`
+          : "",
+        latestArticles.length > 0
+          ? `<section aria-label="Latest Real Estate Insights" class="space-y-3"><h2 class="text-xl sm:text-2xl font-serif font-semibold text-[#141413]">Latest Real Estate Insights</h2><ul class="grid grid-cols-1 md:grid-cols-2 gap-4" style="list-style:none;padding:0;margin:0;">${latestArticles
+              .slice(0, 6)
+              .map(
+                (a) =>
+                  `<li class="bg-white border border-[#E5E0D8] rounded-md p-4"><a href="/articles/${encodeURIComponent(a.slug)}" class="font-serif text-base font-semibold text-[#141413] hover:text-[#1E3A5F]" style="text-decoration:none;">${escapeHtml(a.title)}</a>${a.categoryName ? `<span class="block text-xs font-semibold uppercase tracking-wider text-[#8C4A27] mt-1">${escapeHtml(a.categoryName)}</span>` : ""}${a.excerpt ? `<p class="text-sm text-[#4A4843] mt-1.5 leading-relaxed">${escapeHtml(truncateAtWordBoundary(a.excerpt, 120))}</p>` : ""}</li>`
+              )
+              .join("")}</ul></section>`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("");
+
+      const ssrHomeDynamicHtml = dynamicSectionsInner
+        ? `<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">${dynamicSectionsInner}</div>`
+        : "";
+
+      const fallbackMainHtml = `<section>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;align-items:center;padding-bottom:2rem;border-bottom:1px solid #E5E0D8;">
           <div>
             <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.18em;font-weight:600;color:#8C4A27;margin:0 0 0.75rem;">AMAAN ESTATE · Global Real Estate Media &amp; Research</p>
@@ -2665,39 +2743,7 @@ app.use(async (req, res, next) => {
             </picture>
           </div>
         </div>
-        ${
-          comparisons.length > 0
-            ? `<h2>City Market Comparisons</h2><ul>${comparisons
-                .slice(0, 4)
-                .map(
-                  (comp) =>
-                    `<li><a href="/global-markets/comparisons/${encodeURIComponent(comp.slug)}">${escapeHtml(comp.title)}</a></li>`
-                )
-                .join("")}</ul>`
-            : ""
-        }
-        ${
-          countrySummaries.length > 0
-            ? `<h2>Explore Global Markets</h2><ul>${countrySummaries
-                .slice(0, 6)
-                .map(
-                  (c) =>
-                    `<li><a href="/global-markets/${encodeURIComponent(c.countrySlug)}">${escapeHtml(c.countryName)} Real Estate Market Overview</a></li>`
-                )
-                .join("")}</ul>`
-            : ""
-        }
-        ${
-          latestArticles.length > 0
-            ? `<h2>Latest Real Estate Insights</h2><ul>${latestArticles
-                .slice(0, 6)
-                .map(
-                  (a) =>
-                    `<li><a href="/articles/${encodeURIComponent(a.slug)}">${escapeHtml(a.title)}</a>${a.categoryName ? ` (${escapeHtml(a.categoryName)})` : ""}${a.excerpt ? ` — ${escapeHtml(truncateAtWordBoundary(a.excerpt, 120))}` : ""}</li>`
-                )
-                .join("")}</ul>`
-            : ""
-        }
+        ${dynamicSectionsInner}
       </section>`;
 
       const html = await injectSpaRouteMetadata(templateHtml, {
@@ -2709,7 +2755,8 @@ app.use(async (req, res, next) => {
         baseUrl,
         preloadHeroImage: true,
         structuredData: [buildHomeStructuredData(baseUrl)],
-        ssrMainHtml,
+        ssrHomeDynamicHtml,
+        ssrMainHtml: fallbackMainHtml,
       });
       return sendHtmlPage(req, res, 200, html);
     }

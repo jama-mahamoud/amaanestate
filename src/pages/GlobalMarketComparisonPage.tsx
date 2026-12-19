@@ -25,6 +25,7 @@ import {
   resolveComparisonTableMetricLabels,
 } from '../lib/globalMarkets';
 import { getCanonicalOrigin, useSEO } from '../hooks/useSEO';
+import { resolveImageAttribution } from '../lib/imageAttribution';
 import { formatSeoTitle, truncateAtWordBoundary } from '../lib/seoUtils';
 import CountryFlag from '../components/ui/CountryFlag';
 import OptimizedImage from '../components/ui/OptimizedImage';
@@ -54,23 +55,55 @@ function CityComparisonImage({
 
   const cleanImageUrl = (city.image_url || '').trim();
   const hasValidUrl = isValidComparisonImageUrl(cleanImageUrl);
+  const attribution = resolveImageAttribution(cleanImageUrl);
 
   if (hasValidUrl && !imgError) {
     return (
-      <div className="aspect-[16/9] w-full overflow-hidden bg-[#EBE6DF] border-b border-[#E5E0D8]">
-        <OptimizedImage
-          src={cleanImageUrl}
-          alt={city.image_alt || `${city.city_name}, ${city.country_name} — ${fallbackTitle}`}
-          widths={[320, 480, 640]}
-          sizes="(max-width: 767px) calc(100vw - 2rem), 560px"
-          width={800}
-          height={450}
-          loading="eager"
-          decoding="async"
-          onError={() => setImgError(true)}
-          className="w-full h-full object-cover"
-        />
-      </div>
+      <figure>
+        <div className="aspect-[16/9] w-full overflow-hidden bg-[#EBE6DF] border-b border-[#E5E0D8]">
+          <OptimizedImage
+            src={cleanImageUrl}
+            alt={city.image_alt || `${city.city_name}, ${city.country_name} — ${fallbackTitle}`}
+            widths={[320, 480, 640]}
+            sizes="(max-width: 767px) calc(100vw - 2rem), 560px"
+            width={800}
+            height={450}
+            loading="eager"
+            decoding="async"
+            onError={() => setImgError(true)}
+            className="w-full h-full object-cover"
+          />
+        </div>
+        {attribution && (
+          <figcaption className="px-4 py-1.5 bg-[#FAF8F5] border-b border-[#E5E0D8] text-[11px] leading-snug text-[#5C5A55] space-y-0.5">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+              <span>
+                Photo:{' '}
+                <a
+                  href={attribution.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-[#141413]"
+                >
+                  {attribution.creator}
+                </a>{' '}
+                via {attribution.sourcePlatform}
+              </span>
+              <a
+                href={attribution.licenseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-[#141413] shrink-0"
+              >
+                {attribution.license}
+              </a>
+            </div>
+            {attribution.modificationNotice && (
+              <p className="text-[11px] text-[#5C5A55]">{attribution.modificationNotice}</p>
+            )}
+          </figcaption>
+        )}
+      </figure>
     );
   }
 

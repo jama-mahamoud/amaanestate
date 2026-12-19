@@ -5,6 +5,7 @@ import { Article } from '../types';
 import { getPublishedArticleBySlug, getRelatedArticles } from '../services/editorialService';
 import { isEditorialDeskAuthor } from '../lib/authorAttribution';
 import { resolveEditorialImage } from '../lib/editorialImages';
+import { resolveImageAttribution } from '../lib/imageAttribution';
 import { getCanonicalOrigin, useSEO } from '../hooks/useSEO';
 import {
   countArticleBodyWords,
@@ -272,6 +273,7 @@ export default function ArticleDetailsPage() {
   }
 
   const featuredImageSrc = resolveEditorialImage(article.featured_image, 'hero-pavilion');
+  const leadAttribution = resolveImageAttribution(article.featured_image || featuredImageSrc);
   const displayDate = formatPublicationDate(article.published_at || article.created_at);
   const isOrgAuthor = !article.author || isEditorialDeskAuthor(article.author);
   const hasHumanPortrait = !isOrgAuthor && Boolean(article.author?.avatar_url);
@@ -442,7 +444,38 @@ export default function ArticleDetailsPage() {
             />
           </div>
           <figcaption className="text-xs font-serif italic text-[#5C5A55] max-w-3xl mx-auto">
-            {article.featured_image_caption || `AMAAN ESTATE Editorial Photography · ${article.category?.name || 'Global Coverage'}`}
+            {leadAttribution ? (
+              <span>
+                {article.featured_image_caption || leadAttribution.subject}
+                {' · Photo by '}
+                <a
+                  href={leadAttribution.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-[#141413] not-italic"
+                >
+                  {leadAttribution.creator}
+                </a>
+                {' via Wikimedia Commons ('}
+                <a
+                  href={leadAttribution.licenseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-[#141413] not-italic"
+                >
+                  {leadAttribution.license}
+                </a>
+                {')'}
+                {leadAttribution.modificationNotice && (
+                  <span className="not-italic">
+                    {' · '}
+                    {leadAttribution.modificationNotice}
+                  </span>
+                )}
+              </span>
+            ) : (
+              article.featured_image_caption || `AMAAN ESTATE Editorial Photography · ${article.category?.name || 'Global Coverage'}`
+            )}
           </figcaption>
         </figure>
 
@@ -457,21 +490,52 @@ export default function ArticleDetailsPage() {
                 Visual Plates
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {article.gallery_images.map((img, i) => (
-                  <div key={i} className="aspect-[4/3] overflow-hidden rounded bg-[#EBE6DF]">
-                    <OptimizedImage
-                      src={resolveEditorialImage(img)}
-                      alt={`${article.title} plate ${i + 1}`}
-                      widths={[320, 480, 640]}
-                      sizes="(max-width: 639px) calc(100vw - 2rem), 380px"
-                      width={800}
-                      height={600}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                ))}
+                {article.gallery_images.map((img, i) => {
+                  const plateAttr = resolveImageAttribution(img);
+                  return (
+                    <figure key={i} className="space-y-1.5">
+                      <div className="aspect-[16/9] overflow-hidden rounded bg-[#EBE6DF]">
+                        <OptimizedImage
+                          src={resolveEditorialImage(img)}
+                          alt={plateAttr?.altText || `${article.title} plate ${i + 1}`}
+                          widths={[320, 480, 640]}
+                          sizes="(max-width: 639px) calc(100vw - 2rem), 380px"
+                          width={960}
+                          height={540}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      {plateAttr && (
+                        <figcaption className="text-[11px] text-[#5C5A55] leading-snug">
+                          {plateAttr.subject} · Photo:{' '}
+                          <a
+                            href={plateAttr.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:text-[#141413]"
+                          >
+                            {plateAttr.creator}
+                          </a>{' '}
+                          via {plateAttr.sourcePlatform} (
+                          <a
+                            href={plateAttr.licenseUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:text-[#141413]"
+                          >
+                            {plateAttr.license}
+                          </a>
+                          )
+                          {plateAttr.modificationNotice && (
+                            <span> · {plateAttr.modificationNotice}</span>
+                          )}
+                        </figcaption>
+                      )}
+                    </figure>
+                  );
+                })}
               </div>
             </section>
           )}

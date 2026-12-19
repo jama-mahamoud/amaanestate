@@ -38,6 +38,42 @@ const ARTICLE_IMAGE_SLUGS = [
   'volumetric-modular-prefabrication-economics',
 ] as const;
 
+const REMEDIATED_ARTICLE_IMAGE_SLUGS = [
+  'amaanestate-global-research-platform',
+  'ethiopia-regional-rental-cities-2026',
+  'london-luxury-flats-gallery-south-quay',
+  'london-luxury-flats-gallery-vauxhall',
+  'london-zone1-luxury-flat-oversupply-2026',
+  'oklahoma-affordable-rental-market-2026',
+  'pestana-cr7-paris-hotel-2027',
+  'somali-region-cluster-development',
+  'toronto-dc-gallery-cabbagetown-toronto',
+  'toronto-dc-gallery-washington-dc',
+  'toronto-vs-washington-dc-detached-homes-2026',
+  'us-affordable-places-to-buy-2027',
+  'us-cheapest-states-gallery-arkansas',
+  'us-cheapest-states-gallery-west-virginia',
+  'us-cheapest-states-to-live-2026',
+  'us-housing-market-2026-slowdown',
+] as const;
+
+const MARKET_IMAGE_SLUGS = [
+  'addis-ababa-urban-skyline',
+  'berlin-residential-quarter',
+  'china-urban-residential-skyline',
+  'cleveland-ohio-residential',
+  'islamabad-residential-sector',
+  'london-residential-streets',
+  'manhattan-residential-skyline',
+  'new-delhi-residential-neighbourhood',
+  'san-francisco-residential-hills',
+  'tokyo-residential-skyline',
+  'toledo-ohio-residential',
+  'toronto-waterfront-skyline',
+  'uk-residential-housing',
+  'vancouver-coal-harbour-skyline',
+] as const;
+
 const PROPERTY_IMAGE_SLUGS = [
   'bali-ubud-tropical-villa',
   'dubai-marina-penthouse',
@@ -89,6 +125,26 @@ const LOCAL_RESPONSIVE_MAP: Record<string, LocalResponsiveSpec> = (() => {
       widths: [480, 640, 960],
       fallbackSrc: EDITORIAL_IMAGE_MAP[publicPath] || publicPath,
     });
+  }
+
+  for (const slug of REMEDIATED_ARTICLE_IMAGE_SLUGS) {
+    const spec: LocalResponsiveSpec = {
+      prefix: `/images/opt/articles/${slug}`,
+      widths: [480, 640, 960],
+      fallbackSrc: `/images/articles/${slug}.jpg`,
+    };
+    map[`/images/articles/${slug}.jpg`] = spec;
+    map[`/images/articles/${slug}.webp`] = spec;
+  }
+
+  for (const slug of MARKET_IMAGE_SLUGS) {
+    const spec: LocalResponsiveSpec = {
+      prefix: `/images/opt/markets/${slug}`,
+      widths: [480, 640, 960],
+      fallbackSrc: `/images/markets/${slug}.jpg`,
+    };
+    map[`/images/markets/${slug}.jpg`] = spec;
+    map[`/images/markets/${slug}.webp`] = spec;
   }
 
   for (const slug of PROPERTY_IMAGE_SLUGS) {
