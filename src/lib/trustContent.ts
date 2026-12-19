@@ -810,7 +810,11 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
             heading: 'D. Programmatic Advertising Cookies (Google AdSense)',
             paragraphs: [
               [
-                'On eligible public content pages published in Google AdSense-supported languages, AmaanEstate loads Google AdSense scripts. Pages published in languages outside Google AdSense’s supported language set, as well as policy, contact, newsletter, advertising, market-directory, authentication, account, search, administrative, and error pages, are excluded from AdSense script execution. Where AdSense is active, Google and its partners process advertising signals in accordance with applicable regional consent requirements and your preferences.',
+                'On eligible public content pages published in Google AdSense-supported languages, AmaanEstate loads Google AdSense scripts. Pages published in languages outside Google AdSense’s supported language set, as well as policy, contact, newsletter, advertising, market-directory, authentication, account, search, administrative, and error pages, are excluded from AdSense script execution. Where AdSense is active, Google and its partners process advertising signals in accordance with applicable regional consent requirements and your preferences. Our client code is integrated to interoperate with Google AdSense Privacy & messaging (',
+                { code: 'googlefc' },
+                ' / ',
+                { code: '__tcfapi' },
+                ') when enabled in our AdSense account for visitors in the EEA, the UK, and Switzerland.',
               ],
             ],
           },
@@ -864,7 +868,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
             items: [
               [
                 { strong: 'AmaanEstate Cookie Preferences Control: ' },
-                'On your first visit or at any time via the "Cookie Preferences" button in the site footer, choose "Accept All Cookies" or "Essential Only" to update Google Consent Mode v2 signals and enable or block Microsoft Clarity.',
+                'Use the "Cookie Preferences" button in the site footer at any time. Where Google AdSense Privacy & messaging is active for visitors in the EEA, the UK, or Switzerland, selecting "Cookie Preferences" re-opens Google’s consent management dialog so you can review or revoke choices. On other pages and outside those regions (or when Google’s consent message is not active on the page), "Cookie Preferences" opens AmaanEstate’s Cookie & Privacy Preferences banner to choose "Accept All Cookies" or "Essential Only," updating Google Consent Mode v2 signals and enabling or blocking Microsoft Clarity.',
               ],
               [
                 { strong: 'Browser Privacy Controls: ' },
@@ -937,7 +941,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
               { code: 'ad_personalization' },
               ', and ',
               { code: 'analytics_storage' },
-              ') defaulted to denied—and Microsoft Clarity blocked from loading—until "Accept All Cookies" is explicitly chosen. Outside those regions, measurement defaults to permitted unless you select "Essential Only." Note that Google Tag Manager loads to apply Consent Mode signals across Google tags; when analytics or advertising storage is denied, Google Consent Mode v2 instructs Google tags not to use analytics/ad storage cookies rather than blocking every cookieless GTM network signal. You can revisit and change your choice anytime using the "Cookie Preferences" control in the footer.',
+              ') defaulted to denied—and Microsoft Clarity blocked from loading—until explicit consent is granted. When Google AdSense Privacy & messaging is enabled on eligible AdSense pages in those regions, AmaanEstate automatically suppresses its custom banner to avoid duplicate prompts, lets Google’s message govern regional advertising consent, and syncs Microsoft Clarity strictly to device-storage consent (TCF Purpose 1). Outside those regions—or on pages where Google’s consent message is not active—measurement defaults to permitted outside EEA/UK/CH unless you select "Essential Only." Note that Google Tag Manager loads to apply Consent Mode signals across Google tags; when analytics or advertising storage is denied, Google Consent Mode v2 instructs Google tags not to use analytics/ad storage cookies rather than blocking every cookieless GTM network signal. You can revisit and change your choice anytime using the "Cookie Preferences" control in the footer.',
             ],
           },
         ],

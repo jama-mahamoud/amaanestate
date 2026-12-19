@@ -2,6 +2,7 @@ export type CookieConsentChoice = 'all' | 'essential';
 
 export const COOKIE_CONSENT_STORAGE_KEY = 'amaan_cookie_consent_v1';
 export const OPEN_COOKIE_PREFERENCES_EVENT = 'amaan:open-cookie-preferences';
+export const GOOGLE_CMP_STATE_EVENT = 'amaan:google-cmp-state-change';
 export const CLARITY_PROJECT_TAG_URL = 'https://www.clarity.ms/tag/zkabf6d1rt?ref=gtm';
 
 export const EEA_UK_CH_COUNTRY_CODES = new Set<string>([
@@ -90,6 +91,21 @@ export const EEA_UK_CH_TIMEZONES = new Set<string>([
   'Europe/Zurich',
 ]);
 
+export interface TcfDataLike {
+  gdprApplies?: boolean;
+  eventStatus?: string;
+  tcString?: string;
+  purpose?: {
+    consents?: Record<string, boolean | undefined>;
+  };
+}
+
+export interface GoogleFcApiLike {
+  callbackQueue?: Array<(() => void) | Record<string, () => void>>;
+  showRevocationMessage?: () => void;
+  getGoogleConsentModeValues?: () => unknown;
+}
+
 export interface ConsentRuntimeState {
   choice: CookieConsentChoice | null;
   analyticsGranted: boolean;
@@ -98,12 +114,22 @@ export interface ConsentRuntimeState {
   storageAvailable: boolean;
   clarityScriptUrl: string | null;
   blockedClarityScripts: string[];
+  googleCmpManaged?: boolean | null;
+  googleCmpPurpose1Granted?: boolean | null;
 }
 
 declare global {
   interface Window {
     __amaanConsentState?: ConsentRuntimeState;
     __amaanClarityGuardInstalled?: boolean;
+    __amaanGoogleCmpBridgeInstalled?: boolean;
+    __amaanTcfListenerRegistered?: boolean;
+    googlefc?: GoogleFcApiLike;
+    __tcfapi?: (
+      command: string,
+      version: number,
+      callback: (tcData: TcfDataLike | null, success: boolean) => void
+    ) => void;
     clarity?: ((command: string, ...args: unknown[]) => void) & { q?: unknown[]; v?: unknown };
   }
 }
@@ -114,6 +140,14 @@ let storageWriteFailed = false;
 export function resetConsentRuntimeForTests(): void {
   inMemoryConsentFallback = null;
   storageWriteFailed = false;
+  if (typeof window !== 'undefined') {
+    delete window.__amaanGoogleCmpBridgeInstalled;
+    delete window.__amaanTcfListenerRegistered;
+    if (window.__amaanConsentState) {
+      window.__amaanConsentState.googleCmpManaged = null;
+      window.__amaanConsentState.googleCmpPurpose1Granted = null;
+    }
+  }
 }
 
 export function isMicrosoftClarityUrl(rawUrl?: string | null): boolean {
@@ -214,11 +248,14 @@ export function getConsentRuntimeState(): ConsentRuntimeState {
     const restrictedRegion = window.__amaanConsentState.restrictedRegion;
     const effectiveStorageAvailable =
       window.__amaanConsentState.storageAvailable === false ? false : storageAvailable;
-    const effective = resolveEffectiveConsentFlags(
-      stored,
-      restrictedRegion,
-      effectiveStorageAvailable
-    );
+    const effective =
+      window.__amaanConsentState.googleCmpManaged === true &&
+      typeof window.__amaanConsentState.googleCmpPurpose1Granted === 'boolean'
+        ? {
+            analyticsGranted: window.__amaanConsentState.googleCmpPurpose1Granted,
+            adStorageGranted: window.__amaanConsentState.googleCmpPurpose1Granted,
+          }
+        : resolveEffectiveConsentFlags(stored, restrictedRegion, effectiveStorageAvailable);
     window.__amaanConsentState.choice = stored;
     window.__amaanConsentState.storageAvailable = effectiveStorageAvailable;
     window.__amaanConsentState.analyticsGranted = effective.analyticsGranted;
@@ -465,7 +502,116 @@ export function saveCookieConsentChoice(choice: CookieConsentChoice): void {
   applyGoogleConsentUpdate(choice);
 }
 
+export function canShowGoogleRevocationMessage(): boolean {
+  if (typeof window === 'undefined') return false;
+  return typeof window.googlefc?.showRevocationMessage === 'function';
+}
+
+export function isGoogleCmpManagingRegion(): boolean {
+  if (typeof window === 'undefined') return false;
+  const state = getConsentRuntimeState();
+  if (state.googleCmpManaged === true) return true;
+  if (state.googleCmpManaged === false) return false;
+  if (state.restrictedRegion && canShowGoogleRevocationMessage()) {
+    return true;
+  }
+  return false;
+}
+
+function dispatchGoogleCmpStateChange(detail: {
+  googleCmpManaged: boolean;
+  purpose1Granted: boolean | null;
+}): void {
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
+  try {
+    window.dispatchEvent(new CustomEvent(GOOGLE_CMP_STATE_EVENT, { detail }));
+  } catch {
+    // Ignore CustomEvent issues in restricted/legacy environments
+  }
+}
+
+function handleTcfDataUpdate(tcData: TcfDataLike | null, success: boolean): void {
+  if (!success || !tcData || typeof window === 'undefined') return;
+
+  const state = getConsentRuntimeState();
+  if (tcData.gdprApplies !== true) {
+    if (state.googleCmpManaged) {
+      state.googleCmpManaged = false;
+      state.googleCmpPurpose1Granted = null;
+      dispatchGoogleCmpStateChange({ googleCmpManaged: false, purpose1Granted: null });
+    }
+    return;
+  }
+
+  state.googleCmpManaged = true;
+  const status = tcData.eventStatus;
+  if (status === 'tcloaded' || status === 'useractioncomplete') {
+    const purpose1Granted = tcData.purpose?.consents?.['1'] === true;
+    state.googleCmpPurpose1Granted = purpose1Granted;
+    // Do NOT overwrite Google Consent Mode signals managed natively by Google Privacy & messaging.
+    // Sync Microsoft Clarity strictly to real IAB TCF Purpose 1 (device storage) consent.
+    syncMicrosoftClarityWithConsent(purpose1Granted, purpose1Granted);
+    dispatchGoogleCmpStateChange({ googleCmpManaged: true, purpose1Granted });
+  } else {
+    dispatchGoogleCmpStateChange({
+      googleCmpManaged: true,
+      purpose1Granted: state.googleCmpPurpose1Granted ?? null,
+    });
+  }
+}
+
+function attachTcfListenerIfAvailable(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.__amaanTcfListenerRegistered) return true;
+  if (typeof window.__tcfapi !== 'function') return false;
+
+  window.__amaanTcfListenerRegistered = true;
+  try {
+    window.__tcfapi('addEventListener', 2, handleTcfDataUpdate);
+    return true;
+  } catch {
+    window.__amaanTcfListenerRegistered = false;
+    return false;
+  }
+}
+
+export function registerGoogleCmpConsentListener(): void {
+  if (typeof window === 'undefined') return;
+
+  // Attach immediately if __tcfapi is already available on the page.
+  attachTcfListenerIfAvailable();
+
+  if (window.__amaanGoogleCmpBridgeInstalled) return;
+  window.__amaanGoogleCmpBridgeInstalled = true;
+
+  window.googlefc = window.googlefc || {};
+  window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+
+  // Invoked natively by Google Privacy & messaging when TCF consent data is ready.
+  window.googlefc.callbackQueue.push({
+    CONSENT_DATA_READY: () => {
+      attachTcfListenerIfAvailable();
+      if (isGoogleCmpManagingRegion()) {
+        const state = getConsentRuntimeState();
+        dispatchGoogleCmpStateChange({
+          googleCmpManaged: true,
+          purpose1Granted: state.googleCmpPurpose1Granted ?? null,
+        });
+      }
+    },
+  });
+}
+
 export function openCookiePreferences(): void {
   if (typeof window === 'undefined') return;
+
+  // Prefer Google Privacy & messaging revocation dialog whenever it is managing EEA/UK/CH consent.
+  if (isGoogleCmpManagingRegion() && canShowGoogleRevocationMessage()) {
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(window.googlefc.showRevocationMessage!);
+    return;
+  }
+
   window.dispatchEvent(new CustomEvent(OPEN_COOKIE_PREFERENCES_EVENT));
 }

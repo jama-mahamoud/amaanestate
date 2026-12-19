@@ -3,36 +3,60 @@ import { Link } from 'react-router-dom';
 import { ShieldCheck, X } from 'lucide-react';
 import {
   CookieConsentChoice,
+  GOOGLE_CMP_STATE_EVENT,
   OPEN_COOKIE_PREFERENCES_EVENT,
   getStoredCookieConsent,
   installClarityConsentGuard,
+  isGoogleCmpManagingRegion,
+  registerGoogleCmpConsentListener,
   saveCookieConsentChoice,
 } from '../../lib/consentMode';
 
 export default function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
   const [currentChoice, setCurrentChoice] = useState<CookieConsentChoice | null>(null);
+  const [googleCmpManaged, setGoogleCmpManaged] = useState(false);
 
   useEffect(() => {
     installClarityConsentGuard();
+    registerGoogleCmpConsentListener();
+
+    const cmpActive = isGoogleCmpManagingRegion();
+    setGoogleCmpManaged(cmpActive);
+
     const existing = getStoredCookieConsent();
     setCurrentChoice(existing);
-    if (!existing) {
+    if (!existing && !cmpActive) {
       setVisible(true);
     }
 
     const handleOpenPreferences = () => {
+      if (isGoogleCmpManagingRegion()) {
+        setGoogleCmpManaged(true);
+        setVisible(false);
+        return;
+      }
       setCurrentChoice(getStoredCookieConsent());
       setVisible(true);
     };
 
+    const handleGoogleCmpStateChange = () => {
+      const managing = isGoogleCmpManagingRegion();
+      setGoogleCmpManaged(managing);
+      if (managing) {
+        setVisible(false);
+      }
+    };
+
     window.addEventListener(OPEN_COOKIE_PREFERENCES_EVENT, handleOpenPreferences);
+    window.addEventListener(GOOGLE_CMP_STATE_EVENT, handleGoogleCmpStateChange);
     return () => {
       window.removeEventListener(OPEN_COOKIE_PREFERENCES_EVENT, handleOpenPreferences);
+      window.removeEventListener(GOOGLE_CMP_STATE_EVENT, handleGoogleCmpStateChange);
     };
   }, []);
 
-  if (!visible) return null;
+  if (googleCmpManaged || !visible) return null;
 
   const handleSelect = (choice: CookieConsentChoice) => {
     saveCookieConsentChoice(choice);

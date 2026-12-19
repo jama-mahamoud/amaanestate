@@ -9,6 +9,8 @@
           var OVERRIDE_KEY = 'amaan_internal_traffic_override';
           var w = window;
           w.dataLayer = w.dataLayer || [];
+          w.googlefc = w.googlefc || {};
+          w.googlefc.callbackQueue = w.googlefc.callbackQueue || [];
 
           try {
             var search = w.location.search || '';

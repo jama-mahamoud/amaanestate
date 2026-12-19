@@ -7,12 +7,17 @@ import { beforeEach, describe, it } from 'node:test';
 import {
   CLARITY_PROJECT_TAG_URL,
   COOKIE_CONSENT_STORAGE_KEY,
+  GOOGLE_CMP_STATE_EVENT,
+  OPEN_COOKIE_PREFERENCES_EVENT,
   applyGoogleConsentUpdate,
   getConsentRuntimeState,
   getStoredCookieConsent,
   installClarityConsentGuard,
+  isGoogleCmpManagingRegion,
   isMicrosoftClarityUrl,
   isRestrictedConsentCountryCode,
+  openCookiePreferences,
+  registerGoogleCmpConsentListener,
   resetConsentRuntimeForTests,
   resolveEffectiveConsentFlags,
   saveCookieConsentChoice,
@@ -688,11 +693,125 @@ describe('Priority 1 Consent & Privacy Remediation: Policy Disclosures & /correc
     assert.equal(cookieText.includes('_clck'), true);
     assert.equal(cookieText.includes('Essential Only'), true);
     assert.equal(cookieText.includes('Accept All Cookies'), true);
-    // Must not falsely claim all GTM signals are blocked or claim Google-certified TCF CMP
-    assert.equal(/IAB TCF|Google-certified CMP/i.test(cookieText), false);
+    // Must not falsely claim all GTM signals are blocked or falsely claim certified CMP is already active/certified
+    assert.equal(/Google-certified CMP is active|already certified/i.test(cookieText), false);
+    assert.equal(cookieText.includes('Google AdSense Privacy & messaging'), true);
+    assert.equal(cookieText.includes('when enabled in our AdSense account'), true);
+    assert.equal(cookieText.includes('suppresses its custom banner to avoid duplicate prompts'), true);
     assert.equal(
       cookieText.includes('rather than blocking every cookieless GTM network signal'),
       true
     );
+  });
+
+  it('interoperates with Google Privacy & messaging (googlefc / __tcfapi): suppresses duplicate banner, syncs Clarity to TCF Purpose 1, and delegates revocation', () => {
+    resetConsentRuntimeForTests();
+    const env = createSimulatedDomEnvironment({
+      savedConsent: null,
+      regionMeta: 'eea-restricted',
+      timeZone: 'Europe/Berlin',
+    });
+
+    const dispatchedEvents: string[] = [];
+    let revocationInvoked = 0;
+    let tcfCallback: ((tcData: any, success: boolean) => void) | null = null;
+    const fcQueue: Array<any> = [];
+
+    env.mockWindow.CustomEvent = class MockCustomEvent {
+      type: string;
+      detail: unknown;
+      constructor(type: string, init?: { detail?: unknown }) {
+        this.type = type;
+        this.detail = init?.detail;
+      }
+    };
+    env.mockWindow.dispatchEvent = (ev: any) => {
+      dispatchedEvents.push(ev?.type);
+      return true;
+    };
+    env.mockWindow.googlefc = {
+      callbackQueue: {
+        push: (item: any) => {
+          fcQueue.push(item);
+          if (typeof item === 'function') item();
+          return fcQueue.length;
+        },
+      },
+      showRevocationMessage: () => {
+        revocationInvoked++;
+      },
+    };
+    env.mockWindow.__tcfapi = (cmd: string, _ver: number, cb: (tcData: any, success: boolean) => void) => {
+      if (cmd === 'addEventListener') {
+        tcfCallback = cb;
+      }
+    };
+
+    const g = globalThis as any;
+    const prevWindow = g.window;
+    const prevDocument = g.document;
+    const prevNode = g.Node;
+    const prevCustomEvent = g.CustomEvent;
+
+    try {
+      g.window = env.mockWindow;
+      g.document = env.mockDocument;
+      g.Node = env.MockNode;
+      g.CustomEvent = env.mockWindow.CustomEvent;
+
+      installClarityConsentGuard();
+      registerGoogleCmpConsentListener();
+
+      // Simulate Google CMP firing TCF Purpose 1 = denied (EEA/UK/CH user rejected storage)
+      assert.ok(tcfCallback, 'Expected __tcfapi addEventListener callback to be registered');
+      tcfCallback!(
+        {
+          gdprApplies: true,
+          eventStatus: 'useractioncomplete',
+          purpose: { consents: { '1': false } },
+        },
+        true
+      );
+      assert.equal(isGoogleCmpManagingRegion(), true);
+      assert.equal(getConsentRuntimeState().analyticsGranted, false);
+      assert.equal(dispatchedEvents.includes(GOOGLE_CMP_STATE_EVENT), true);
+
+      const blockedClarity = env.mockDocument.createElement('script');
+      blockedClarity.src = CLARITY_PROJECT_TAG_URL;
+      env.headNode.appendChild(blockedClarity);
+      assert.equal(env.headNode.children.some((n) => isMicrosoftClarityUrl(n.src)), false);
+
+      // Footer Cookie Preferences delegates to Google's showRevocationMessage API instead of opening custom banner
+      openCookiePreferences();
+      assert.equal(revocationInvoked, 1);
+      assert.equal(dispatchedEvents.includes(OPEN_COOKIE_PREFERENCES_EVENT), false);
+
+      // Simulate user granting Purpose 1 via Google CMP revocation dialog -> Clarity unblocks once
+      tcfCallback!(
+        {
+          gdprApplies: true,
+          eventStatus: 'useractioncomplete',
+          purpose: { consents: { '1': true } },
+        },
+        true
+      );
+      assert.equal(getConsentRuntimeState().analyticsGranted, true);
+      assert.equal(
+        env.headNode.children.filter((n) => isMicrosoftClarityUrl(n.src)).length,
+        1
+      );
+
+      // Outside GDPR / when Google CMP is absent, footer Cookie Preferences falls back to custom banner
+      tcfCallback!({ gdprApplies: false, eventStatus: 'tcloaded' }, true);
+      assert.equal(isGoogleCmpManagingRegion(), false);
+      delete env.mockWindow.googlefc.showRevocationMessage;
+      openCookiePreferences();
+      assert.equal(dispatchedEvents.includes(OPEN_COOKIE_PREFERENCES_EVENT), true);
+    } finally {
+      g.window = prevWindow;
+      g.document = prevDocument;
+      g.Node = prevNode;
+      g.CustomEvent = prevCustomEvent;
+    }
   });
 });
