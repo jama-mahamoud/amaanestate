@@ -526,7 +526,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
                 { strong: 'Cookies, Browser Storage & Tagging: ' },
                 'Browser storage (',
                 { code: 'localStorage' },
-                ') is used for essential session persistence when signed in and for saving your Cookie & Privacy Preferences choice. Site pages also load Google Tag Manager to manage Google Analytics 4 and—where analytics consent is granted—Microsoft Clarity behavioral usability diagnostics, while eligible supported-language editorial pages load Google AdSense as detailed in our ',
+                ') is used for essential session persistence when signed in and for storing Google Privacy & messaging consent-state indicators (without storing personal profiles). Site pages also load Google Tag Manager to manage Google Analytics 4 and—where analytics consent is granted—Microsoft Clarity behavioral usability diagnostics, while eligible supported-language editorial pages load Google AdSense and its Privacy & messaging consent platform as detailed in our ',
                 { link: { label: 'Cookie Policy', href: '/cookie-policy' } },
                 '.',
               ],
@@ -637,12 +637,31 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
         ],
       },
       {
-        heading: '8. User Rights & Privacy Requests',
+        heading: '8. User Rights, US State Privacy Rights & Global Privacy Control',
         blocks: [
           {
             type: 'p',
             parts: [
-              'Depending on your country or region of residence, you may have legal rights regarding personal information held about you—such as requesting access to your submitted data, requesting correction of inaccurate information, opting out of newsletter communications, or requesting deletion of contact inquiries or account records.',
+              'Depending on your country or US state of residence (including Alabama, California, Colorado, Connecticut, Delaware, Florida, Indiana, Iowa, Kentucky, Louisiana, Maryland, Minnesota, Montana, Nebraska, New Hampshire, New Jersey, Oklahoma, Oregon, Rhode Island, Tennessee, Texas, Utah, Vermont, Virginia, and other applicable jurisdictions), you may have legal rights regarding personal information—such as requesting access, correction, portability, or deletion of submitted records, opting out of newsletter communications, or opting out of the “sale” or “sharing” of personal information and targeted advertising.',
+            ],
+          },
+          {
+            type: 'p',
+            parts: [
+              { strong: 'Global Privacy Control (GPC) & US State Opt-Outs: ' },
+              'AmaanEstate honors the browser-based Global Privacy Control (',
+              { code: 'navigator.globalPrivacyControl' },
+              ') signal client-side across both AdSense-eligible and non-AdSense pages by defaulting advertising storage signals (',
+              { code: 'ad_storage' },
+              ', ',
+              { code: 'ad_user_data' },
+              ', and ',
+              { code: 'ad_personalization' },
+              ') to denied with ',
+              { code: 'ads_data_redaction' },
+              ' enabled, and blocking Microsoft Clarity from loading unless an affirmative consent override applies. On eligible AdSense pages, Google AdSense also processes applicable GPC signals and—when enabled in our AdSense account—displays Google’s official US state regulations message and “Do Not Sell or Share My Personal Information” link using the IAB Global Privacy Platform (',
+              { code: '__gpp' },
+              '). We do not discriminate against visitors who exercise privacy rights.',
             ],
           },
           {
@@ -801,7 +820,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
               [
                 'Google Tag Manager loads with Google Consent Mode v2 signals initialized before tag execution. Under Consent Mode v2, when analytics storage is denied, Google Analytics 4 adjusts tag behavior to avoid setting optional analytics cookies, and AmaanEstate blocks Microsoft Clarity from loading whenever ',
                 { code: 'analytics_storage' },
-                ' is denied (including visitors selecting "Essential Only" and unconsented visitors in the EEA, the UK, and Switzerland).',
+                ' is denied (including unconsented visitors and users who decline storage in the EEA, the UK, and Switzerland, as well as any browser where an existing prior denial is stored).',
               ],
             ],
           },
@@ -831,12 +850,12 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
             type: 'ul',
             items: [
               [
-                { strong: 'Session & Preference Technologies: ' },
-                'Temporary browser states clear when your session ends, while your consent selection (',
+                { strong: 'Session & Consent State Storage: ' },
+                'Temporary browser states clear when your session ends, while Google’s Privacy & messaging CMP stores regional consent records according to Google’s retention practices and a local flag (',
+                { code: 'amaan_google_cmp_active_v1' },
+                ') ensures reload requests fail closed in the EEA, the UK, and Switzerland until Google’s CMP delivers the current consent decision. Any previously stored legacy opt-out preference (',
                 { code: 'amaan_cookie_consent_v1' },
-                ') persists in ',
-                { code: 'localStorage' },
-                ' so your preference is remembered across refreshes and visits until you change it.',
+                ') continues to be respected if present.',
               ],
               [
                 { strong: 'Persistent Authentication Storage: ' },
@@ -867,8 +886,12 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
             type: 'ul',
             items: [
               [
-                { strong: 'AmaanEstate Cookie Preferences Control: ' },
-                'Use the "Cookie Preferences" button in the site footer at any time. Where Google AdSense Privacy & messaging is active for visitors in the EEA, the UK, or Switzerland, selecting "Cookie Preferences" re-opens Google’s consent management dialog so you can review or revoke choices. On other pages and outside those regions (or when Google’s consent message is not active on the page), "Cookie Preferences" opens AmaanEstate’s Cookie & Privacy Preferences banner to choose "Accept All Cookies" or "Essential Only," updating Google Consent Mode v2 signals and enabling or blocking Microsoft Clarity.',
+                { strong: 'Google Privacy & Messaging Consent Control: ' },
+                'On eligible AdSense pages for visitors in the EEA, the UK, and Switzerland, consent collection and withdrawal are managed by Google AdSense Privacy & messaging (',
+                { code: 'googlefc' },
+                ' / ',
+                { code: '__tcfapi' },
+                '). Where active, selecting "Cookie Preferences" in the site footer re-opens Google’s official consent dialog so you can review, change, or withdraw your choices at any time. AmaanEstate does not display a duplicate custom cookie banner.',
               ],
               [
                 { strong: 'Browser Privacy Controls: ' },
@@ -922,7 +945,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
               { code: 'localStorage' },
               ') or blocking all site data will prevent account sign-in sessions from persisting and may limit access to the ',
               { link: { label: 'My Account', href: '/account' } },
-              ' or administrative publishing tools. Selecting "Essential Only" or blocking advertising cookies does not prevent public pages from loading.',
+              ' or administrative publishing tools. Declining optional or advertising cookies does not prevent public pages from loading.',
             ],
           },
         ],
@@ -933,6 +956,7 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
           {
             type: 'p',
             parts: [
+              { strong: 'EEA, UK & Switzerland: ' },
               'Visitors in the European Economic Area (EEA), the United Kingdom, and Switzerland have Consent Mode v2 signals (',
               { code: 'ad_storage' },
               ', ',
@@ -941,7 +965,35 @@ export const TRUST_DOCUMENTS: Record<string, TrustDocument> = {
               { code: 'ad_personalization' },
               ', and ',
               { code: 'analytics_storage' },
-              ') defaulted to denied—and Microsoft Clarity blocked from loading—until explicit consent is granted. When Google AdSense Privacy & messaging is enabled on eligible AdSense pages in those regions, AmaanEstate automatically suppresses its custom banner to avoid duplicate prompts, lets Google’s message govern regional advertising consent, and syncs Microsoft Clarity strictly to device-storage consent (TCF Purpose 1). Outside those regions—or on pages where Google’s consent message is not active—measurement defaults to permitted outside EEA/UK/CH unless you select "Essential Only." Note that Google Tag Manager loads to apply Consent Mode signals across Google tags; when analytics or advertising storage is denied, Google Consent Mode v2 instructs Google tags not to use analytics/ad storage cookies rather than blocking every cookieless GTM network signal. You can revisit and change your choice anytime using the "Cookie Preferences" control in the footer.',
+              ') defaulted to denied—and Microsoft Clarity blocked from loading—until explicit consent is granted through Google AdSense Privacy & messaging on eligible AdSense pages (synced to IAB TCF Purpose 1 device-storage consent).',
+            ],
+          },
+          {
+            type: 'p',
+            parts: [
+              { strong: 'Regulated US States & Global Privacy Control (GPC): ' },
+              'When a browser transmits a Global Privacy Control signal (',
+              { code: 'navigator.globalPrivacyControl' },
+              '), AmaanEstate defaults ',
+              { code: 'ad_storage' },
+              ', ',
+              { code: 'ad_user_data' },
+              ', and ',
+              { code: 'ad_personalization' },
+              ' to denied with ',
+              { code: 'ads_data_redaction' },
+              ' enabled and blocks Microsoft Clarity across the site. On eligible AdSense pages, Google’s US state regulations message and IAB Global Privacy Platform (',
+              { code: '__gpp' },
+              ') opt-out link interoperate with our client-side Clarity guard when enabled in our AdSense account.',
+            ],
+          },
+          {
+            type: 'p',
+            parts: [
+              { strong: 'Non-AdSense Pages & Rest of World: ' },
+              'Non-AdSense pages (including policy, contact, newsletter, advertising, market-directory, account, search, admin, and Somali-language pages) do not load AdSense or Google’s ad-tech CMP dialog and remain failed-closed in EEA/UK/CH and under GPC with Microsoft Clarity blocked. To review or change Google’s regional consent dialog, visit an eligible content page such as the ',
+              { link: { label: 'AmaanEstate Homepage', href: '/' } },
+              ' and use the footer “Cookie Preferences” control (EEA/UK/CH) or Google’s US privacy choices link (when active). Outside EEA/UK/CH and supported US states, visitors can manage tracking via browser privacy controls, Google Ads Settings, or the industry opt-out links above. Note that Google Tag Manager loads to apply Consent Mode signals across Google tags; when analytics or advertising storage is denied, Google Consent Mode v2 instructs Google tags not to use analytics/ad storage cookies rather than blocking every cookieless GTM network signal.',
             ],
           },
         ],

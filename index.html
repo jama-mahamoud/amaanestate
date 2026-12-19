@@ -59,11 +59,13 @@
           }
 
           var savedConsent = null;
+          var googleCmpActiveStored = false;
           var storageAvailable = true;
           try {
             if (!w.localStorage || typeof w.localStorage.getItem !== 'function') {
               storageAvailable = false;
             } else {
+              googleCmpActiveStored = w.localStorage.getItem('amaan_google_cmp_active_v1') === '1';
               var rawConsent = w.localStorage.getItem('amaan_cookie_consent_v1');
               if (rawConsent === 'all' || rawConsent === 'essential') {
                 savedConsent = rawConsent;
@@ -72,6 +74,7 @@
           } catch (storageErr) {
             storageAvailable = false;
             savedConsent = null;
+            googleCmpActiveStored = false;
           }
 
           var eeaRegions = ['AT','BE','BG','CH','CY','CZ','DE','DK','EE','ES','FI','FR','GB','GR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK'];
@@ -102,24 +105,47 @@
             }
           }
 
+          var gpcActive = false;
+          try {
+            gpcActive = Boolean(w.navigator && w.navigator.globalPrivacyControl === true);
+          } catch (gpcErr) {
+            gpcActive = false;
+          }
+
+          // Never let a stale legacy custom-banner 'all' choice override Google CMP in EEA/UK/CH on reload.
+          var effectiveSavedConsent =
+            googleCmpActiveStored && isRestrictedRegion ? null : savedConsent;
+
           var analyticsGranted =
-            savedConsent === 'all'
+            effectiveSavedConsent === 'all'
               ? true
-              : savedConsent === 'essential' || !storageAvailable
+              : effectiveSavedConsent === 'essential' || !storageAvailable
+              ? false
+              : !isRestrictedRegion;
+
+          var adStorageGranted =
+            effectiveSavedConsent === 'all'
+              ? true
+              : effectiveSavedConsent === 'essential' || !storageAvailable || gpcActive
               ? false
               : !isRestrictedRegion;
 
           w.__amaanConsentState = {
-            choice: savedConsent,
+            choice: effectiveSavedConsent,
             analyticsGranted: analyticsGranted,
-            adStorageGranted: analyticsGranted,
+            adStorageGranted: adStorageGranted,
             restrictedRegion: isRestrictedRegion,
             storageAvailable: storageAvailable,
             clarityScriptUrl: null,
-            blockedClarityScripts: []
+            blockedClarityScripts: [],
+            googleCmpManaged: googleCmpActiveStored && isRestrictedRegion ? true : null,
+            googleCmpPurpose1Granted: null,
+            gpcActive: gpcActive,
+            usOptOutActive: gpcActive
           };
 
-          if (savedConsent === 'all') {
+          if (effectiveSavedConsent === 'all') {
+            gtag('set', 'ads_data_redaction', false);
             gtag('consent', 'default', {
               ad_storage: 'granted',
               ad_user_data: 'granted',
@@ -127,7 +153,8 @@
               analytics_storage: 'granted',
               wait_for_update: 500
             });
-          } else if (savedConsent === 'essential' || !storageAvailable) {
+          } else if (effectiveSavedConsent === 'essential' || !storageAvailable) {
+            gtag('set', 'ads_data_redaction', true);
             gtag('consent', 'default', {
               ad_storage: 'denied',
               ad_user_data: 'denied',
@@ -135,14 +162,32 @@
               analytics_storage: 'denied',
               wait_for_update: 500
             });
-          } else {
+          } else if (gpcActive) {
+            gtag('set', 'ads_data_redaction', true);
             gtag('consent', 'default', {
               ad_storage: 'denied',
               ad_user_data: 'denied',
               ad_personalization: 'denied',
               analytics_storage: 'denied',
               region: eeaRegions,
+              wait_for_update: 2000
+            });
+            gtag('consent', 'default', {
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied',
+              analytics_storage: 'granted',
               wait_for_update: 500
+            });
+          } else {
+            gtag('set', 'ads_data_redaction', isRestrictedRegion);
+            gtag('consent', 'default', {
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied',
+              analytics_storage: 'denied',
+              region: eeaRegions,
+              wait_for_update: 2000
             });
             gtag('consent', 'default', {
               ad_storage: 'granted',
@@ -154,7 +199,7 @@
           }
 
           // Local defense-in-depth guard: block Microsoft Clarity script injection via GTM whenever analytics_storage is denied
-          // and prevent duplicate Clarity tag insertion when granted
+          // or a browser GPC / US state opt-out signal is active, and prevent duplicate Clarity tag insertion when granted
           if (!w.__amaanClarityGuardInstalled && typeof Node !== 'undefined') {
             w.__amaanClarityGuardInstalled = true;
             var origAppendChild = Node.prototype.appendChild;
@@ -170,7 +215,9 @@
             var handleClarityInsertion = function (node) {
               var src = node.src || (node.getAttribute ? node.getAttribute('src') : '') || '';
               var st = w.__amaanConsentState;
-              if (st && st.analyticsGranted === true) {
+              var explicitTcfGrant = Boolean(st && st.googleCmpManaged === true && st.googleCmpPurpose1Granted === true);
+              var blockedByUsOptOut = Boolean(st && !explicitTcfGrant && (st.gpcActive === true || st.usOptOutActive === true));
+              if (st && st.analyticsGranted === true && !blockedByUsOptOut) {
                 if (
                   isClarityTagUrl(src) &&
                   typeof document !== 'undefined' &&

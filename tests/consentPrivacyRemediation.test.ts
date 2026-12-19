@@ -7,12 +7,14 @@ import { beforeEach, describe, it } from 'node:test';
 import {
   CLARITY_PROJECT_TAG_URL,
   COOKIE_CONSENT_STORAGE_KEY,
+  GOOGLE_CMP_ACTIVE_STORAGE_KEY,
   GOOGLE_CMP_STATE_EVENT,
-  OPEN_COOKIE_PREFERENCES_EVENT,
   applyGoogleConsentUpdate,
+  evaluateGppUsOptOut,
   getConsentRuntimeState,
   getStoredCookieConsent,
   installClarityConsentGuard,
+  isClarityPermitted,
   isGoogleCmpManagingRegion,
   isMicrosoftClarityUrl,
   isRestrictedConsentCountryCode,
@@ -691,16 +693,29 @@ describe('Priority 1 Consent & Privacy Remediation: Policy Disclosures & /correc
     assert.equal(cookieText.includes('Microsoft Clarity'), true);
     assert.equal(cookieText.includes('Google Analytics 4'), true);
     assert.equal(cookieText.includes('_clck'), true);
-    assert.equal(cookieText.includes('Essential Only'), true);
-    assert.equal(cookieText.includes('Accept All Cookies'), true);
+    assert.equal(cookieText.includes('Essential Only'), false);
+    assert.equal(cookieText.includes('Accept All Cookies'), false);
+    assert.equal(cookieText.includes('Cookie & Privacy Preferences'), false);
     // Must not falsely claim all GTM signals are blocked or falsely claim certified CMP is already active/certified
     assert.equal(/Google-certified CMP is active|already certified/i.test(cookieText), false);
     assert.equal(cookieText.includes('Google AdSense Privacy & messaging'), true);
     assert.equal(cookieText.includes('when enabled in our AdSense account'), true);
-    assert.equal(cookieText.includes('suppresses its custom banner to avoid duplicate prompts'), true);
+    assert.equal(cookieText.includes('does not display a duplicate custom cookie banner'), true);
+    assert.equal(cookieText.includes('remain failed-closed in EEA/UK/CH'), true);
     assert.equal(
       cookieText.includes('rather than blocking every cookieless GTM network signal'),
       true
+    );
+    assert.equal(privacyText.includes('Global Privacy Control'), true);
+    assert.equal(privacyText.includes('navigator.globalPrivacyControl'), true);
+    assert.equal(privacyText.includes('__gpp'), true);
+    assert.equal(cookieText.includes('__gpp'), true);
+    assert.equal(cookieText.includes('Global Privacy Control'), true);
+    assert.equal(cookieText.includes('AmaanEstate Homepage'), true);
+    assert.equal(
+      fs.existsSync(path.join(ROOT_DIR, 'src/components/legal/CookieConsentBanner.tsx')),
+      false,
+      'Custom CookieConsentBanner.tsx must not exist'
     );
   });
 
@@ -781,10 +796,11 @@ describe('Priority 1 Consent & Privacy Remediation: Policy Disclosures & /correc
       env.headNode.appendChild(blockedClarity);
       assert.equal(env.headNode.children.some((n) => isMicrosoftClarityUrl(n.src)), false);
 
-      // Footer Cookie Preferences delegates to Google's showRevocationMessage API instead of opening custom banner
-      openCookiePreferences();
+      // Footer Cookie Preferences delegates to Google's showRevocationMessage API with no custom popup event
+      const openedViaGoogle = openCookiePreferences();
+      assert.equal(openedViaGoogle, true);
       assert.equal(revocationInvoked, 1);
-      assert.equal(dispatchedEvents.includes(OPEN_COOKIE_PREFERENCES_EVENT), false);
+      assert.equal(dispatchedEvents.includes('amaan:open-cookie-preferences'), false);
 
       // Simulate user granting Purpose 1 via Google CMP revocation dialog -> Clarity unblocks once
       tcfCallback!(
@@ -801,17 +817,241 @@ describe('Priority 1 Consent & Privacy Remediation: Policy Disclosures & /correc
         1
       );
 
-      // Outside GDPR / when Google CMP is absent, footer Cookie Preferences falls back to custom banner
+      // Outside GDPR / when Google CMP is absent, openCookiePreferences returns false and opens no custom popup
       tcfCallback!({ gdprApplies: false, eventStatus: 'tcloaded' }, true);
       assert.equal(isGoogleCmpManagingRegion(), false);
       delete env.mockWindow.googlefc.showRevocationMessage;
-      openCookiePreferences();
-      assert.equal(dispatchedEvents.includes(OPEN_COOKIE_PREFERENCES_EVENT), true);
+      const openedWithoutGoogle = openCookiePreferences();
+      assert.equal(openedWithoutGoogle, false);
+      assert.equal(dispatchedEvents.includes('amaan:open-cookie-preferences'), false);
     } finally {
       g.window = prevWindow;
       g.document = prevDocument;
       g.Node = prevNode;
       g.CustomEvent = prevCustomEvent;
+    }
+  });
+
+  it('fails closed on reload when Google CMP is active even if legacy custom-banner consent was "all", sets ads_data_redaction, and handles CONSENT_MODE_DATA_READY', () => {
+    const scriptCode = extractInlineConsentScript();
+    const env = createSimulatedDomEnvironment({
+      savedConsent: 'all',
+      regionMeta: 'eea-restricted',
+      timeZone: 'Europe/Zurich',
+    });
+    env.storageMap.set(GOOGLE_CMP_ACTIVE_STORAGE_KEY, '1');
+
+    vm.runInNewContext(scriptCode, {
+      window: env.mockWindow,
+      document: env.mockDocument,
+      Node: env.MockNode,
+      Intl: env.MockIntl,
+      URLSearchParams,
+    });
+
+    // Must fail closed on reload in EEA/UK/CH until live Google CMP responds
+    assert.equal(env.mockWindow.__amaanConsentState.analyticsGranted, false);
+    assert.equal(env.mockWindow.__amaanConsentState.googleCmpManaged, true);
+
+    const eeaDefault = env.mockWindow.dataLayer.find(
+      (e: any) => e?.[0] === 'consent' && e?.[1] === 'default' && Array.isArray(e?.[2]?.region)
+    );
+    assert.ok(eeaDefault, 'Expected EEA/UK/CH regional consent default');
+    assert.equal(eeaDefault[2].ad_storage, 'denied');
+    assert.equal(eeaDefault[2].analytics_storage, 'denied');
+    assert.equal(eeaDefault[2].wait_for_update, 2000);
+
+    const redactionCall = env.mockWindow.dataLayer.find(
+      (e: any) => e?.[0] === 'set' && e?.[1] === 'ads_data_redaction'
+    );
+    assert.ok(redactionCall);
+    assert.equal(redactionCall[2], true);
+
+    // CONSENT_MODE_DATA_READY handles Consent Mode values when __tcfapi has not fired yet
+    const g = globalThis as any;
+    const prevWindow = g.window;
+    const prevDocument = g.document;
+    const prevNode = g.Node;
+    const prevCustomEvent = g.CustomEvent;
+
+    try {
+      let modeReadyCb: (() => void) | null = null;
+      env.mockWindow.CustomEvent = class MockCustomEvent {
+        type: string;
+        detail: unknown;
+        constructor(type: string, init?: { detail?: unknown }) {
+          this.type = type;
+          this.detail = init?.detail;
+        }
+      };
+      env.mockWindow.googlefc = {
+        callbackQueue: {
+          push: (entry: any) => {
+            if (entry && typeof entry.CONSENT_MODE_DATA_READY === 'function') {
+              modeReadyCb = entry.CONSENT_MODE_DATA_READY;
+            }
+            return 1;
+          },
+        },
+        getGoogleConsentModeValues: () => ({
+          analyticsStoragePurposeConsentStatus: 'DENIED',
+        }),
+      };
+
+      g.window = env.mockWindow;
+      g.document = env.mockDocument;
+      g.Node = env.MockNode;
+      g.CustomEvent = env.mockWindow.CustomEvent;
+
+      resetConsentRuntimeForTests();
+      env.mockWindow.__amaanConsentState.googleCmpManaged = true;
+      registerGoogleCmpConsentListener();
+      assert.ok(modeReadyCb, 'Expected CONSENT_MODE_DATA_READY callback to be queued');
+      modeReadyCb!();
+      assert.equal(getConsentRuntimeState().analyticsGranted, false);
+      assert.equal(env.storageMap.has(COOKIE_CONSENT_STORAGE_KEY), false);
+    } finally {
+      g.window = prevWindow;
+      g.document = prevDocument;
+      g.Node = prevNode;
+      g.CustomEvent = prevCustomEvent;
+    }
+  });
+
+  it('honors Global Privacy Control (GPC) and read-only IAB GPP (__gpp) US state opt-outs for ad storage and Microsoft Clarity', () => {
+    const scriptCode = extractInlineConsentScript();
+
+    // 1) US visitor with navigator.globalPrivacyControl === true
+    const gpcUsEnv = createSimulatedDomEnvironment({
+      savedConsent: null,
+      regionMeta: 'standard',
+      timeZone: 'America/Los_Angeles',
+    });
+    gpcUsEnv.mockWindow.navigator = { globalPrivacyControl: true };
+
+    vm.runInNewContext(scriptCode, {
+      window: gpcUsEnv.mockWindow,
+      document: gpcUsEnv.mockDocument,
+      Node: gpcUsEnv.MockNode,
+      Intl: gpcUsEnv.MockIntl,
+      URLSearchParams,
+    });
+
+    assert.equal(gpcUsEnv.mockWindow.__amaanConsentState.gpcActive, true);
+    assert.equal(gpcUsEnv.mockWindow.__amaanConsentState.usOptOutActive, true);
+    assert.equal(gpcUsEnv.mockWindow.__amaanConsentState.adStorageGranted, false);
+    assert.equal(gpcUsEnv.mockWindow.__amaanConsentState.analyticsGranted, true);
+
+    const gpcRedaction = gpcUsEnv.mockWindow.dataLayer.find(
+      (e: any) => e?.[0] === 'set' && e?.[1] === 'ads_data_redaction'
+    );
+    assert.ok(gpcRedaction);
+    assert.equal(gpcRedaction[2], true);
+
+    const gpcGlobalDefault = gpcUsEnv.mockWindow.dataLayer.find(
+      (e: any) => e?.[0] === 'consent' && e?.[1] === 'default' && !Array.isArray(e?.[2]?.region)
+    );
+    assert.ok(gpcGlobalDefault);
+    assert.equal(gpcGlobalDefault[2].ad_storage, 'denied');
+    assert.equal(gpcGlobalDefault[2].ad_user_data, 'denied');
+    assert.equal(gpcGlobalDefault[2].ad_personalization, 'denied');
+    assert.equal(gpcGlobalDefault[2].analytics_storage, 'granted');
+
+    // Clarity MUST be blocked when GPC is active
+    const blockedGpcClarity = gpcUsEnv.mockDocument.createElement('script');
+    blockedGpcClarity.src = CLARITY_PROJECT_TAG_URL;
+    gpcUsEnv.headNode.appendChild(blockedGpcClarity);
+    assert.equal(gpcUsEnv.headNode.children.some((n) => isMicrosoftClarityUrl(n.src)), false);
+
+    // 2) Pure GPP evaluation matches IAB spec: 1 = opted out, 2 = did not opt out, 0 = N/A
+    assert.deepEqual(evaluateGppUsOptOut({ applicableSections: [2], parsedSections: {} }), {
+      usApplicable: false,
+      optedOut: false,
+    });
+    assert.deepEqual(
+      evaluateGppUsOptOut({
+        applicableSections: [8],
+        parsedSections: { usca: { SaleOptOut: 2, SharingOptOut: 2, Gpc: false } },
+      }),
+      { usApplicable: true, optedOut: false }
+    );
+    assert.deepEqual(
+      evaluateGppUsOptOut({
+        applicableSections: [7],
+        parsedSections: { usnat: { TargetedAdvertisingOptOut: 1 } },
+      }),
+      { usApplicable: true, optedOut: true }
+    );
+
+    // 3) Live __gpp opt-out event strips & blocks Clarity without overwriting native Google Consent Mode
+    resetConsentRuntimeForTests();
+    const gppEnv = createSimulatedDomEnvironment({
+      savedConsent: null,
+      regionMeta: 'standard',
+      timeZone: 'America/Los_Angeles',
+    });
+    gppEnv.mockWindow.navigator = { globalPrivacyControl: false };
+    let gppCallback: ((data: any, success: boolean) => void) | null = null;
+    gppEnv.mockWindow.__gpp = (cmd: string, cb?: (data: any, success: boolean) => void) => {
+      if (cmd === 'addEventListener' && typeof cb === 'function') {
+        gppCallback = cb;
+      }
+    };
+
+    const g = globalThis as any;
+    const prevWindow = g.window;
+    const prevDocument = g.document;
+    const prevNode = g.Node;
+
+    try {
+      g.window = gppEnv.mockWindow;
+      g.document = gppEnv.mockDocument;
+      g.Node = gppEnv.MockNode;
+
+      installClarityConsentGuard();
+      registerGoogleCmpConsentListener();
+      assert.ok(gppCallback, 'Expected __gpp addEventListener callback to be registered');
+
+      // Initially permitted before opt-out
+      const initialClarity = gppEnv.mockDocument.createElement('script');
+      initialClarity.src = CLARITY_PROJECT_TAG_URL;
+      gppEnv.headNode.appendChild(initialClarity);
+      assert.equal(gppEnv.headNode.children.filter((n) => isMicrosoftClarityUrl(n.src)).length, 1);
+
+      // User opts out via Google US state regulations dialog (SaleOptOut = 1)
+      gppCallback!(
+        {
+          eventName: 'signalStatus',
+          pingData: {
+            applicableSections: [8],
+            parsedSections: { usca: { SaleOptOut: 1, SharingOptOut: 2, Gpc: false } },
+          },
+        },
+        true
+      );
+      assert.equal(getConsentRuntimeState().usOptOutActive, true);
+      assert.equal(getConsentRuntimeState().adStorageGranted, false);
+      assert.equal(isClarityPermitted(getConsentRuntimeState()), false);
+      assert.equal(gppEnv.headNode.children.some((n) => isMicrosoftClarityUrl(n.src)), false);
+
+      // User reverses opt-out (SaleOptOut = 2, SharingOptOut = 2) -> Clarity restores once
+      gppCallback!(
+        {
+          eventName: 'signalStatus',
+          pingData: {
+            applicableSections: [8],
+            parsedSections: { usca: { SaleOptOut: 2, SharingOptOut: 2, Gpc: false } },
+          },
+        },
+        true
+      );
+      assert.equal(getConsentRuntimeState().usOptOutActive, false);
+      assert.equal(isClarityPermitted(getConsentRuntimeState()), true);
+      assert.equal(gppEnv.headNode.children.filter((n) => isMicrosoftClarityUrl(n.src)).length, 1);
+    } finally {
+      g.window = prevWindow;
+      g.document = prevDocument;
+      g.Node = prevNode;
     }
   });
 });

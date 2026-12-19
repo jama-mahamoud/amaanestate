@@ -770,7 +770,15 @@ describe('Final Remediation: Consent Mode v2, Security Headers, Market Prose, Se
     assert.equal(indexHtml.includes('ad_personalization'), true);
 
     const layoutSrc = readWorkspaceFile('src/components/layout/Layout.tsx');
-    assert.equal(layoutSrc.includes('CookieConsentBanner'), true);
+    assert.equal(layoutSrc.includes('CookieConsentBanner'), false);
+    assert.equal(
+      fs.existsSync(path.join(ROOT_DIR, 'src/components/legal/CookieConsentBanner.tsx')),
+      false,
+      'Custom CookieConsentBanner.tsx must be deleted'
+    );
+    assert.equal(layoutSrc.includes('installClarityConsentGuard'), true);
+    assert.equal(layoutSrc.includes('registerGoogleCmpConsentListener'), true);
+    assert.equal(layoutSrc.includes('GOOGLE_CMP_STATE_EVENT'), true);
     assert.equal(layoutSrc.includes('openCookiePreferences'), true);
 
     const vercelJson = JSON.parse(readWorkspaceFile('vercel.json'));
