@@ -291,6 +291,14 @@
   transform: translateY(0);
 }
 
+.btn-advertise-white-text,
+.btn-advertise-white-text:hover,
+.btn-advertise-white-text:focus,
+.btn-advertise-white-text:active,
+.btn-advertise-white-text:visited {
+  color: #FFFFFF;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-advertise-gradient {
     animation: none !important;

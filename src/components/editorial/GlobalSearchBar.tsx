@@ -140,7 +140,7 @@ export default function GlobalSearchBar({
               onMouseEnter={() => prefetchRoute('/advertise')}
               onFocus={() => prefetchRoute('/advertise')}
               onTouchStart={() => prefetchRoute('/advertise')}
-              className={`btn-advertise-gradient flex-1 sm:flex-none text-white text-[13px] font-bold rounded-[4px] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 ${
+              className={`btn-advertise-gradient btn-advertise-white-text flex-1 sm:flex-none text-white text-[13px] font-bold rounded-[4px] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 ${
                 isHero ? 'h-12 px-4' : 'h-11 px-4'
               }`}
             >

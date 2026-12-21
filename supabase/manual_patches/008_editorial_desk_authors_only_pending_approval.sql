@@ -196,6 +196,17 @@ group by a.slug, a.name
 order by article_count desc, a.slug asc;
 
 select
-  count(*) filter (where status = 'published') as published_articles,
-  count(*) filter (where status = 'published' and author_id is null) as published_unattributed
-from public.articles;
+  count(*) filter (where art.status = 'published') as published_articles,
+  count(*) filter (where art.status = 'published' and a.slug = 'amaan-estate-editorial-desk') as published_on_editorial_desk,
+  count(*) filter (
+    where a.slug in (
+      'kenji-takahashi',
+      'eleanor-vance',
+      'marcus-thorne',
+      'nadia-al-mansoor'
+    )
+       or lower(coalesce(a.name, '')) ~ '(kenji takahashi|eleanor vance|marcus thorne|nadia al-mansoor)'
+  ) as remaining_fictional_articles,
+  count(*) filter (where art.status = 'published' and art.author_id is null) as published_unattributed
+from public.articles art
+left join public.authors a on a.id = art.author_id;
