@@ -40,6 +40,8 @@ const ARTICLE_IMAGE_SLUGS = [
 
 const REMEDIATED_ARTICLE_IMAGE_SLUGS = [
   'amaanestate-global-research-platform',
+  'dubai-al-barari-villa',
+  'dubai-downtown-burj-khalifa-night',
   'ethiopia-regional-rental-cities-2026',
   'london-luxury-flats-gallery-south-quay',
   'london-luxury-flats-gallery-vauxhall',

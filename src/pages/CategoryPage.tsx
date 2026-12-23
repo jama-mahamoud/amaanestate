@@ -4,7 +4,11 @@ import { Article, Category } from '../types';
 import { getCategoryBySlug, getPublishedArticles } from '../services/editorialService';
 import { resolveEditorialImage } from '../lib/editorialImages';
 import { getCanonicalOrigin, useSEO } from '../hooks/useSEO';
-import { CATEGORY_FALLBACK_SEO_META, truncateAtWordBoundary } from '../lib/seoUtils';
+import {
+  CATEGORY_EDITORIAL_INTROS,
+  CATEGORY_FALLBACK_SEO_META,
+  truncateAtWordBoundary,
+} from '../lib/seoUtils';
 import ArticleCard from '../components/editorial/ArticleCard';
 import OptimizedImage from '../components/ui/OptimizedImage';
 import NewsletterBox from '../components/editorial/NewsletterBox';
@@ -119,6 +123,11 @@ export default function CategoryPage({ forcedSlug }: CategoryPageProps) {
           <p className="text-sm sm:text-base text-[#4A4843] leading-relaxed max-w-2xl">
             {category?.description || 'In-depth research, criticism, and international reporting.'}
           </p>
+          {CATEGORY_EDITORIAL_INTROS[activeSlug] && (
+            <p className="text-sm text-[#5C5A55] leading-relaxed max-w-2xl">
+              {CATEGORY_EDITORIAL_INTROS[activeSlug]}
+            </p>
+          )}
         </div>
 
         <div className="lg:col-span-5">

@@ -278,3 +278,12 @@ export const CATEGORY_FALLBACK_SEO_META: Record<
       'Global real estate policy news, housing supply reforms, urban master plans, building decarbonization mandates, and international market briefings.',
   },
 };
+
+export const CATEGORY_EDITORIAL_INTROS: Record<string, string> = {
+  architecture:
+    'Our Architecture desk examines how climate adaptation, municipal zoning, material science, and civic investment reshape the built environment across global cities. Coverage spans adaptive reuse of industrial and heritage structures, passive-cooling residential typologies, biophilic high-rises, and urban density strategies—evaluating design decisions alongside structural feasibility, energy performance, and long-term asset value. Reports draw on architectural documentation, municipal planning records, and engineering standards to serve architects, developers, urban planners, and design-minded property investors.',
+  construction:
+    'The Construction section tracks engineering methods, procurement economics, and regulatory mandates altering how residential and commercial assets are delivered worldwide. Our analysis covers mass timber seismic codes, low-carbon geopolymer concrete trials, volumetric modular prefabrication, LiDAR digital twins, prefabricated facade overcladding, and European Construction Products Regulation (CPR) digital product passports. Rather than promotional product briefs, each briefing benchmarks schedule impacts, lifecycle embodied carbon, labor constraints, and underwriting risk for builders, project managers, and institutional developers.',
+  'home-living':
+    'Home & Living focuses on the technical, spatial, and operational systems that determine residential comfort, utility costs, and long-term durability. Articles explore residential battery microgrids and heat-pump payback dynamics, circadian lighting and acoustic insulation standards, compact urban apartment joinery, and deep-energy heritage townhouse retrofits. Every guide pairs practical architectural principles with transparent cost, tariff, and regulatory context so homeowners, landlords, and residential renovators can evaluate upgrades using verifiable performance data.',
+};

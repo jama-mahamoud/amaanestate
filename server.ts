@@ -18,6 +18,7 @@ import {
 import {
   buildBreadcrumbStructuredData,
   buildHomeStructuredData,
+  CATEGORY_EDITORIAL_INTROS,
   CATEGORY_FALLBACK_SEO_META,
   DEFAULT_OG_IMAGE_PATH,
   DEFAULT_SEO_DESCRIPTION,
@@ -2786,9 +2787,11 @@ app.use(async (req, res, next) => {
           limit: 12,
         });
 
+        const editorialIntro = CATEGORY_EDITORIAL_INTROS[cat.slug] || "";
         const ssrMainHtml = `<section>
           <h1>${escapeHtml(fallback?.name || cat.name)}</h1>
           <p>${escapeHtml(cat.description || catDesc)}</p>
+          ${editorialIntro ? `<p>${escapeHtml(editorialIntro)}</p>` : ""}
           ${
             catArticles.length > 0
               ? `<ul>${catArticles
