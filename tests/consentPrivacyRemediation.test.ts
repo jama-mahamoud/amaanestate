@@ -661,7 +661,7 @@ describe('Priority 1 Consent & Privacy Remediation: Policy Disclosures & /correc
       );
       assert.equal(cpHtml.includes('<meta name="robots" content="index, follow" />'), true);
 
-      const usRes = await originalFetch(`${baseUrl}/about`, {
+      const usRes = await originalFetch(`${baseUrl}/`, {
         headers: { 'x-vercel-ip-country': 'US' },
       });
       assert.equal(usRes.status, 200);

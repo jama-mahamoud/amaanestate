@@ -2533,6 +2533,25 @@ app.get("/global-markets/:countrySlug/:reportSlug", async (req, res) => {
 
   const countrySlug = slugifyMarketSegment(req.params.countrySlug);
   const reportSlug = slugifyMarketSegment(req.params.reportSlug);
+
+  if (
+    countrySlug === "japan" &&
+    reportSlug === "tokyo-tokyo-housing-market-rising-prices-and-bubble-risk-in-2026"
+  ) {
+    const canonicalTokyoSlug =
+      "tokyo-housing-market-rising-prices-and-bubble-risk-in-2026";
+    const canonicalTokyoReport = await fetchGlobalMarketReportForSeo(
+      "japan",
+      canonicalTokyoSlug
+    );
+    if (canonicalTokyoReport) {
+      return res.redirect(
+        301,
+        `/global-markets/japan/${canonicalTokyoSlug}`
+      );
+    }
+  }
+
   const templateHtml = getIndexTemplateHtml();
   const reportData =
     countrySlug && reportSlug

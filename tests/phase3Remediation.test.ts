@@ -49,6 +49,12 @@ describe('Phase 3: AdSense eligibility & route suppression', () => {
       '/cookie-policy/',
       '/advertising-disclosure',
       '/advertising-disclosure/',
+      '/about',
+      '/about/',
+      '/editorial-policy',
+      '/editorial-policy/',
+      '/articles/what-is-amaanestate-exploring-our-mission-vision-and-global-real-estate-platform',
+      '/articles/what-is-amaanestate-exploring-our-mission-vision-and-global-real-estate-platform/',
       '/global-markets',
       '/global-markets/',
       '/global-markets/canada',
@@ -85,11 +91,9 @@ describe('Phase 3: AdSense eligibility & route suppression', () => {
     }
   });
 
-  it('preserves AdSense eligibility on full market reports, comparisons, articles, and editorial pages', () => {
+  it('preserves AdSense eligibility on full market reports, comparisons, categories, and articles', () => {
     const eligiblePaths = [
       '/',
-      '/about',
-      '/editorial-policy',
       '/investment',
       '/articles/global-housing-supply-2027',
       '/global-markets/canada/toronto-housing-market-report',
@@ -603,6 +607,10 @@ describe('Phase 3: SSR HTML integration (AdSense suppression, indexing, Monetag 
       '/cookie-policy/',
       '/advertising-disclosure',
       '/advertising-disclosure/',
+      '/about',
+      '/about/',
+      '/editorial-policy',
+      '/editorial-policy/',
       '/global-markets',
       '/global-markets/',
       '/global-markets/canada',
@@ -642,9 +650,9 @@ describe('Phase 3: SSR HTML integration (AdSense suppression, indexing, Monetag 
     }
   });
 
-  it('keeps AdSense script enabled on full market reports, comparisons, and editorial static pages', async () => {
+  it('keeps AdSense script enabled on homepage, full market reports, and comparisons', async () => {
     const eligibleRoutes = [
-      '/about',
+      '/',
       '/global-markets/canada/toronto-housing-market-report',
       '/global-markets/comparisons/toronto-vs-vancouver-property-market',
     ];

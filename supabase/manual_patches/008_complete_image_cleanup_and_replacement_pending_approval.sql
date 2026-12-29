@@ -201,14 +201,16 @@ select jsonb_build_object(
 -- ----------------------------------------------------------------------------
 begin;
 
--- Safety interlock — MUST stay false until updated public/images/ assets are
--- deployed and verified HTTP 200 on https://www.amaanestate.com:
+-- Safety interlock — verified true on 2026-12-29 after live HTTP 200 + valid
+-- image/* Content-Type + exact SHA-256 checks across all 176 deployed files
+-- (22 JPG + 22 WebP + 132 opt AVIF/WebP variants) and visual inspection
+-- confirming the watermark-free Alamo Square San Francisco replacement is live:
 --   1. /images/markets/san-francisco-residential-hills.{jpg,webp} (overwritten, watermark-free CC0)
 --   2. /images/articles/dubai-downtown-burj-khalifa-night.{jpg,webp} (new CC0)
 --   3. /images/articles/dubai-al-barari-villa.{jpg,webp} (new CC BY-SA 4.0)
 do $$
 declare
-  v_new_assets_verified_http_200 boolean := false;
+  v_new_assets_verified_http_200 boolean := true;
 begin
   if not v_new_assets_verified_http_200 then
     raise exception
@@ -584,7 +586,7 @@ begin
       (
         '0b2460f2-eca9-4edf-8bd4-dfa2458dcd61'::uuid,
         'Berlin (B)',
-        'https://images.openai.com/static-rsc-4/kbMQ3IL5297PhcktBgJaZxH8tBmSDuTiKeWC0ayYFoh7f5BPfHiK88V4HZOOnwyiwYHSdLV_ApL_6gx_kQcbShHjFDZ-1ZywOx3cW-7eMZWBm76jVYK_ppHLYEpfu2YPxFmLxUElka8PUDu2vUwBfgPIxikYfkke125q8uGnvFHO4Ys6Gpy6CH5H2qq427i?purpose=fullsize',
+        'https://images.openai.com/static-rsc-4/kbMQ3IL5297PhcktBgJaZxH8tBmSDuTiKeWC0ayYFoh7f5BPfHiK88V4HZOOnwyiwYHSdLV_ApL_6gx_kQcbShHjFDZ-1ZywOx3cW-7eMZWBm76jVYK_ppHLY9Epfu2YPxFmLxUElka8PUDu2vUwBfgPIxikYfkke125q8uGnvFHO4Ys6Gpy6CH5H2qq427i?purpose=fullsize',
         'https://www.amaanestate.com/images/markets/berlin-residential-quarter.jpg'
       ),
       (

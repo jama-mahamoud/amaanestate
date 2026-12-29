@@ -76,8 +76,11 @@ export const EXCLUDED_ADSENSE_EXACT_ROUTES = new Set<string>([
   '/cookie-policy',
   '/advertising-disclosure',
   '/corrections-policy',
+  '/about',
+  '/editorial-policy',
   '/global-markets',
   '/global-markets/comparisons',
+  '/articles/what-is-amaanestate-exploring-our-mission-vision-and-global-real-estate-platform',
   '/404',
   '/not-found',
 ]);

@@ -66,8 +66,8 @@ describe('Editorial & Global Markets Image Remediation', () => {
     }
   });
 
-  it('provides verified commercial-compatible licenses, creators, altText, modification notices, and Share-Alike flags for all 30 images', () => {
-    assert.equal(EDITORIAL_IMAGE_ATTRIBUTIONS.length, 30);
+  it('provides verified commercial-compatible licenses, creators, altText, modification notices, and Share-Alike flags for all 32 images', () => {
+    assert.equal(EDITORIAL_IMAGE_ATTRIBUTIONS.length, 32);
 
     let shareAlikeCount = 0;
     let byCount = 0;
@@ -123,12 +123,12 @@ describe('Editorial & Global Markets Image Remediation', () => {
       assert.equal(formatImageCreditLabel(rec).includes(rec.license), true);
     }
 
-    assert.equal(shareAlikeCount, 21, 'Expected 21 CC BY-SA / Free Art License 1.3 images');
-    assert.equal(byCount, 6, 'Expected 6 CC BY images');
-    assert.equal(pdOrCc0Count, 3, 'Expected 3 Public domain / CC0 images');
+    assert.equal(shareAlikeCount, 22, 'Expected 22 CC BY-SA / Free Art License 1.3 images');
+    assert.equal(byCount, 5, 'Expected 5 CC BY images');
+    assert.equal(pdOrCc0Count, 5, 'Expected 5 Public domain / CC0 images');
   });
 
-  it('stores optimized 16:9 JPEG, WebP, and responsive 480/640/960 AVIF+WebP variants on disk and registers all 30 in imageOptimizer', async () => {
+  it('stores optimized 16:9 JPEG, WebP, and responsive 480/640/960 AVIF+WebP variants on disk and registers all 32 in imageOptimizer', async () => {
     const optimizerSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/lib/imageOptimizer.ts'), 'utf8');
     assert.equal(optimizerSrc.includes('REMEDIATED_ARTICLE_IMAGE_SLUGS'), true);
     assert.equal(optimizerSrc.includes('MARKET_IMAGE_SLUGS'), true);
